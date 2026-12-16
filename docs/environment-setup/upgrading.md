@@ -28,6 +28,8 @@ colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
 source install/setup.bash
 ```
 
+Then rebuild your own packages that use Agnocast as well, even for a patch upgrade (see [Version compatibility](#version-compatibility)).
+
 If you use the thread configurator, set it up again after the rebuild. The rebuild replaces `thread_configurator_node`, and the new binary has no file capabilities. Repeat [Grant capabilities in the integration guide](../callback-isolated-executor/integration-guide.md#grant-capabilities), or run `scripts/setup_thread_configurator.bash`.
 
 !!! info
@@ -47,6 +49,8 @@ sudo modprobe agnocast
 
 When upgrading, keep the [versioning rules](index.md) in mind:
 
-- **Patch upgrades** (e.g., 2.3.4 → 2.3.5) — Safe. No API or syscall changes.
+- **Patch upgrades** (e.g., 2.3.4 → 2.3.5) — No changes to the user-facing API or the kmod syscall API.
 - **Minor upgrades** (e.g., 2.3.x → 2.4.0) — `agnocastlib` and `agnocast-kmod` must be upgraded together, as the kmod syscall API may have changed.
 - **Major upgrades** — User-facing API may have breaking changes. Review the changelog before upgrading.
+
+Whatever the kind of upgrade, rebuild the applications that use Agnocast. The version number covers the source-level user API and the kmod syscall API, not binary compatibility: an application built against an older `agnocastlib` may misbehave without any error when run with a newer one.
