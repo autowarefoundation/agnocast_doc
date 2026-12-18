@@ -161,6 +161,32 @@ For callback groups that don't need configuration, delete the entry or leave the
 
 The template also lists the machine's kernel threads and hardware interrupts, with the values observed when it was generated. The configurator applies nothing for an entry you do not edit. This holds while the thread or interrupt is still in the recorded state. See [kernel_threads](yaml-specification.md#kernel_threads) and [irqs](yaml-specification.md#irqs).
 
+One entry with the `id` `/<node_name>/*` applies to each CallbackGroup of the node that has no entry of its own. See [How Entries Match CallbackGroups](yaml-specification.md#how-entries-match-callbackgroups).
+
+### Give a CallbackGroup a Stable ID
+
+The `id` of a CallbackGroup without a name lists its callbacks. When a topic, service or timer of the CallbackGroup changes, the `id` changes, and the entry for the old `id` no longer matches. To keep the `id` the same, give the CallbackGroup a name in the code. Its `id` is then `/<node_name>@Name(<name>)`.
+
+```cpp
+#include "agnocast/cie_client_utils.hpp"
+
+MyNode::MyNode(const rclcpp::NodeOptions & options) : Node("my_node", options)
+{
+  main_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+  agnocast::set_callback_group_name(this, main_group_, "main");
+  timer_ = create_wall_timer(std::chrono::milliseconds(100), [this]() { on_timer(); }, main_group_);
+}
+```
+
+The `id` of this CallbackGroup is `/my_node@Name(main)`. The function takes an `rclcpp::Node` or an `agnocast::Node`. These rules apply:
+
+- Call `set_callback_group_name()` right after `create_callback_group()`, before the executor spins. The executor reads the `id` when it first sees the CallbackGroup, and a name given later does not change that `id`.
+- Use only the characters `A`–`Z`, `a`–`z`, `0`–`9` and `_` in a name.
+- Give each CallbackGroup of a node its own name. If another CallbackGroup of the node already has the name, the call logs a warning. Both CallbackGroups then get the same `id`, and one entry applies to the threads of both.
+- The call throws `std::invalid_argument` if the node or the CallbackGroup is null, if the CallbackGroup does not belong to the node, or if the name contains another character.
+
+After you name CallbackGroups, run the prerun mode again to get the new IDs. The IDs of the CallbackGroups without a name do not change.
+
 ## Step 5: Launch with Configuration
 
 Start the configurator **before** the target application:

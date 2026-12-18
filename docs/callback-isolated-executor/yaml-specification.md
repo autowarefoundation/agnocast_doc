@@ -48,19 +48,58 @@ Each entry configures one CallbackGroup's thread:
 
 ### CallbackGroup ID Format
 
-The `id` is auto-generated and composed of the node name followed by callback identifiers separated by `@`:
+The prerun mode writes the `id` of each CallbackGroup. In the forms below, `<node_name>` is the fully qualified node name, for example `/sensing/lidar/my_node`. An `id` has one of two forms.
+
+A CallbackGroup without a name gets an `id` made of the node name and its callbacks, each one after an `@`.
 
 ```text
 /<node_name>@<Callback1>@<Callback2>...
 ```
 
-Callback identifiers include: `Subscription(<topic>)`, `Timer(<period_ns>)`, `Service(<name>)`, `Client(<name>)`.
+The callbacks are `Subscription(<topic>)`, `Timer(<period_ns>)`, `Service(<name>)` and `Client(<name>)`, in sorted order. The `id` changes when a callback is added to or removed from the CallbackGroup, and when a topic name, service name or timer period of the CallbackGroup changes.
+
+A CallbackGroup that the code names with `agnocast::set_callback_group_name()` gets an `id` made of the node name and that name. This `id` stays the same when the callbacks of the CallbackGroup change. See [Give a CallbackGroup a Stable ID](integration-guide.md#give-a-callbackgroup-a-stable-id).
+
+```text
+/<node_name>@Name(<name>)
+```
 
 !!! tip
     Use the prerun mode to discover the exact IDs for your application rather than constructing them manually.
 
 !!! warning
-    If a node has multiple CallbackGroups with timers of the same period, their auto-generated IDs will collide. To avoid this, slightly offset the timer periods (e.g., `100ms` and `100ms + 1ns`).
+    If a node has multiple CallbackGroups with timers of the same period, their auto-generated IDs will collide. To avoid this, give each of these CallbackGroups a name, or slightly offset the timer periods (e.g., `100ms` and `100ms + 1ns`).
+
+### How Entries Match CallbackGroups
+
+The `id` of an entry has one of three forms, and one file can mix all three.
+
+| `id` of the entry | Matches |
+|-------------------|---------|
+| `/<node_name>@<Callback1>@...` | The CallbackGroup with exactly this `id` |
+| `/<node_name>@Name(<name>)` | The CallbackGroup of the node with this name |
+| `/<node_name>/*` | Each CallbackGroup of the node that no entry of the other two forms matches, with or without a name |
+
+When a CallbackGroup announces its `id`, the configurator first looks for an entry with exactly that `id`. If there is none, it uses the `/<node_name>/*` entry of the node. A CallbackGroup that matches neither keeps its scheduling. The configurator rejects any other `id` that contains `*`.
+
+```yaml
+callback_groups:
+  # The CallbackGroup that the code named "main"
+  - id: /my_node@Name(main)
+    policy: SCHED_FIFO
+    priority: 80
+    affinity: [2]
+  # A CallbackGroup without a name, with one 100 ms timer
+  - id: /my_node@Timer(100000000)
+    policy: SCHED_FIFO
+    priority: 70
+    affinity: [3]
+  # Each other CallbackGroup of /my_node, with or without a name
+  - id: /my_node/*
+    policy: SCHED_OTHER
+    nice: 0
+    affinity: [4, 5]
+```
 
 ### Scheduling Policies
 
