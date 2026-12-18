@@ -1310,6 +1310,13 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#cancel" class="md-nav__link">
+    cancel()
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1392,7 +1399,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#cancel" class="md-nav__link">
+  <a href="#cancel_1" class="md-nav__link">
     cancel()
   </a>
   
@@ -1496,7 +1503,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#cancel_1" class="md-nav__link">
+  <a href="#cancel_2" class="md-nav__link">
     cancel()
   </a>
   
@@ -1647,7 +1654,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#cancel_2" class="md-nav__link">
+  <a href="#cancel_3" class="md-nav__link">
     cancel()
   </a>
   
@@ -1777,6 +1784,13 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#cancel" class="md-nav__link">
+    cancel()
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1859,7 +1873,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#cancel" class="md-nav__link">
+  <a href="#cancel_1" class="md-nav__link">
     cancel()
   </a>
   
@@ -1963,7 +1977,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#cancel_1" class="md-nav__link">
+  <a href="#cancel_2" class="md-nav__link">
     cancel()
   </a>
   
@@ -2114,7 +2128,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#cancel_2" class="md-nav__link">
+  <a href="#cancel_3" class="md-nav__link">
     cancel()
   </a>
   
@@ -2189,6 +2203,11 @@
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">AgnocastExecutor</span><span class="o">::</span><span class="n">spin</span><span class="p">()</span>
 </code></pre></div>
 <p>Block the calling thread and process callbacks in a loop until <code>rclcpp::shutdown()</code> is called or the executor is cancelled.</p>
+<hr />
+<h4 id="cancel"><code>cancel()</code><a class="headerlink" href="#cancel" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">AgnocastExecutor</span><span class="o">::</span><span class="n">cancel</span><span class="p">()</span>
+</code></pre></div>
+<p>Request the executor to stop spinning. Causes the current or next spin() call to return. On Humble, <code>rclcpp::Executor::cancel()</code> is not virtual, so a call through an <code>rclcpp::Executor</code> pointer only stops a spin() that is already running.</p>
 <h3 id="agnocastsinglethreadedagnocastexecutor"><code>agnocast::SingleThreadedAgnocastExecutor</code><a class="headerlink" href="#agnocastsinglethreadedagnocastexecutor" title="Permanent link">#</a></h3>
 <p><strong>Extends:</strong> <code>agnocast::AgnocastExecutor</code></p>
 <p>Single-threaded executor for Stage 1 that processes both ROS 2 and Agnocast callbacks on one thread.</p>
@@ -2315,20 +2334,20 @@
 <h4 id="spin_3"><code>spin()</code><a class="headerlink" href="#spin_3" title="Permanent link">#</a></h4>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">spin</span><span class="p">()</span>
 </code></pre></div>
-<p>Block the calling thread and process callbacks in a loop until <code>rclcpp::shutdown()</code> is called or the executor is cancelled.</p>
+<p>Block the calling thread and process callbacks in a loop until <code>rclcpp::shutdown()</code> is called or the executor is cancelled. A callback group whose child thread cannot be made (the thread limit is reached, for instance) is tried again every monitoring round until one can, rather than ending spin() for every group, for availability; the error is logged at most every 10 s.</p>
 <hr />
-<h4 id="cancel"><code>cancel()</code><a class="headerlink" href="#cancel" title="Permanent link">#</a></h4>
+<h4 id="cancel_1"><code>cancel()</code><a class="headerlink" href="#cancel_1" title="Permanent link">#</a></h4>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">cancel</span><span class="p">()</span>
 </code></pre></div>
-<p>Request the executor to stop spinning. Causes the current or next spin() call to return.</p>
+<p>Request the executor to stop spinning. Causes the current or next spin() call to return. On Humble, <code>rclcpp::Executor::cancel()</code> is not virtual, so a call through an <code>rclcpp::Executor</code> pointer only stops a spin() that is already running.</p>
 <hr />
 <h4 id="stop_callback_group"><code>stop_callback_group()</code><a class="headerlink" href="#stop_callback_group" title="Permanent link">#</a></h4>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">stop_callback_group</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">CallbackGroup</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="o">&amp;</span><span class="n">group_ptr</span><span class="p">)</span>
 </code></pre></div>
-<p>Stop the child executor running the given callback group, join its thread, and remove it. If group_ptr is nullptr or not found, this is a no-op.</p>
+<p>Stop the child executor running the given callback group, join its thread, and remove it. If spin() is already stopping that child on its way out, wait until spin() has joined it. If group_ptr is nullptr or not found, this is a no-op.</p>
 <hr />
 <h4 id="add_callback_group"><code>add_callback_group()</code><a class="headerlink" href="#add_callback_group" title="Permanent link">#</a></h4>
-<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">add_callback_group</span><span class="p">(</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">CallbackGroup</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="n">group_ptr</span><span class="p">,</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">node_interfaces</span><span class="o">::</span><span class="n">NodeBaseInterface</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="n">node_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">notify</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">add_callback_group</span><span class="p">(</span><span class="n">CallbackGroupArg</span><span class="w"> </span><span class="n">group_ptr</span><span class="p">,</span><span class="w"> </span><span class="n">NodeBaseArg</span><span class="w"> </span><span class="n">node_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">notify</span><span class="p">)</span>
 </code></pre></div>
 <p>Add a callback group to this executor.</p>
 <table>
@@ -2416,7 +2435,7 @@
 </table>
 <hr />
 <h4 id="remove_callback_group"><code>remove_callback_group()</code><a class="headerlink" href="#remove_callback_group" title="Permanent link">#</a></h4>
-<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">remove_callback_group</span><span class="p">(</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">CallbackGroup</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="n">group_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">notify</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">remove_callback_group</span><span class="p">(</span><span class="n">CallbackGroupArg</span><span class="w"> </span><span class="n">group_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">notify</span><span class="p">)</span>
 </code></pre></div>
 <p>Remove a callback group from this executor.</p>
 <table>
@@ -2442,7 +2461,7 @@
 </table>
 <hr />
 <h4 id="add_node"><code>add_node()</code><a class="headerlink" href="#add_node" title="Permanent link">#</a></h4>
-<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">add_node</span><span class="p">(</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">node_interfaces</span><span class="o">::</span><span class="n">NodeBaseInterface</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="n">node_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">notify</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">add_node</span><span class="p">(</span><span class="n">NodeBaseArg</span><span class="w"> </span><span class="n">node_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">notify</span><span class="p">)</span>
 </code></pre></div>
 <p>Add a node to this executor.</p>
 <table>
@@ -2468,7 +2487,7 @@
 </table>
 <hr />
 <h4 id="add_node-overload-2"><code>add_node() [overload 2]</code><a class="headerlink" href="#add_node-overload-2" title="Permanent link">#</a></h4>
-<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">add_node</span><span class="p">(</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">Node</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="n">node_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">notify</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">add_node</span><span class="p">(</span><span class="n">NodeArg</span><span class="w"> </span><span class="n">node_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">notify</span><span class="p">)</span>
 </code></pre></div>
 <p>Add a node to this executor.</p>
 <table>
@@ -2494,7 +2513,7 @@
 </table>
 <hr />
 <h4 id="remove_node"><code>remove_node()</code><a class="headerlink" href="#remove_node" title="Permanent link">#</a></h4>
-<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">remove_node</span><span class="p">(</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">node_interfaces</span><span class="o">::</span><span class="n">NodeBaseInterface</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="n">node_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">notify</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">remove_node</span><span class="p">(</span><span class="n">NodeBaseArg</span><span class="w"> </span><span class="n">node_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">notify</span><span class="p">)</span>
 </code></pre></div>
 <p>Remove a node from this executor.</p>
 <table>
@@ -2520,7 +2539,7 @@
 </table>
 <hr />
 <h4 id="remove_node-overload-2"><code>remove_node() [overload 2]</code><a class="headerlink" href="#remove_node-overload-2" title="Permanent link">#</a></h4>
-<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">remove_node</span><span class="p">(</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">Node</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="n">node_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">notify</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">remove_node</span><span class="p">(</span><span class="n">NodeArg</span><span class="w"> </span><span class="n">node_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">notify</span><span class="p">)</span>
 </code></pre></div>
 <p>Remove a node from this executor.</p>
 <table>
@@ -2545,7 +2564,7 @@
 </tbody>
 </table>
 <h3 id="agnocastagnocastonlyexecutor"><code>agnocast::AgnocastOnlyExecutor</code><a class="headerlink" href="#agnocastagnocastonlyexecutor" title="Permanent link">#</a></h3>
-<p>Base class for Stage 2 executors that handle only Agnocast callbacks (no RMW). Used with <code>agnocast::Node</code>. One-shot: once cancel() is called, spin() will not run again on the same instance – create a new executor instead. All current uses (clock executor, CIE child executors) are recreated. TODO: to support re-spin, replace the spinning_ / cancel_requested_ flags with one atomic state enum (Idle / Spinning / Cancelled) so spin() can re-arm to Idle on exit.</p>
+<p>Base class for Stage 2 executors that handle only Agnocast callbacks (no RMW). Used with <code>agnocast::Node</code>.</p>
 <hr />
 <h4 id="agnocastonlyexecutor-constructor"><code>AgnocastOnlyExecutor() (constructor)</code><a class="headerlink" href="#agnocastonlyexecutor-constructor" title="Permanent link">#</a></h4>
 <div class="highlight"><pre><span></span><code><span class="n">AgnocastOnlyExecutor</span><span class="o">::</span><span class="n">AgnocastOnlyExecutor</span><span class="p">()</span>
@@ -2555,12 +2574,12 @@
 <h4 id="spin_4"><code>spin()</code><a class="headerlink" href="#spin_4" title="Permanent link">#</a></h4>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">AgnocastOnlyExecutor</span><span class="o">::</span><span class="n">spin</span><span class="p">()</span>
 </code></pre></div>
-<p>Block the calling thread and process Agnocast callbacks in a loop until cancel() is called. One-shot: if cancel() was already called, spin() returns at once (see class comment).</p>
+<p>Block the calling thread and process Agnocast callbacks in a loop until cancel() is called.</p>
 <hr />
-<h4 id="cancel_1"><code>cancel()</code><a class="headerlink" href="#cancel_1" title="Permanent link">#</a></h4>
+<h4 id="cancel_2"><code>cancel()</code><a class="headerlink" href="#cancel_2" title="Permanent link">#</a></h4>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">AgnocastOnlyExecutor</span><span class="o">::</span><span class="n">cancel</span><span class="p">()</span>
 </code></pre></div>
-<p>Request the executor to stop spinning. Causes the current spin() call to return. One-shot: once called, the executor is permanently stopped – every subsequent spin() returns immediately. Create a new instance to spin again.</p>
+<p>Request the executor to stop spinning. Causes the current or next spin() call to return.</p>
 <hr />
 <h4 id="add_callback_group_1"><code>add_callback_group()</code><a class="headerlink" href="#add_callback_group_1" title="Permanent link">#</a></h4>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">AgnocastOnlyExecutor</span><span class="o">::</span><span class="n">add_callback_group</span><span class="p">(</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">CallbackGroup</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="n">group_ptr</span><span class="p">,</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">node_interfaces</span><span class="o">::</span><span class="n">NodeBaseInterface</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="n">node_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">notify</span><span class="p">)</span>
@@ -2875,12 +2894,12 @@
 <h4 id="spin_7"><code>spin()</code><a class="headerlink" href="#spin_7" title="Permanent link">#</a></h4>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">AgnocastOnlyCallbackIsolatedExecutor</span><span class="o">::</span><span class="n">spin</span><span class="p">()</span>
 </code></pre></div>
-<p>Block the calling thread and process Agnocast callbacks in a loop until cancel() is called.</p>
+<p>Block the calling thread and process Agnocast callbacks in a loop until cancel() is called. A callback group whose child thread cannot be made (the thread limit is reached, for instance) is tried again every monitoring round until one can, rather than ending spin() for every group, for availability; the error is logged for each group at most every 10 s.</p>
 <hr />
-<h4 id="cancel_2"><code>cancel()</code><a class="headerlink" href="#cancel_2" title="Permanent link">#</a></h4>
+<h4 id="cancel_3"><code>cancel()</code><a class="headerlink" href="#cancel_3" title="Permanent link">#</a></h4>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">AgnocastOnlyCallbackIsolatedExecutor</span><span class="o">::</span><span class="n">cancel</span><span class="p">()</span>
 </code></pre></div>
-<p>Request the executor to stop spinning. Causes the current or next spin() call to return.</p>
+<p>Request the executor to stop spinning. Causes the current or next spin() call to return. This executor is one-shot. After cancel(), every later spin() returns at once.</p>
 <hr />
 <h4 id="add_node_2"><code>add_node()</code><a class="headerlink" href="#add_node_2" title="Permanent link">#</a></h4>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">AgnocastOnlyCallbackIsolatedExecutor</span><span class="o">::</span><span class="n">add_node</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">node_interfaces</span><span class="o">::</span><span class="n">NodeBaseInterface</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="o">&amp;</span><span class="n">node_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">notify</span><span class="p">)</span>

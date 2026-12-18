@@ -823,6 +823,19 @@
     Step 4: Edit the YAML
   </a>
   
+    <nav class="md-nav" aria-label="Step 4: Edit the YAML">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#give-a-callbackgroup-a-stable-id" class="md-nav__link">
+    Give a CallbackGroup a Stable ID
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1561,6 +1574,19 @@
     Step 4: Edit the YAML
   </a>
   
+    <nav class="md-nav" aria-label="Step 4: Edit the YAML">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#give-a-callbackgroup-a-stable-id" class="md-nav__link">
+    Give a CallbackGroup a Stable ID
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1706,6 +1732,26 @@ ros2<span class="w"> </span>launch<span class="w"> </span>your_package<span clas
 <p>Edit the template to assign scheduling parameters. See the <a href="../yaml-specification/">YAML Specification</a> for all options.</p>
 <p>For callback groups that don't need configuration, delete the entry or leave the defaults.</p>
 <p>The template also lists the machine's kernel threads and hardware interrupts, with the values observed when it was generated. The configurator applies nothing for an entry you do not edit. This holds while the thread or interrupt is still in the recorded state. See <a href="../yaml-specification/#kernel_threads">kernel_threads</a> and <a href="../yaml-specification/#irqs">irqs</a>.</p>
+<p>One entry with the <code>id</code> <code>/&lt;node_name&gt;/*</code> applies to each CallbackGroup of the node that has no entry of its own. See <a href="../yaml-specification/#how-entries-match-callbackgroups">How Entries Match CallbackGroups</a>.</p>
+<h3 id="give-a-callbackgroup-a-stable-id">Give a CallbackGroup a Stable ID<a class="headerlink" href="#give-a-callbackgroup-a-stable-id" title="Permanent link">#</a></h3>
+<p>The <code>id</code> of a CallbackGroup without a name lists its callbacks. When a topic, service or timer of the CallbackGroup changes, the <code>id</code> changes, and the entry for the old <code>id</code> no longer matches. To keep the <code>id</code> the same, give the CallbackGroup a name in the code. Its <code>id</code> is then <code>/&lt;node_name&gt;@Name(&lt;name&gt;)</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;agnocast/cie_client_utils.hpp&quot;</span>
+
+<span class="n">MyNode</span><span class="o">::</span><span class="n">MyNode</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">NodeOptions</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">options</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Node</span><span class="p">(</span><span class="s">&quot;my_node&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">options</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">main_group_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">create_callback_group</span><span class="p">(</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">CallbackGroupType</span><span class="o">::</span><span class="n">MutuallyExclusive</span><span class="p">);</span>
+<span class="w">  </span><span class="n">agnocast</span><span class="o">::</span><span class="n">set_callback_group_name</span><span class="p">(</span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="n">main_group_</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;main&quot;</span><span class="p">);</span>
+<span class="w">  </span><span class="n">timer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">create_wall_timer</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">milliseconds</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span><span class="w"> </span><span class="p">[</span><span class="k">this</span><span class="p">]()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">on_timer</span><span class="p">();</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">main_group_</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The <code>id</code> of this CallbackGroup is <code>/my_node@Name(main)</code>. The function takes an <code>rclcpp::Node</code> or an <code>agnocast::Node</code>. These rules apply:</p>
+<ul>
+<li>Call <code>set_callback_group_name()</code> right after <code>create_callback_group()</code>, before the executor spins. The executor reads the <code>id</code> when it first sees the CallbackGroup, and a name given later does not change that <code>id</code>.</li>
+<li>Use only the characters <code>A</code>–<code>Z</code>, <code>a</code>–<code>z</code>, <code>0</code>–<code>9</code> and <code>_</code> in a name.</li>
+<li>Give each CallbackGroup of a node its own name. If another CallbackGroup of the node already has the name, the call logs a warning. Both CallbackGroups then get the same <code>id</code>, and one entry applies to the threads of both.</li>
+<li>The call throws <code>std::invalid_argument</code> if the node or the CallbackGroup is null, if the CallbackGroup does not belong to the node, or if the name contains another character.</li>
+</ul>
+<p>After you name CallbackGroups, run the prerun mode again to get the new IDs. The IDs of the CallbackGroups without a name do not change.</p>
 <h2 id="step-5-launch-with-configuration">Step 5: Launch with Configuration<a class="headerlink" href="#step-5-launch-with-configuration" title="Permanent link">#</a></h2>
 <p>Start the configurator <strong>before</strong> the target application:</p>
 <div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>launch<span class="w"> </span>agnocast_cie_thread_configurator<span class="w"> </span>thread_configurator.launch.xml<span class="w"> </span>config_file:<span class="o">=</span>/path/to/config.yaml

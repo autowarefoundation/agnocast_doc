@@ -773,6 +773,13 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#how-entries-match-callbackgroups" class="md-nav__link">
+    How Entries Match CallbackGroups
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#scheduling-policies" class="md-nav__link">
     Scheduling Policies
   </a>
@@ -1490,6 +1497,13 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#how-entries-match-callbackgroups" class="md-nav__link">
+    How Entries Match CallbackGroups
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#scheduling-policies" class="md-nav__link">
     Scheduling Policies
   </a>
@@ -1667,18 +1681,64 @@
 </tbody>
 </table>
 <h3 id="callbackgroup-id-format">CallbackGroup ID Format<a class="headerlink" href="#callbackgroup-id-format" title="Permanent link">#</a></h3>
-<p>The <code>id</code> is auto-generated and composed of the node name followed by callback identifiers separated by <code>@</code>:</p>
+<p>The prerun mode writes the <code>id</code> of each CallbackGroup. In the forms below, <code>&lt;node_name&gt;</code> is the fully qualified node name, for example <code>/sensing/lidar/my_node</code>. An <code>id</code> has one of two forms.</p>
+<p>A CallbackGroup without a name gets an <code>id</code> made of the node name and its callbacks, each one after an <code>@</code>.</p>
 <div class="highlight"><pre><span></span><code>/&lt;node_name&gt;@&lt;Callback1&gt;@&lt;Callback2&gt;...
 </code></pre></div>
-<p>Callback identifiers include: <code>Subscription(&lt;topic&gt;)</code>, <code>Timer(&lt;period_ns&gt;)</code>, <code>Service(&lt;name&gt;)</code>, <code>Client(&lt;name&gt;)</code>.</p>
+<p>The callbacks are <code>Subscription(&lt;topic&gt;)</code>, <code>Timer(&lt;period_ns&gt;)</code>, <code>Service(&lt;name&gt;)</code> and <code>Client(&lt;name&gt;)</code>, in sorted order. The <code>id</code> changes when a callback is added to or removed from the CallbackGroup, and when a topic name, service name or timer period of the CallbackGroup changes.</p>
+<p>A CallbackGroup that the code names with <code>agnocast::set_callback_group_name()</code> gets an <code>id</code> made of the node name and that name. This <code>id</code> stays the same when the callbacks of the CallbackGroup change. See <a href="../integration-guide/#give-a-callbackgroup-a-stable-id">Give a CallbackGroup a Stable ID</a>.</p>
+<div class="highlight"><pre><span></span><code>/&lt;node_name&gt;@Name(&lt;name&gt;)
+</code></pre></div>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>Use the prerun mode to discover the exact IDs for your application rather than constructing them manually.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>If a node has multiple CallbackGroups with timers of the same period, their auto-generated IDs will collide. To avoid this, slightly offset the timer periods (e.g., <code>100ms</code> and <code>100ms + 1ns</code>).</p>
+<p>If a node has multiple CallbackGroups with timers of the same period, their auto-generated IDs will collide. To avoid this, give each of these CallbackGroups a name, or slightly offset the timer periods (e.g., <code>100ms</code> and <code>100ms + 1ns</code>).</p>
 </div>
+<h3 id="how-entries-match-callbackgroups">How Entries Match CallbackGroups<a class="headerlink" href="#how-entries-match-callbackgroups" title="Permanent link">#</a></h3>
+<p>The <code>id</code> of an entry has one of three forms, and one file can mix all three.</p>
+<table>
+<thead>
+<tr>
+<th><code>id</code> of the entry</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/&lt;node_name&gt;@&lt;Callback1&gt;@...</code></td>
+<td>The CallbackGroup with exactly this <code>id</code></td>
+</tr>
+<tr>
+<td><code>/&lt;node_name&gt;@Name(&lt;name&gt;)</code></td>
+<td>The CallbackGroup of the node with this name</td>
+</tr>
+<tr>
+<td><code>/&lt;node_name&gt;/*</code></td>
+<td>Each CallbackGroup of the node that no entry of the other two forms matches, with or without a name</td>
+</tr>
+</tbody>
+</table>
+<p>When a CallbackGroup announces its <code>id</code>, the configurator first looks for an entry with exactly that <code>id</code>. If there is none, it uses the <code>/&lt;node_name&gt;/*</code> entry of the node. A CallbackGroup that matches neither keeps its scheduling. The configurator rejects any other <code>id</code> that contains <code>*</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">callback_groups</span><span class="p">:</span>
+<span class="w">  </span><span class="c1"># The CallbackGroup that the code named &quot;main&quot;</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/my_node@Name(main)</span>
+<span class="w">    </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SCHED_FIFO</span>
+<span class="w">    </span><span class="nt">priority</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80</span>
+<span class="w">    </span><span class="nt">affinity</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">2</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="c1"># A CallbackGroup without a name, with one 100 ms timer</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/my_node@Timer(100000000)</span>
+<span class="w">    </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SCHED_FIFO</span>
+<span class="w">    </span><span class="nt">priority</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">70</span>
+<span class="w">    </span><span class="nt">affinity</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">3</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="c1"># Each other CallbackGroup of /my_node, with or without a name</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/my_node/*</span>
+<span class="w">    </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SCHED_OTHER</span>
+<span class="w">    </span><span class="nt">nice</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+<span class="w">    </span><span class="nt">affinity</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">4</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">5</span><span class="p p-Indicator">]</span>
+</code></pre></div>
 <h3 id="scheduling-policies">Scheduling Policies<a class="headerlink" href="#scheduling-policies" title="Permanent link">#</a></h3>
 <table>
 <thead>
