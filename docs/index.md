@@ -70,10 +70,10 @@ In practice this holds automatically when all nodes are built against the same R
 
 ### Single ECU, single IPC namespace
 
-Agnocast pub/sub only works between processes that share the same Linux IPC namespace on the same machine.
+Agnocast pub/sub only works between processes that share the same Linux IPC namespace on the same machine. Processes that share an IPC namespace must also share a PID namespace.
 
 - **Cross-ECU communication:** When an Agnocast publisher and subscriber on the same topic live on different ECUs, the Bridge is **not** automatically started to connect them. Each side will only see local endpoints. Automatic discovery of remote Agnocast endpoints and on-demand Bridge creation is on the roadmap.
-- **Cross-IPC-namespace communication** is not supported. Containers must share an IPC namespace to communicate via Agnocast — see [Running in Containers](tips/containers.md). Native cross-namespace support is on the roadmap.
+- **Cross-IPC-namespace communication** is not supported. Containers must share an IPC namespace, and a PID namespace with it, to communicate via Agnocast — see [Running in Containers](tips/containers.md). Native cross-namespace support is on the roadmap.
 
 ### Cross-domain communication is opt-in
 
