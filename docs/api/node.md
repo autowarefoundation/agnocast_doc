@@ -515,13 +515,32 @@ Return the current time according to this node's clock.
 
 ---
 
+#### `get_node_names()`
+
+```cpp
+std::vector<std::string> Node::get_node_names() const
+```
+
+Return the fully qualified names of the nodes in this IPC namespace and ROS_DOMAIN_ID. Reports the agnocast nodes that own an endpoint, plus this node itself. DDS is not consulted, so a ROS 2 node without an agnocast endpoint is not reported. See docs/agnocast_node_interface_comparison.md.
+
+| | |
+|-----------|-------------|
+| **Returns** | Node names, with a name shared by several nodes repeated once per node. |
+
+
+---
+
 #### `count_publishers()`
 
 ```cpp
 size_t Node::count_publishers(const std::string &topic_name) const
 ```
 
-Return the number of publishers on a topic.
+Return the number of publishers on a topic. Counts the agnocast publishers in the same domain, plus the ROS 2 publishers reported by a bridge when one is running. Endpoints that a bridge created itself are excluded, so the result reflects the publishers the application set up.
+
+| Parameter | Description |
+|-----------|-------------|
+| `topic_name` | Topic name. A relative name is resolved against this node's namespace. |
 
 | | |
 |-----------|-------------|
@@ -536,11 +555,15 @@ Return the number of publishers on a topic.
 size_t Node::count_subscribers(const std::string &topic_name) const
 ```
 
-Return the number of subscribers on a topic.
+Return the number of subscribers on a topic. Counts the agnocast subscribers in the same domain, plus the ROS 2 subscribers reported by a bridge when one is running. Endpoints that a bridge created itself are excluded, so the result reflects the subscribers the application set up. Agnocast subscribers living in the calling process are not counted, because the underlying query answers how many other processes receive a published message.
+
+| Parameter | Description |
+|-----------|-------------|
+| `topic_name` | Topic name. A relative name is resolved against this node's namespace. |
 
 | | |
 |-----------|-------------|
-| **Returns** | Subscriber count. |
+| **Returns** | Subscriber count, excluding agnocast subscribers in the calling process. |
 
 
 ---
@@ -645,6 +668,56 @@ Create a subscription (queue-size overload).
 | | |
 |-----------|-------------|
 | **Returns** | Shared pointer to the created subscription. |
+
+
+---
+
+#### `create_take_subscription()`
+
+```cpp
+agnocast::TakeSubscription<MessageT>::SharedPtr Node::create_take_subscription(const std::string &topic_name, const rclcpp::QoS &qos, agnocast::SubscriptionOptions options)
+```
+
+Create a take-subscription (QoS overload).
+
+| Template Parameter | Description |
+|-----------|-------------|
+| `MessageT` | ROS message type. |
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `topic_name` | — | Topic name. |
+| `qos` | — | Quality of service profile. |
+| `options` | `agnocast::SubscriptionOptions{}` | Subscription options. |
+
+| | |
+|-----------|-------------|
+| **Returns** | Shared pointer to the created take-subscription. |
+
+
+---
+
+#### `create_take_subscription() [overload 2]`
+
+```cpp
+agnocast::TakeSubscription<MessageT>::SharedPtr Node::create_take_subscription(const std::string &topic_name, size_t queue_size, agnocast::SubscriptionOptions options)
+```
+
+Create a take-subscription (queue-size overload).
+
+| Template Parameter | Description |
+|-----------|-------------|
+| `MessageT` | ROS message type. |
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `topic_name` | — | Topic name. |
+| `queue_size` | — | History depth for the QoS profile. |
+| `options` | `agnocast::SubscriptionOptions{}` | Subscription options. |
+
+| | |
+|-----------|-------------|
+| **Returns** | Shared pointer to the created take-subscription. |
 
 
 ---

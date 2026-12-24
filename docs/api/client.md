@@ -6,6 +6,8 @@
 
 ### `agnocast::Client<ServiceT>`
 
+**Extends:** `agnocast::ClientBase`
+
 Service client for zero-copy Agnocast service communication.
 
 **Example:**
@@ -104,55 +106,6 @@ Allocate a request message in shared memory.
 | | |
 |-----------|-------------|
 | **Returns** | Owned pointer to the request message in shared memory. |
-
-
----
-
-#### `get_service_name()`
-
-```cpp
-const char* Client::get_service_name() const
-```
-
-Return the resolved service name.
-
-| | |
-|-----------|-------------|
-| **Returns** | Null-terminated service name string. |
-
-
----
-
-#### `service_is_ready()`
-
-```cpp
-bool Client::service_is_ready() const
-```
-
-Check if the service server is available.
-
-| | |
-|-----------|-------------|
-| **Returns** | True if the service server is available. |
-
-
----
-
-#### `wait_for_service()`
-
-```cpp
-bool Client::wait_for_service(std::chrono::duration<RepT, RatioT> timeout) const
-```
-
-Block until the service is available or the timeout expires.
-
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `timeout` | `std::chrono::nanoseconds(-1)` | Maximum duration to wait (-1 = wait forever). |
-
-| | |
-|-----------|-------------|
-| **Returns** | True if service became available, false on timeout. |
 
 
 ---
