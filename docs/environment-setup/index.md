@@ -65,6 +65,8 @@ sudo apt install \
     - **minor** — Incremented when the kmod syscall API changes. `agnocastlib` and `agnocast-kmod` with matching major and minor versions are guaranteed to work correctly together.
     - **patch** — Incremented for all other changes.
 
+    The version number does not promise binary compatibility between `agnocastlib` and the applications built against it: much of `agnocastlib` lives in its headers, so even a patch release can change what an application compiles into. Rebuild every application that uses Agnocast after any upgrade, including a patch upgrade.
+
     Packages use version-pinned names (e.g., `agnocast-kmod-v2.4.0`) to ensure all components are at exactly the same version.
 
 ### 3. Build the ROS packages from source
