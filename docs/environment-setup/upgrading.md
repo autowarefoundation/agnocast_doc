@@ -42,6 +42,7 @@ Other changes when you upgrade from 2.3.x to 2.4.0:
 - Agnocast endpoints with different `ROS_DOMAIN_ID` values in one IPC namespace no longer connect. To connect a topic across domains, see [Domain Bridge](../domain-bridge/index.md).
 - The standard bridge mode is removed. `AGNOCAST_BRIDGE_MODE=standard` and `performance` are deprecated aliases of `on`.
 - Agnocast processes now start the discovery agent automatically (see [`AGNOCAST_NO_DISCOVERY_AGENT`](../api/environment-variables.md#agnocast_no_discovery_agent)).
+- `agnocast::PollingSubscriber` is deprecated. Creating one or calling `take_data()` now emits a compiler warning, which fails a build that uses `-Werror`. For the replacement, see [Polling Subscriber](../migration-guide/polling-subscriber.md).
 
 !!! info
     Once the ROS build farm release is available, the ROS packages will also be installable via apt (e.g., `ros-jazzy-agnocast=2.4.0*`), and this source build step will no longer be necessary.
