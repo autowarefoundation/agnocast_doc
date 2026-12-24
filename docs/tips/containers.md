@@ -45,19 +45,23 @@ Containers that share an IPC namespace must share a PID namespace too. Agnocast 
 
 By default, each Docker container gets its own PID namespace, so pass a `--pid` option along with `--ipc`, as in the examples below.
 
+### Shared network namespace
+
+Containers that share an IPC namespace must also share a network namespace if they use the [Bridge](../migration-guide/bridge.md) (on by default). All processes in the IPC namespace register with a single bridge manager over a socket that is visible only within its own network namespace. A process in another network namespace waits about 10 seconds for each registration, and its topics and services are then not bridged. Zero-copy communication does not need a shared network namespace.
+
 ## IPC Namespace Configuration
 
-### Option 1: Share the host IPC and PID namespaces
+### Option 1: Share the host namespaces
 
-The simplest approach — all containers use the host's IPC and PID namespaces:
+The simplest approach — all containers use the host's IPC, PID and network namespaces:
 
 ```bash
-docker run --ipc=host --pid=host --device /dev/agnocast ...
+docker run --ipc=host --pid=host --network=host --device /dev/agnocast ...
 ```
 
 This also allows zero-copy communication between containerized Agnocast processes and processes running directly on the host.
 
-### Option 2: Share IPC and PID namespaces between containers
+### Option 2: Share namespaces between containers
 
 If you don't want to expose the host namespaces, share the first container's namespaces among containers:
 
@@ -67,10 +71,10 @@ If you don't want to expose the host namespaces, share the first container's nam
 docker run --ipc=shareable --device /dev/agnocast --name agnocast_main ...
 ```
 
-**Start subsequent containers joining the first container's IPC and PID namespaces:**
+**Start subsequent containers joining the first container's IPC, PID and network namespaces:**
 
 ```bash
-docker run --ipc=container:agnocast_main --pid=container:agnocast_main --device /dev/agnocast ...
+docker run --ipc=container:agnocast_main --pid=container:agnocast_main --network=container:agnocast_main --device /dev/agnocast ...
 ```
 
 All containers sharing the same IPC and PID namespaces can communicate via Agnocast with zero copy.
@@ -83,6 +87,7 @@ services:
     image: my_ros2_image
     ipc: host
     pid: host
+    network_mode: host
     devices:
       - /dev/agnocast
 
@@ -90,11 +95,12 @@ services:
     image: my_ros2_image
     ipc: host
     pid: host
+    network_mode: host
     devices:
       - /dev/agnocast
 ```
 
-Or with IPC and PID namespaces shared between containers only:
+Or with the namespaces shared between containers only:
 
 ```yaml
 services:
@@ -108,6 +114,7 @@ services:
     image: my_ros2_image
     ipc: "service:node_a"
     pid: "service:node_a"
+    network_mode: "service:node_a"
     devices:
       - /dev/agnocast
 ```
