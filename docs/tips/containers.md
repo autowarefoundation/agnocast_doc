@@ -39,21 +39,27 @@ For zero-copy communication, all Agnocast containers must share the same IPC nam
 !!! warning
     Sharing an IPC namespace is necessary but not sufficient. Agnocast does not serialize messages, so publisher and subscriber must agree on the exact in-memory layout of every message type. Containers built with different compilers, different `rosidl` generator versions, or different system libraries can produce mismatched layouts that silently corrupt data. Build all communicating containers from the same workspace and toolchain. See [Limitations](../index.md#limitations) for details.
 
+### Shared PID namespace
+
+Containers that share an IPC namespace must share a PID namespace too. Agnocast names a process's shared memory after its process ID, and a subscriber opens a publisher's shared memory by the publisher's process ID as the subscriber sees it. Across PID namespaces that ID differs, so the subscriber cannot open it. The shared memory cleanup also relies on this: it identifies an exited process by its ID in the cleanup daemon's PID namespace.
+
+By default, each Docker container gets its own PID namespace, so pass a `--pid` option along with `--ipc`, as in the examples below.
+
 ## IPC Namespace Configuration
 
-### Option 1: Share the host IPC namespace
+### Option 1: Share the host IPC and PID namespaces
 
-The simplest approach — all containers use the host's IPC namespace:
+The simplest approach — all containers use the host's IPC and PID namespaces:
 
 ```bash
-docker run --ipc=host --device /dev/agnocast ...
+docker run --ipc=host --pid=host --device /dev/agnocast ...
 ```
 
 This also allows zero-copy communication between containerized Agnocast processes and processes running directly on the host.
 
-### Option 2: Share an IPC namespace between containers
+### Option 2: Share IPC and PID namespaces between containers
 
-If you don't want to expose the host IPC namespace, create a shared IPC namespace among containers:
+If you don't want to expose the host namespaces, share the first container's namespaces among containers:
 
 **Start the first container with `--ipc=shareable`:**
 
@@ -61,13 +67,13 @@ If you don't want to expose the host IPC namespace, create a shared IPC namespac
 docker run --ipc=shareable --device /dev/agnocast --name agnocast_main ...
 ```
 
-**Start subsequent containers joining the first container's IPC namespace:**
+**Start subsequent containers joining the first container's IPC and PID namespaces:**
 
 ```bash
-docker run --ipc=container:agnocast_main --device /dev/agnocast ...
+docker run --ipc=container:agnocast_main --pid=container:agnocast_main --device /dev/agnocast ...
 ```
 
-All containers sharing the same IPC namespace can communicate via Agnocast with zero copy.
+All containers sharing the same IPC and PID namespaces can communicate via Agnocast with zero copy.
 
 ## Docker Compose Example
 
@@ -76,17 +82,19 @@ services:
   node_a:
     image: my_ros2_image
     ipc: host
+    pid: host
     devices:
       - /dev/agnocast
 
   node_b:
     image: my_ros2_image
     ipc: host
+    pid: host
     devices:
       - /dev/agnocast
 ```
 
-Or with a shared IPC namespace between containers only:
+Or with IPC and PID namespaces shared between containers only:
 
 ```yaml
 services:
@@ -99,6 +107,7 @@ services:
   node_b:
     image: my_ros2_image
     ipc: "service:node_a"
+    pid: "service:node_a"
     devices:
       - /dev/agnocast
 ```

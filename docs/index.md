@@ -70,9 +70,9 @@ In practice this holds automatically when all nodes are built against the same R
 
 ### Zero copy only within a single IPC namespace
 
-Agnocast pub/sub is zero copy only between processes that share the same Linux IPC namespace on the same machine.
+Agnocast pub/sub is zero copy only between processes that share the same Linux IPC namespace on the same machine. Processes that share an IPC namespace must also share a PID namespace.
 
-Across IPC namespaces or ECUs on the same `ROS_DOMAIN_ID`, topics and services go through the [Bridge](migration-guide/bridge.md) over ROS 2 (DDS), with serialization. The Agnocast discovery agent (one per IPC namespace and `ROS_DOMAIN_ID`, started automatically by Agnocast processes) requests the bridge on each side. This requires the Bridge on both sides (the default) and `AGNOCAST_NO_DISCOVERY_AGENT` unset. For zero copy between containers, share an IPC namespace — see [Running in Containers](tips/containers.md).
+Across IPC namespaces or ECUs on the same `ROS_DOMAIN_ID`, topics and services go through the [Bridge](migration-guide/bridge.md) over ROS 2 (DDS), with serialization. The Agnocast discovery agent (one per IPC namespace and `ROS_DOMAIN_ID`, started automatically by Agnocast processes) requests the bridge on each side. This requires the Bridge on both sides (the default) and `AGNOCAST_NO_DISCOVERY_AGENT` unset. For zero copy between containers, share an IPC namespace, and a PID namespace with it — see [Running in Containers](tips/containers.md).
 
 ### Cross-domain communication is opt-in
 
