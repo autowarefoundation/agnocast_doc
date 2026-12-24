@@ -12,15 +12,18 @@
 | Section | Description |
 |---------|-------------|
 | [Free Functions (Stage 1)](free-functions.md) | Free functions for use with `rclcpp::Node` (`create_publisher`, `create_subscription`, etc.). |
-| [Type Aliases](type-aliases.md) | User-facing type aliases (`Publisher`, `Subscription`, `PollingSubscriber`, etc.). |
+| [Type Aliases](type-aliases.md) | User-facing type aliases (`Service`). |
 | [`agnocast::Node`](node.md) | Agnocast-only node. |
 | [`agnocast::Publisher<MessageT>`](publisher.md) | Zero-copy publisher that allocates messages in shared memory. |
 | [`agnocast::Subscription<MessageT>`](subscription.md) | Event-driven subscription that invokes a callback on each new message. |
 | [`agnocast::TakeSubscription<MessageT>`](takesubscription.md) | Polling-based subscription that retrieves messages on demand via take(). |
 | [`agnocast::PollingSubscriber<MessageT>`](pollingsubscriber.md) | Polling subscription that retrieves messages on demand. |
+| [`agnocast::GenericPublisher`](genericpublisher.md) | Mirrors `rclcpp::GenericPublisher` semantics: the topic type is supplied as a runtime string (e.g. |
+| [`agnocast::GenericSubscription`](genericsubscription.md) | Mirrors `rclcpp::GenericSubscription` semantics: the topic type is supplied as a runtime string (e.g. |
 | [`agnocast::ipc_shared_ptr<T>`](ipc_shared_ptr.md) | Smart pointer for zero-copy IPC message sharing between publishers and subscribers. |
 | [`agnocast::Client<ServiceT>`](client.md) | Service client for zero-copy Agnocast service communication. |
 | [`agnocast::Service<ServiceT>`](service.md) | Service server for zero-copy Agnocast service communication. |
+| [`agnocast::AsyncParametersClient`](asyncparametersclient.md) | Async parameters client for `agnocast::Node`. |
 | [`agnocast::TimerBase`](timerbase.md) | Base class for Agnocast timers providing periodic callback execution. |
 | [`agnocast::GenericTimer<FunctorT>`](generictimer.md) | Timer that fires periodically using a user-provided clock. |
 | [`agnocast::WallTimer<FunctorT>`](walltimer.md) | Timer that uses a steady (wall) clock. |

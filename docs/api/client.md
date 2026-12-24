@@ -6,8 +6,6 @@
 
 ### `agnocast::Client<ServiceT>`
 
-**Extends:** `agnocast::ClientBase`
-
 Service client for zero-copy Agnocast service communication.
 
 **Example:**
@@ -153,4 +151,53 @@ Send a request asynchronously and return a future for the response.
 | | |
 |-----------|-------------|
 | **Returns** | A FutureAndRequestId containing the future (.future) and a sequence number (.request_id). Call .future.get() to block until the response arrives. |
+
+
+---
+
+#### `get_service_name()`
+
+```cpp
+const char* ClientBase::get_service_name() const
+```
+
+Return the resolved service name.
+
+| | |
+|-----------|-------------|
+| **Returns** | Null-terminated service name string. |
+
+
+---
+
+#### `service_is_ready()`
+
+```cpp
+bool ClientBase::service_is_ready() const
+```
+
+Check if the service server is available.
+
+| | |
+|-----------|-------------|
+| **Returns** | True if the service server is available. |
+
+
+---
+
+#### `wait_for_service()`
+
+```cpp
+bool ClientBase::wait_for_service(std::chrono::duration<RepT, RatioT> timeout, RatioT>(-1)) const
+```
+
+Block until the service is available or the timeout expires.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `timeout` | `std::chrono::duration< RepT, RatioT >(-1)` | Maximum duration to wait (-1 = wait forever). |
+
+| | |
+|-----------|-------------|
+| **Returns** | True if service became available, false on timeout. |
 

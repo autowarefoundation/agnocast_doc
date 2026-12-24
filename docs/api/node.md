@@ -728,7 +728,7 @@ Create a take-subscription (queue-size overload).
 agnocast::PollingSubscriber<MessageT>::SharedPtr Node::create_subscription(const std::string &topic_name, const size_t qos_history_depth)
 ```
 
-Create a polling subscription (history-depth overload).
+**Deprecated.** Create a polling subscription (history-depth overload).
 
 | Template Parameter | Description |
 |-----------|-------------|
@@ -752,7 +752,7 @@ Create a polling subscription (history-depth overload).
 agnocast::PollingSubscriber<MessageT>::SharedPtr Node::create_subscription(const std::string &topic_name, const rclcpp::QoS &qos)
 ```
 
-Create a polling subscription (QoS overload).
+**Deprecated.** Create a polling subscription (QoS overload).
 
 | Template Parameter | Description |
 |-----------|-------------|

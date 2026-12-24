@@ -8,6 +8,7 @@ Usage:
     python3 generate_api_reference.py
 """
 
+import os
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -240,6 +241,21 @@ def clean_sig(definition, argsstring):
 Member = tuple  # (str, str, list[tuple[str,str]], str)
 
 
+def is_deprecated(mdef):
+    """True if the declaration has a [[deprecated]] attribute, which Doxygen leaves out of the XML."""
+    loc = mdef.find("location")
+    if loc is None or not os.path.exists(loc.get("file", "")):
+        return False
+    with open(loc.get("file")) as src:
+        lines = src.read().splitlines()[:int(loc.get("line"))]
+    decl = []
+    for line in reversed(lines[:-1]):
+        if line.strip().startswith(("///", "*/", "}")) or line.rstrip().endswith(";") or not line.strip():
+            break
+        decl.append(line)
+    return "[[deprecated" in "\n".join(decl + lines[-1:])
+
+
 def parse_memberdef(mdef):
     """Parse a single memberdef. Returns (sig, description, tparams, params, return) or None."""
     mkind = mdef.get("kind")
@@ -252,6 +268,8 @@ def parse_memberdef(mdef):
     # Combine brief + detailed prose for a complete description
     detail = get_detailed_prose(mdef)
     full_desc = f"{mbr} {detail}".strip() if detail else mbr
+    if is_deprecated(mdef):
+        full_desc = f"**Deprecated.** {full_desc}"
 
     defn = text_content(mdef.find("definition"))
     args = text_content(mdef.find("argsstring"))
@@ -344,6 +362,9 @@ HIDDEN_BASE_NAMES = {
     "enable_shared_from_this",
     "noncopyable",
     "PolicyBase",
+    "PublisherBase",
+    "ClientBase",
+    "TypeErasedPublisher",
     "BasicService",
     "BasicPublisher",
     "BasicSubscription",
@@ -361,6 +382,31 @@ def clean_base_class(b):
     display = re.sub(r"\s+>", ">", display)
     display = re.sub(r"\s+,", ",", display)
     return display
+
+
+# Base classes without a page of their own, whose public members are listed on the derived class,
+# mapped to the class that declares them.
+INHERITED_FROM = {
+    "PublisherBase": "PublisherBase",
+    "TypeErasedPublisher": "PublisherBase",
+    "SubscriptionBase": "SubscriptionBase",
+    "ClientBase": "ClientBase",
+}
+
+
+def inherited_members(bases, xml_dir):
+    """Public documented members of the base classes in INHERITED_FROM."""
+    members = []
+    for b in bases:
+        bare = re.sub(r"<.*$", "", b).strip().rsplit("::", 1)[-1]
+        if bare not in INHERITED_FROM:
+            continue
+        root = ET.parse(xml_dir / f"classagnocast_1_1{INHERITED_FROM[bare]}.xml").getroot()
+        for mdef in root.findall("compounddef/sectiondef[@kind='public-func']/memberdef"):
+            m = parse_memberdef(mdef)
+            if m:
+                members.append(m)
+    return members
 
 
 def parse_class(xml_path):
@@ -411,6 +457,8 @@ def parse_class(xml_path):
             m = parse_memberdef(mdef)
             if m:
                 members.append(m)
+
+    members += inherited_members(bases, xml_path.parent)
 
     return name, cls_brief, bases, members
 
@@ -635,8 +683,7 @@ def render_member(f, sig, mbr, tparams, params, ret, seen_names=None):
 def render_class_section(f, display_name, xml_file, desc_override=None, section_name=None):
     xml_path = XML_DIR / xml_file
     if not xml_path.exists():
-        f.write(f"\n### `{display_name}`\n\n*Documentation not generated.*\n\n")
-        return
+        raise SystemExit(f"error: {xml_file} not found; was {display_name} renamed or removed?")
 
     parsed = parse_class(xml_path)
     if parsed is None:
@@ -684,8 +731,7 @@ def render_free_functions(f, funcs):
 def render_struct_section(f, display_name, xml_file):
     xml_path = XML_DIR / xml_file
     if not xml_path.exists():
-        f.write(f"\n### `{display_name}`\n\n*Documentation not generated.*\n\n")
-        return
+        raise SystemExit(f"error: {xml_file} not found; was {display_name} renamed or removed?")
 
     parsed = parse_struct_fields(xml_path)
     if parsed is None:
@@ -812,18 +858,24 @@ CLASSES = [
     ("Node", "classagnocast_1_1Node.xml",
      "agnocast::Node",
      None),
-    ("Publisher", "classagnocast_1_1BasicPublisher.xml",
+    ("Publisher", "classagnocast_1_1Publisher.xml",
      "agnocast::Publisher<MessageT>",
      "Zero-copy publisher that allocates messages in shared memory. Use borrow_loaned_message() to obtain a message, populate its fields, then call publish() to transfer it to subscribers without copying."),
-    ("Subscription", "classagnocast_1_1BasicSubscription.xml",
+    ("Subscription", "classagnocast_1_1Subscription.xml",
      "agnocast::Subscription<MessageT>",
      "Event-driven subscription that invokes a callback on each new message. The callback signature is `void(const agnocast::ipc_shared_ptr<const MessageT>&)`."),
-    ("TakeSubscription", "classagnocast_1_1BasicTakeSubscription.xml",
+    ("TakeSubscription", "classagnocast_1_1TakeSubscription.xml",
      "agnocast::TakeSubscription<MessageT>",
      "Polling-based subscription that retrieves messages on demand via take()."),
-    ("PollingSubscriber", "classagnocast_1_1BasicPollingSubscriber.xml",
+    ("PollingSubscriber", "classagnocast_1_1PollingSubscriber.xml",
      "agnocast::PollingSubscriber<MessageT>",
      "Polling subscription that retrieves messages on demand. Wraps TakeSubscription with a simplified interface."),
+    ("GenericPublisher", "classagnocast_1_1GenericPublisher.xml",
+     "agnocast::GenericPublisher",
+     None),
+    ("GenericSubscription", "classagnocast_1_1GenericSubscription.xml",
+     "agnocast::GenericSubscription",
+     None),
     ("ipc_shared_ptr", "classagnocast_1_1ipc__shared__ptr.xml",
      "agnocast::ipc_shared_ptr<T>",
      None),
@@ -833,6 +885,9 @@ CLASSES = [
     ("Service", "classagnocast_1_1BasicService.xml",
      "agnocast::Service<ServiceT>",
      "Service server for zero-copy Agnocast service communication."),
+    ("AsyncParametersClient", "classagnocast_1_1AsyncParametersClient.xml",
+     "agnocast::AsyncParametersClient",
+     None),
     ("TimerBase", "classagnocast_1_1TimerBase.xml",
      "agnocast::TimerBase",
      None),
@@ -924,7 +979,7 @@ def main():
 
     write_page("type-aliases.md", write_type_aliases)
     landing_entries.append(("Type Aliases", "type-aliases.md",
-                            "User-facing type aliases (`Publisher`, `Subscription`, `PollingSubscriber`, etc.)."))
+                            "User-facing type aliases (`Service`)."))
 
     # ── Class pages ────────────────────────────────────────────────────────
     for section_name, xml_file, display_name, desc_override in CLASSES:

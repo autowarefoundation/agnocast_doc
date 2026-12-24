@@ -234,7 +234,7 @@ Create an Agnocast take-subscription (Stage 1 free function, history-depth overl
 agnocast::PollingSubscriber<MessageT>::SharedPtr create_subscription(NodeT *node, const std::string &topic_name, const size_t qos_history_depth)
 ```
 
-Create an Agnocast polling subscription (Stage 1 free function, history-depth overload).
+**Deprecated.** Create an Agnocast polling subscription (Stage 1 free function, history-depth overload).
 
 | Template Parameter | Description |
 |-----------|-------------|
@@ -260,7 +260,7 @@ Create an Agnocast polling subscription (Stage 1 free function, history-depth ov
 agnocast::PollingSubscriber<MessageT>::SharedPtr create_subscription(NodeT *node, const std::string &topic_name, const rclcpp::QoS &qos)
 ```
 
-Create an Agnocast polling subscription (Stage 1 free function, QoS overload).
+**Deprecated.** Create an Agnocast polling subscription (Stage 1 free function, QoS overload).
 
 | Template Parameter | Description |
 |-----------|-------------|
