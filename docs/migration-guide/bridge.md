@@ -175,3 +175,7 @@ The Bridge's internal ROS 2 publisher uses fixed QoS:
 - Depth: 10
 - Reliability: Reliable
 - Durability: TransientLocal
+
+## Service Requests Before the ROS 2 Server Is Ready
+
+When an Agnocast client calls a ROS 2 service through the Bridge, the Bridge holds requests that arrive before the ROS 2 service is ready, and sends them once it is. It holds up to 10 requests per service. Beyond that, it drops the oldest one with an error log, and the future of that call never completes.

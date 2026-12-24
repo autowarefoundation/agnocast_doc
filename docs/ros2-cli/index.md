@@ -40,7 +40,7 @@ Columns used in the tables below:
 | `ros2 lifecycle` | ✗ | ✗ | TBD | `agnocast::Node` does not support lifecycle (see [agnocast_node_interface_comparison.md](https://github.com/autowarefoundation/agnocast/blob/main/docs/agnocast_node_interface_comparison.md) §4.3). |
 | `ros2 multicast` | ✓ | ✗ | - | Exercises DDS multicast; unrelated to Agnocast. |
 | `ros2 node` | ⚠ | ✓ (`list_agnocast`, `info_agnocast`) | - | `as-is` sees `rclcpp::Node`-based nodes (including those that use Agnocast pub/sub); a pure `agnocast::Node` appears at most as a shadow node. Use the `_agnocast` verbs to include `agnocast::Node`. See §2. |
-| `ros2 param` | ✓ | ✗ | - | Works against `agnocast::Node` while the bridge is on (the default). See §5. |
+| `ros2 param` | ⚠ | ✗ | - | Works against `agnocast::Node` while the bridge is on (the default), except `list` on Humble. See §5. |
 | `ros2 pkg` | ✓ | ✗ | - | Package metadata operations (`create`, `list`, `prefix`, `executables`, `xml`) read from the colcon/ament install layout and `package.xml`. Transport-agnostic and works the same for Agnocast packages. |
 | `ros2 run` | ✓ | ✗ | - | Launches an executable; no Agnocast-specific behavior. |
 | `ros2 security` | N/A | ✗ | No | Manages SROS2 / DDS-Security artifacts (enclaves, keystores, permission/policy files) that authenticate and encrypt DDS traffic. **Has no effect on Agnocast pub/sub**: communication between Agnocast endpoints goes through shared memory, not DDS, so SROS2 policies neither authorize nor restrict it. The commands still run, but generated artifacts only protect the DDS side (including the Agnocast↔ROS 2 bridge). |
@@ -71,7 +71,7 @@ Columns used in the tables below:
 
 ### 4. `ros2 service` verbs
 
-Agnocast services reach DDS only through the [Agnocast-ROS 2 Bridge](../migration-guide/bridge.md), which is on by default. On Jazzy and later, the bridge exposes an Agnocast service on DDS only while a ROS 2 client for it exists; on Humble, it exposes every Agnocast service. With `AGNOCAST_BRIDGE_MODE=off`, Agnocast services are not visible on DDS.
+Agnocast services reach DDS only through the [Agnocast-ROS 2 Bridge](../migration-guide/bridge.md), which is on by default. The bridge exposes an Agnocast service on DDS only while a ROS 2 client for it exists. With `AGNOCAST_BRIDGE_MODE=off`, Agnocast services are not visible on DDS.
 
 | Verb | Works as-is | Agnocast version | Planned | Notes |
 |------|:-----------:|:----------------:|:-------:|-------|
@@ -81,12 +81,12 @@ Agnocast services reach DDS only through the [Agnocast-ROS 2 Bridge](../migratio
 
 ### 5. `ros2 param` verbs
 
-`agnocast::Node` instantiates a `ParameterService` during construction. Its services are Agnocast services, which the [Agnocast-ROS 2 Bridge](../migration-guide/bridge.md) exposes to DDS on demand, so while the bridge is on (the default) the standard `ros2 param` verbs operate on `agnocast::Node` exactly as on `rclcpp::Node`. With `AGNOCAST_BRIDGE_MODE=off` they cannot reach an `agnocast::Node`. No Agnocast-specific verb is needed.
+`agnocast::Node` instantiates a `ParameterService` during construction. Its services are Agnocast services, which the [Agnocast-ROS 2 Bridge](../migration-guide/bridge.md) exposes to DDS on demand, so while the bridge is on (the default) the standard `ros2 param` verbs, except `list` on Humble, operate on `agnocast::Node` as on `rclcpp::Node`. With `AGNOCAST_BRIDGE_MODE=off` they cannot reach an `agnocast::Node`. No Agnocast-specific verb is needed.
 
 | Verb | Works as-is | Agnocast version | Planned | Notes |
 |------|:-----------:|:----------------:|:-------:|-------|
-| `ros2 param list` | ✓ | ✗ | - | Works for both `rclcpp::Node` and `agnocast::Node`. |
-| `ros2 param get` | ✓ | ✗ | - | Same as above. |
+| `ros2 param list` | ⚠ | ✗ | - | On Humble, leaves out the parameters of an `agnocast::Node`, because it only asks nodes whose parameter services are already visible on DDS. Use `ros2 param dump <node>` instead. |
+| `ros2 param get` | ✓ | ✗ | - | Works for both `rclcpp::Node` and `agnocast::Node`. |
 | `ros2 param set` | ✓ | ✗ | - | Same as above. |
 | `ros2 param describe` | ✓ | ✗ | - | Same as above. |
 | `ros2 param dump` | ✓ | ✗ | - | Same as above. |
