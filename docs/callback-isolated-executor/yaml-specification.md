@@ -17,7 +17,7 @@ callback_groups:     # Required: list of CallbackGroup configurations
   - id: ...
     ...
 
-non_ros_threads:     # Optional: list of non-ROS thread configurations
+non_ros_threads:     # Required: list of non-ROS thread configurations (may be empty: [])
   - name: ...
     ...
 
@@ -48,10 +48,10 @@ Each entry configures one CallbackGroup's thread:
 
 ### CallbackGroup ID Format
 
-The `id` is auto-generated and composed of the node name followed by callback identifiers separated by `@`:
+The `id` is auto-generated and composed of the fully qualified node name followed by the callback identifiers, sorted lexicographically and joined with `@`:
 
 ```text
-/<node_name>@<Callback1>@<Callback2>...
+<fully_qualified_node_name>@<Callback1>@<Callback2>...
 ```
 
 Callback identifiers include: `Subscription(<topic>)`, `Timer(<period_ns>)`, `Service(<name>)`, `Client(<name>)`.
@@ -59,8 +59,12 @@ Callback identifiers include: `Subscription(<topic>)`, `Timer(<period_ns>)`, `Se
 !!! tip
     Use the prerun mode to discover the exact IDs for your application rather than constructing them manually.
 
+An `id` of the form `<fully_qualified_node_name>/*` (for example `/my_node/*`) matches every CallbackGroup of that node in the entry's domain. An entry with the exact `id` takes precedence over the wildcard. `*` is not allowed anywhere else in an `id`.
+
 !!! warning
     If a node has multiple CallbackGroups with timers of the same period, their auto-generated IDs will collide. To avoid this, slightly offset the timer periods (e.g., `100ms` and `100ms + 1ns`).
+
+    Timers created through `agnocast::Node` or `agnocast::create_timer()` do not appear in the ID. A CallbackGroup that contains only such timers has the bare node name as its ID (for example `/my_node`), so several of them in one node collide whatever their periods are.
 
 ### Scheduling Policies
 
@@ -81,7 +85,7 @@ For `SCHED_DEADLINE`, specify `runtime`, `period`, and `deadline` (in nanosecond
 
 ```yaml
 callback_groups:
-  - id: /my_node/my_deadline_group@Timer
+  - id: /my_node@Timer(10000000)
     policy: SCHED_DEADLINE
     runtime: 1000000      # 1 ms
     period: 10000000       # 10 ms
@@ -103,6 +107,7 @@ Threads not managed by the executor can also be configured. See [Non-ROS Threads
 | `priority` | `SCHED_FIFO` / `SCHED_RR` only | Real-time priority (1–99, 99 = highest) |
 | `nice` | `SCHED_OTHER` / `SCHED_BATCH` / `SCHED_IDLE` only | Nice value (-20–19, lower = stronger) |
 | `affinity` | No | List of CPU cores |
+| `runtime`, `period`, `deadline` | `SCHED_DEADLINE` only | Same meaning as in callback_groups, in nanoseconds |
 
 ## kernel_threads
 
@@ -177,11 +182,13 @@ Optional section to validate that the kernel's RT throttling settings match expe
 | `period_us` | Expected value of `kernel.sched_rt_period_us` |
 | `runtime_us` | Expected value of `kernel.sched_rt_runtime_us` |
 
-The configurator reports an error at startup if the current kernel values don't match. These values must be pre-configured via `/etc/sysctl.d/` (see [RT Throttling](../environment-setup/configuration.md#rt-throttling-for-callbackisolatedexecutor)).
+The configurator logs an error at startup (and keeps running) if the current kernel values don't match. These values must be pre-configured via `/etc/sysctl.d/` (see [RT Throttling](../environment-setup/configuration.md#rt-throttling-for-callbackisolatedexecutor)).
+
+The prerun mode always writes the kernel defaults (`runtime_us: 950000`, `period_us: 1000000`), not the current values. If you changed the kernel settings, edit this section to match.
 
 ## hardware_info
 
-Optional section for hardware validation. If present, the configurator compares these values against the current system (via `lscpu`) and reports an error on mismatch. The prerun mode automatically populates this section.
+Optional section for hardware validation. If present, the configurator compares these values against the current system (via `lscpu`) and exits with an error on mismatch. The prerun mode automatically populates this section.
 
 | Field | Source (`lscpu` field) | Example |
 |-------|----------------------|---------|
@@ -209,24 +216,24 @@ rt_throttling:
   runtime_us: 950000
 
 callback_groups:
-  - id: /camera_node/image_cb_group@Subscription(/camera/image)
+  - id: /camera_node@Subscription(/camera/image)
     policy: SCHED_FIFO
     priority: 90
     affinity: [0, 1]
 
-  - id: /lidar_node/pointcloud_cb_group@Subscription(/lidar/points)
+  - id: /lidar_node@Subscription(/lidar/points)
     policy: SCHED_FIFO
     priority: 85
     affinity: [2, 3]
 
-  - id: /planning_node/planner_cb_group@Timer(100000000)
+  - id: /planning_node@Timer(100000000)
     policy: SCHED_DEADLINE
     runtime: 5000000
     period: 100000000
     deadline: 50000000
     affinity: [4]
 
-  - id: /logging_node/default_cb_group@Subscription(/rosout)
+  - id: /logging_node@Subscription(/rosout)
     policy: SCHED_OTHER
     nice: 10
 

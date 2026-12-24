@@ -41,6 +41,32 @@ Return whether this timer uses a steady clock.
 
 ---
 
+#### `set_on_reset_callback()`
+
+```cpp
+void TimerBase::set_on_reset_callback(std::function<void(size_t)> callback)
+```
+
+Sets a callback to be invoked each time the timer is reset. This function aligns with `rclcpp::set_on_reset_callback`. For extended details regarding best practices (e.g., keeping the callback non-blocking), please refer to the rclcpp documentation. This function is thread-safe. Calling it again will override any previously set callback.
+
+| Parameter | Description |
+|-----------|-------------|
+| `callback` | The functor to be called at reset. It receives the number of times the timer has been reset as an argument. |
+
+
+---
+
+#### `clear_on_reset_callback()`
+
+```cpp
+void TimerBase::clear_on_reset_callback()
+```
+
+Clear the callback registered for reset timer.
+
+
+---
+
 #### `get_clock()`
 
 ```cpp

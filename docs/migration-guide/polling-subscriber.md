@@ -90,7 +90,7 @@ Key changes:
     are marked `[[deprecated]]` and calling them emits a compiler warning. No removal version has
     been decided yet.
 
-    For new code, use [`agnocast::TakeSubscription`](../api/takesubscription.md) directly: keep the
+    For new code, use [`agnocast::TakeSubscription`](../api/takesubscription.md) directly, created with `create_take_subscription()`: keep the
     last returned message on the caller side and call [`take(false)`](../api/takesubscription.md#take),
     which returns the oldest entry within the window not yet received by this subscriber. `take(true)`
     — the mode `take_data()` uses — exists only for `PollingSubscriber` and is expected to go with

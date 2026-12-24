@@ -41,9 +41,9 @@ jobs:
         id: version
         run: |
           if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref_type }}" = "tag" ]; then
-            # Tag push, e.g. refs/tags/v2.3.5 -> version "v2.3.5"
+            # Tag push, e.g. refs/tags/v2.3.5 -> version "v2.3.5", agnocast tag "2.3.5"
             VERSION="${{ github.ref_name }}"
-            AGNOCAST_REF="${{ github.ref_name }}"
+            AGNOCAST_REF="${VERSION#v}"
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             VERSION="${{ github.event.inputs.version_name }}"
             AGNOCAST_REF="${{ github.event.inputs.agnocast_ref }}"

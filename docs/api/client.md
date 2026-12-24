@@ -31,6 +31,7 @@ req2->a = 3;
 req2->b = 4;
 // async_send_request() returns a FutureAndRequestId; access the future via .future
 auto future_and_id = client->async_send_request(std::move(req2));
+// get() blocks: call it only from a thread that the executor does not need to deliver the response
 RCLCPP_INFO(get_logger(), "Result: %ld", future_and_id.future.get()->sum);
 ```
 
@@ -108,51 +109,19 @@ Allocate a request message in shared memory.
 
 ---
 
-#### `get_service_name()`
+#### `configure_introspection()`
 
 ```cpp
-const char* Client::get_service_name() const
+void Client::configure_introspection(const rclcpp::Clock::SharedPtr &clock, const rclcpp::QoS &qos_service_event_pub, rcl_service_introspection_state_t introspection_state)
 ```
 
-Return the resolved service name.
+**Jazzy and later only.** Configure service introspection. Publishes REQUEST_SENT and RESPONSE_RECEIVED; the server reports its own two events through `agnocast::Service::configure_introspection`.
 
-| | |
+| Parameter | Description |
 |-----------|-------------|
-| **Returns** | Null-terminated service name string. |
-
-
----
-
-#### `service_is_ready()`
-
-```cpp
-bool Client::service_is_ready() const
-```
-
-Check if the service server is available.
-
-| | |
-|-----------|-------------|
-| **Returns** | True if the service server is available. |
-
-
----
-
-#### `wait_for_service()`
-
-```cpp
-bool Client::wait_for_service(std::chrono::duration<RepT, RatioT> timeout) const
-```
-
-Block until the service is available or the timeout expires.
-
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `timeout` | `std::chrono::nanoseconds(-1)` | Maximum duration to wait (-1 = wait forever). |
-
-| | |
-|-----------|-------------|
-| **Returns** | True if service became available, false on timeout. |
+| `clock` | The clock to use to generate introspection timestamps. |
+| `qos_service_event_pub` | The QoS settings to use when creating the introspection publisher. |
+| `introspection_state` | The state to set introspection to. |
 
 
 ---
@@ -200,4 +169,53 @@ Send a request asynchronously and return a future for the response.
 | | |
 |-----------|-------------|
 | **Returns** | A FutureAndRequestId containing the future (.future) and a sequence number (.request_id). Call .future.get() to block until the response arrives. |
+
+
+---
+
+#### `get_service_name()`
+
+```cpp
+const char* ClientBase::get_service_name() const
+```
+
+Return the resolved service name.
+
+| | |
+|-----------|-------------|
+| **Returns** | Null-terminated service name string. |
+
+
+---
+
+#### `service_is_ready()`
+
+```cpp
+bool ClientBase::service_is_ready() const
+```
+
+Check if the service server is available.
+
+| | |
+|-----------|-------------|
+| **Returns** | True if the service server is available. |
+
+
+---
+
+#### `wait_for_service()`
+
+```cpp
+bool ClientBase::wait_for_service(std::chrono::duration<RepT, RatioT> timeout, RatioT>(-1)) const
+```
+
+Block until the service is available or the timeout expires.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `timeout` | `std::chrono::duration< RepT, RatioT >(-1)` | Maximum duration to wait (-1 = wait forever). |
+
+| | |
+|-----------|-------------|
+| **Returns** | True if service became available, false on timeout. |
 

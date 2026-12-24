@@ -33,13 +33,15 @@ curl -fsSL 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xCFDB19503820
 sudo tee /etc/apt/sources.list.d/agnocast.sources > /dev/null <<EOF
 Types: deb
 URIs: http://ppa.launchpad.net/t4-system-software/agnocast/ubuntu
-Suites: jammy
+Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
 Components: main
 Signed-By: /etc/apt/keyrings/agnocast-ppa.gpg
 EOF
 
 sudo apt update
 ```
+
+The suite must match your Ubuntu release (`jammy` or `noble`), as the command above sets it: the heaphook package from `jammy` installs into `/opt/ros/humble`, and the one from `noble` into `/opt/ros/jazzy`.
 
 ### 2. Install the kernel module and heaphook
 
@@ -64,6 +66,8 @@ sudo apt install \
     - **major** — Incremented when backward compatibility of the user-facing API is broken. The major version should not change within the same ROS 2 distribution (e.g., Humble or Jazzy).
     - **minor** — Incremented when the kmod syscall API changes. `agnocastlib` and `agnocast-kmod` with matching major and minor versions are guaranteed to work correctly together.
     - **patch** — Incremented for all other changes.
+
+    The version number does not promise binary compatibility between `agnocastlib` and the applications built against it: much of `agnocastlib` lives in its headers, so even a patch release can change what an application compiles into. Rebuild every application that uses Agnocast after any upgrade, including a patch upgrade.
 
     Packages use version-pinned names (e.g., `agnocast-kmod-v2.4.0`) to ensure all components are at exactly the same version.
 

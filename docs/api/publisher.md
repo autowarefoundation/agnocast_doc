@@ -61,17 +61,17 @@ Publish a message via zero-copy IPC. Ownership is transferred: after this call, 
 
 ---
 
-#### `get_subscription_count()`
+#### `get_topic_name()`
 
 ```cpp
-uint32_t Publisher::get_subscription_count() const
+const char* PublisherBase::get_topic_name() const
 ```
 
-Return the total subscriber count for this topic (Agnocast + ROS 2 via bridge).
+Return the fully-resolved topic name.
 
 | | |
 |-----------|-------------|
-| **Returns** | Total subscriber count. |
+| **Returns** | Null-terminated topic name string. |
 
 
 ---
@@ -79,7 +79,7 @@ Return the total subscriber count for this topic (Agnocast + ROS 2 via bridge).
 #### `get_gid()`
 
 ```cpp
-const rmw_gid_t& Publisher::get_gid() const
+const rmw_gid_t& PublisherBase::get_gid() const
 ```
 
 Return the GID of this publisher, unique across both Agnocast and ROS 2.
@@ -91,10 +91,40 @@ Return the GID of this publisher, unique across both Agnocast and ROS 2.
 
 ---
 
+#### `get_id()`
+
+```cpp
+topic_local_id_t PublisherBase::get_id() const
+```
+
+Return the per-topic id the kernel module assigned to this publisher.
+
+| | |
+|-----------|-------------|
+| **Returns** | Publisher id. |
+
+
+---
+
+#### `get_subscription_count()`
+
+```cpp
+uint32_t PublisherBase::get_subscription_count() const
+```
+
+Return the total subscriber count for this topic (Agnocast + ROS 2 via bridge).
+
+| | |
+|-----------|-------------|
+| **Returns** | Total subscriber count. |
+
+
+---
+
 #### `get_intra_subscription_count()`
 
 ```cpp
-uint32_t Publisher::get_intra_subscription_count() const
+uint32_t PublisherBase::get_intra_subscription_count() const
 ```
 
 Return the number of Agnocast intra-process subscribers only (excludes ROS 2).
@@ -106,15 +136,15 @@ Return the number of Agnocast intra-process subscribers only (excludes ROS 2).
 
 ---
 
-#### `get_topic_name()`
+#### `get_actual_qos()`
 
 ```cpp
-const char* Publisher::get_topic_name() const
+rclcpp::QoS PublisherBase::get_actual_qos() const
 ```
 
-Return the fully-resolved topic name.
+Return the QoS passed at construction with any qos_overriding_options applied. Unlike `rclcpp::PublisherBase::get_actual_qos()`, the value is not RMW-resolved: there is no DDS entity to query, so SystemDefault and the policies Agnocast ignores are reported as requested.
 
 | | |
 |-----------|-------------|
-| **Returns** | Null-terminated topic name string. |
+| **Returns** | Effective QoS of this publisher. |
 

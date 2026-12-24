@@ -28,6 +28,8 @@ ament_target_dependencies(your_target agnocastlib)
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/string.hpp"
 
+using namespace std::chrono_literals;
+
 class MyPublisher : public rclcpp::Node
 {
   rclcpp::CallbackGroup::SharedPtr group_;
@@ -59,6 +61,8 @@ public:
 #include "agnocast/agnocast.hpp"                                    // (1)
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/string.hpp"
+
+using namespace std::chrono_literals;
 
 class MyPublisher : public rclcpp::Node                             // Node unchanged
 {
@@ -214,6 +218,9 @@ Available executors for Stage 1:
 | `agnocast::SingleThreadedAgnocastExecutor` |
 | `agnocast::MultiThreadedAgnocastExecutor` |
 | `agnocast::CallbackIsolatedAgnocastExecutor` (Agnocast-compatible version of [callback_isolated_executor](https://github.com/autowarefoundation/callback_isolated_executor)) |
+
+!!! warning "Callback groups with `MultiThreadedAgnocastExecutor`"
+    An Agnocast callback and a ROS 2 callback must not share a `MutuallyExclusive` callback group; otherwise the process logs an error and exits. The default callback group of an `rclcpp::Node` already contains its parameter services, so give Agnocast subscriptions, services, and clients their own callback group. The same applies to `agnocast_component_container_mt`.
 
 ## Switching the Executor (Composable Nodes)
 

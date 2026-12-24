@@ -63,10 +63,10 @@ The crate lives in the Agnocast repository under `src/agnocast_cie_thread_config
 
 ```toml
 [dependencies]
-agnocast_cie_thread_configurator_client = { git = "https://github.com/autowarefoundation/agnocast.git" }
+agnocast_cie_thread_configurator_client = { git = "https://github.com/autowarefoundation/agnocast.git", tag = "2.4.0" }
 ```
 
-The crate is dependency-light (only `libc` and `log`) and links against neither Agnocast, ROS 2, nor DDS, so it can be statically linked — for example against `x86_64-unknown-linux-musl`. Reporting is best-effort: if the configurator daemon is not running, the failure is logged through the `log` crate and the thread runs normally.
+The crate is dependency-light (only `libc` and `log`) and links against neither Agnocast, ROS 2, nor DDS, so it can be statically linked — for example against `x86_64-unknown-linux-musl`. Reporting is best-effort: if the configurator daemon is not running, the client retries for up to 1 second, logs the failure through the `log` crate, and then the thread continues. `report_current_thread` blocks the calling thread during that time. The C++ function behaves the same way and logs to stderr.
 
 ### Toggling Agnocast on and off
 
@@ -74,7 +74,7 @@ The crate performs no gating of its own — it always reports when called, and w
 
 ```toml
 [dependencies]
-agnocast_cie_thread_configurator_client = { git = "https://github.com/autowarefoundation/agnocast.git", optional = true }
+agnocast_cie_thread_configurator_client = { git = "https://github.com/autowarefoundation/agnocast.git", tag = "2.4.0", optional = true }
 
 [features]
 default = []
@@ -120,4 +120,4 @@ The fields are the same as `callback_groups` except `name` is used instead of `i
 
 ## Prerun Mode
 
-Non-ROS threads are also discovered by the prerun mode and included in the generated `template.yaml`.
+Non-ROS threads are also discovered by the prerun mode and included in the generated `template.yaml`. Each thread reports itself only once, when it starts, so start the prerun node (or the configurator) **before** the application. If you restart the configurator, restart the application as well to configure its non-ROS threads again. The prerun node and the configurator cannot run at the same time on one host, because both listen on the same socket.

@@ -62,6 +62,60 @@ Create an Agnocast publisher (Stage 1 free function, history-depth overload).
 
 ---
 
+#### `create_generic_publisher()`
+
+```cpp
+GenericPublisher::SharedPtr create_generic_publisher(NodeT *node, const std::string &topic_name, const std::string &topic_type, const rclcpp::QoS &qos, agnocast::PublisherOptions options)
+```
+
+Create an Agnocast generic publisher (Stage 1 free function, QoS overload).
+
+| Template Parameter | Description |
+|-----------|-------------|
+| `NodeT` | Node type (`rclcpp::Node` or `agnocast::Node`). |
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `node` | — | Pointer to the node. |
+| `topic_name` | — | Topic name. |
+| `topic_type` | — | Message type string. |
+| `qos` | — | Quality of service profile. |
+| `options` | `agnocast::PublisherOptions{}` | Publisher options. |
+
+| | |
+|-----------|-------------|
+| **Returns** | Shared pointer to the created generic publisher. |
+
+
+---
+
+#### `create_generic_publisher() [overload 2]`
+
+```cpp
+GenericPublisher::SharedPtr create_generic_publisher(NodeT *node, const std::string &topic_name, const std::string &topic_type, const size_t qos_history_depth, agnocast::PublisherOptions options)
+```
+
+Create an Agnocast generic publisher (Stage 1 free function, history-depth overload).
+
+| Template Parameter | Description |
+|-----------|-------------|
+| `NodeT` | Node type (`rclcpp::Node` or `agnocast::Node`). |
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `node` | — | Pointer to the node. |
+| `topic_name` | — | Topic name. |
+| `topic_type` | — | Message type string. |
+| `qos_history_depth` | — | History depth for the QoS profile. |
+| `options` | `agnocast::PublisherOptions{}` | Publisher options. |
+
+| | |
+|-----------|-------------|
+| **Returns** | Shared pointer to the created generic publisher. |
+
+
+---
+
 #### `create_subscription()`
 
 ```cpp
@@ -120,13 +174,67 @@ Create an Agnocast subscription (Stage 1 free function, history-depth overload).
 
 ---
 
+#### `create_take_subscription()`
+
+```cpp
+agnocast::TakeSubscription<MessageT>::SharedPtr create_take_subscription(NodeT *node, const std::string &topic_name, const rclcpp::QoS &qos, agnocast::SubscriptionOptions options)
+```
+
+Create an Agnocast take-subscription (Stage 1 free function, QoS overload).
+
+| Template Parameter | Description |
+|-----------|-------------|
+| `MessageT` | ROS message type. |
+| `NodeT` | Node type (`rclcpp::Node` or `agnocast::Node`). |
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `node` | — | Pointer to the node. |
+| `topic_name` | — | Topic name. |
+| `qos` | — | Quality of service profile. |
+| `options` | `agnocast::SubscriptionOptions{}` | Subscription options. |
+
+| | |
+|-----------|-------------|
+| **Returns** | Shared pointer to the created take-subscription. |
+
+
+---
+
+#### `create_take_subscription() [overload 2]`
+
+```cpp
+agnocast::TakeSubscription<MessageT>::SharedPtr create_take_subscription(NodeT *node, const std::string &topic_name, const size_t qos_history_depth, agnocast::SubscriptionOptions options)
+```
+
+Create an Agnocast take-subscription (Stage 1 free function, history-depth overload).
+
+| Template Parameter | Description |
+|-----------|-------------|
+| `MessageT` | ROS message type. |
+| `NodeT` | Node type (`rclcpp::Node` or `agnocast::Node`). |
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `node` | — | Pointer to the node. |
+| `topic_name` | — | Topic name. |
+| `qos_history_depth` | — | History depth for the QoS profile. |
+| `options` | `agnocast::SubscriptionOptions{}` | Subscription options. |
+
+| | |
+|-----------|-------------|
+| **Returns** | Shared pointer to the created take-subscription. |
+
+
+---
+
 #### `create_subscription() [overload 3]`
 
 ```cpp
 agnocast::PollingSubscriber<MessageT>::SharedPtr create_subscription(NodeT *node, const std::string &topic_name, const size_t qos_history_depth)
 ```
 
-Create an Agnocast polling subscription (Stage 1 free function, history-depth overload).
+**Deprecated.** Create an Agnocast polling subscription (Stage 1 free function, history-depth overload).
 
 | Template Parameter | Description |
 |-----------|-------------|
@@ -152,7 +260,7 @@ Create an Agnocast polling subscription (Stage 1 free function, history-depth ov
 agnocast::PollingSubscriber<MessageT>::SharedPtr create_subscription(NodeT *node, const std::string &topic_name, const rclcpp::QoS &qos)
 ```
 
-Create an Agnocast polling subscription (Stage 1 free function, QoS overload).
+**Deprecated.** Create an Agnocast polling subscription (Stage 1 free function, QoS overload).
 
 | Template Parameter | Description |
 |-----------|-------------|
@@ -168,6 +276,64 @@ Create an Agnocast polling subscription (Stage 1 free function, QoS overload).
 | | |
 |-----------|-------------|
 | **Returns** | Shared pointer to the created polling subscription. |
+
+
+---
+
+#### `create_generic_subscription()`
+
+```cpp
+GenericSubscription::SharedPtr create_generic_subscription(NodeT *node, const std::string &topic_name, const std::string &topic_type, const rclcpp::QoS &qos, Func &&callback, agnocast::SubscriptionOptions options)
+```
+
+Create an Agnocast generic subscription (Stage 1 free function, QoS overload).
+
+| Template Parameter | Description |
+|-----------|-------------|
+| `NodeT` | Node type (`rclcpp::Node` or `agnocast::Node`). |
+| `Func` | Callable accepting a serialized message, e.g. void(`std::shared_ptr<const rclcpp::SerializedMessage>`). |
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `node` | — | Pointer to the node. |
+| `topic_name` | — | Topic name. |
+| `topic_type` | — | Message type string. |
+| `qos` | — | Quality of service profile. |
+| `callback` | — | Callback invoked on each received message. |
+| `options` | `agnocast::SubscriptionOptions{}` | Subscription options. |
+
+| | |
+|-----------|-------------|
+| **Returns** | Shared pointer to the created generic subscription. |
+
+
+---
+
+#### `create_generic_subscription() [overload 2]`
+
+```cpp
+GenericSubscription::SharedPtr create_generic_subscription(NodeT *node, const std::string &topic_name, const std::string &topic_type, const size_t qos_history_depth, Func &&callback, agnocast::SubscriptionOptions options)
+```
+
+Create an Agnocast generic subscription (Stage 1 free function, history-depth overload).
+
+| Template Parameter | Description |
+|-----------|-------------|
+| `NodeT` | Node type (`rclcpp::Node` or `agnocast::Node`). |
+| `Func` | Callable accepting a serialized message, e.g. void(`std::shared_ptr<const rclcpp::SerializedMessage>`). |
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `node` | — | Pointer to the node. |
+| `topic_name` | — | Topic name. |
+| `topic_type` | — | Message type string. |
+| `qos_history_depth` | — | History depth for the QoS profile. |
+| `callback` | — | Callback invoked on each received message. |
+| `options` | `agnocast::SubscriptionOptions{}` | Subscription options. |
+
+| | |
+|-----------|-------------|
+| **Returns** | Shared pointer to the created generic subscription. |
 
 
 ---
