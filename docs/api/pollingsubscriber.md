@@ -11,7 +11,7 @@ Polling subscription that retrieves messages on demand. Wraps TakeSubscription w
 **Example:**
 
 ```cpp
-// Polling subscription — call take_data() in a timer callback
+// Polling subscription (Stage 2, with agnocast::Node) — call take_data() in a timer callback
 auto sub = this->create_subscription<MyMsg>("/topic", rclcpp::QoS(1));
 
 auto timer = this->create_wall_timer(100ms, [this, sub]() {

@@ -3,7 +3,7 @@
 
 <!-- Auto-generated — do not edit. Regenerate with: doxygen Doxyfile && python3 generate_api_reference.py -->
 
-These are the user-facing type aliases. Use these types instead of the internal `Basic*` templates when declaring variables.
+These are the user-facing type aliases. Use `agnocast::Service` instead of the internal `BasicService` template when declaring variables.
 
 | Alias | Defined As | Description |
 |-------|-----------|-------------|

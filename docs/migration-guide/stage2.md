@@ -3,7 +3,7 @@
 In Stage 2, you replace `rclcpp::Node` with `agnocast::Node`. This bypasses the rcl layer entirely — no RMW participant is created — reducing launch time and CPU usage.
 
 !!! warning "Prerequisite"
-    Stage 2 can only be applied to a node once **all** publishers and subscriptions in that node have been migrated to Agnocast APIs (Stage 1 complete).
+    Stage 2 can only be applied to a node once **all** publishers, subscriptions, services, and clients in that node have been migrated to Agnocast APIs (Stage 1 complete). Nodes that use actions cannot be migrated.
 
 ## Migrating a Publisher
 
@@ -13,6 +13,8 @@ In Stage 2, you replace `rclcpp::Node` with `agnocast::Node`. This bypasses the 
 #include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/string.hpp"
+
+using namespace std::chrono_literals;
 
 class MyPublisher : public rclcpp::Node
 {
@@ -46,6 +48,8 @@ public:
 #include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "std_msgs/msg/string.hpp"
+
+using namespace std::chrono_literals;
 
 class MyPublisher : public agnocast::Node                           // (1)
 {
@@ -188,7 +192,7 @@ Key changes:
 2. Executor changes to `AgnocastOnly*` variant
 3. `rclcpp::shutdown()` → `agnocast::shutdown()`
 
-Also replace any `rclcpp::ok()` calls in node logic with `agnocast::ok()`.
+Also replace any `rclcpp::ok()` calls in node logic. In a process that calls `agnocast::init()`, use `agnocast::ok()`. A component container calls only `rclcpp::init()`, so `agnocast::ok()` always returns `false` there. In a node that can run either way, use `agnocast::ok() || rclcpp::ok()`.
 
 Available executors for Stage 2:
 
@@ -199,7 +203,7 @@ Available executors for Stage 2:
 | `agnocast::AgnocastOnlyCallbackIsolatedExecutor` |
 
 !!! note
-    If a process contains a mix of `rclcpp::Node` (Stage 1) and `agnocast::Node` (Stage 2) nodes, use the non-`AgnocastOnly` executors (e.g., `agnocast::CallbackIsolatedAgnocastExecutor`), which can handle both.
+    If a process contains a mix of `rclcpp::Node` (Stage 1) and `agnocast::Node` (Stage 2) nodes, use the non-`AgnocastOnly` executors (e.g., `agnocast::CallbackIsolatedAgnocastExecutor`), which can handle both. Call `rclcpp::init()` before creating the nodes, and add an `agnocast::Node` with `executor.add_node(node->get_node_base_interface())`.
 
 ## Switching the Executor (Composable Nodes)
 
@@ -228,15 +232,19 @@ agnocast_components_register_node(
 
 No launch file changes are needed from Stage 1 — `LD_PRELOAD` and the container executable remain the same.
 
+Unlike a node with `main`, a node loaded into a component container does not call `agnocast::init()` or `agnocast::shutdown()`: the container calls `rclcpp::init()` and `rclcpp::shutdown()`, and its executor runs the Agnocast callbacks.
+
+The component container itself is a ROS 2 node and creates an RMW participant. To avoid the participant entirely, run the node as a standalone executable with an `AgnocastOnly*` executor.
+
 ## Supplementary Information
 
 ### agnocast::Node API Compatibility
 
-`agnocast::Node` provides an API largely compatible with `rclcpp::Node`, but some APIs are not yet supported. Before migrating to Stage 2, check the [agnocast::Node interface comparison](https://github.com/autowarefoundation/agnocast/blob/main/docs/agnocast_node_interface_comparison.md) to confirm the APIs your node uses are supported.
+`agnocast::Node` provides an API largely compatible with `rclcpp::Node`, but some APIs are not yet supported. Before migrating to Stage 2, check the [agnocast::Node interface comparison](https://github.com/autowarefoundation/agnocast/blob/2.4.0/docs/agnocast_node_interface_comparison.md) to confirm the APIs your node uses are supported.
 
 The following `rclcpp::Node` APIs are **not supported** by `agnocast::Node` (they either do not exist or throw an exception):
 
-- Graph APIs: `get_topic_names_and_types()`, `get_service_names_and_types()`, `get_publishers_info_by_topic()`, `get_subscriptions_info_by_topic()`, `get_graph_event()`, `wait_for_graph_change()`. Note that `count_publishers()`, `count_subscribers()`, and `get_node_names()` **are** supported (`get_node_names()` reports only the nodes in the same IPC namespace and `ROS_DOMAIN_ID` that own an Agnocast endpoint, plus the calling node).
+- Graph APIs: `get_topic_names_and_types()`, `get_service_names_and_types()`, `get_service_names_and_types_by_node()`, `get_publishers_info_by_topic()`, `get_subscriptions_info_by_topic()`, `get_graph_event()`, `wait_for_graph_change()`. Note that `count_publishers()`, `count_subscribers()`, and `get_node_names()` **are** supported (`get_node_names()` reports only the nodes in the same IPC namespace and `ROS_DOMAIN_ID` that own an Agnocast endpoint, plus the calling node, and `count_subscribers()` does not count Agnocast subscribers in the calling process).
 - `get_rcl_node_handle()` / `get_shared_rcl_node_handle()`: throw `std::runtime_error` because DDS is not used.
 - `create_generic_publisher()` / `create_generic_subscription()` as node members. The free functions `agnocast::create_generic_publisher()` and `agnocast::create_generic_subscription()` support `agnocast::Node`.
 - `declare_parameters()` / `get_parameter_or()`
@@ -248,6 +256,8 @@ Behavioral differences to be aware of:
 
 - `set_parameters()` / `set_parameters_atomically()` do not publish to `/parameter_events`.
 - `use_sim_time` uses a single clock, and dynamically switching it from `true` to `false` at runtime is not supported for `create_timer()` timers.
+- In a component container, `use_sim_time` does not work (`/clock` is not processed), and `Client::wait_for_service()` returns `false` immediately instead of waiting if the service is not ready.
+- A node with `main` takes its global arguments (remappings, parameter overrides) from `agnocast::init(argc, argv)`. A component-loaded node takes its remappings and parameters from the load request (the `<composable_node>` entry), as an `rclcpp::Node` component does.
 - The command-line arguments `--enable-rosout-logs` and `-e` (enclave) are unsupported.
 - `get_context()` returns the `rclcpp::Context` passed via `NodeOptions` (the Component Container's context when the node is component-loaded). For a standalone node it returns the global default context, which is non-null but reports `is_valid() == false`.
 
@@ -257,8 +267,8 @@ Behavioral differences to be aware of:
 |--------|---------|---------|
 | Node class | `rclcpp::Node` | `agnocast::Node` |
 | Pub/sub creation | `agnocast::create_*(this, ...)` | `this->create_*(...)` |
-| Initialization | `rclcpp::init()` | `agnocast::init()` |
-| Context check | `rclcpp::ok()` | `agnocast::ok()` |
-| Shutdown | `rclcpp::shutdown()` | `agnocast::shutdown()` |
+| Initialization (standalone) | `rclcpp::init()` | `agnocast::init()` |
+| Context check (standalone) | `rclcpp::ok()` | `agnocast::ok()` |
+| Shutdown (standalone) | `rclcpp::shutdown()` | `agnocast::shutdown()` |
 | Executor | `agnocast::*AgnocastExecutor` | `agnocast::AgnocastOnly*Executor` |
-| RMW participant | Created | Not created |
+| RMW participant | Created | Not created (standalone); created by the container when loaded as a component |

@@ -31,6 +31,7 @@ req2->a = 3;
 req2->b = 4;
 // async_send_request() returns a FutureAndRequestId; access the future via .future
 auto future_and_id = client->async_send_request(std::move(req2));
+// get() blocks: call it only from a thread that the executor does not need to deliver the response
 RCLCPP_INFO(get_logger(), "Result: %ld", future_and_id.future.get()->sum);
 ```
 

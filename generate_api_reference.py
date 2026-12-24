@@ -782,7 +782,7 @@ auto sub = agnocast::create_subscription<MyMsg>(
 
     "PollingSubscriber": '''
 ```cpp
-// Polling subscription — call take_data() in a timer callback
+// Polling subscription (Stage 2, with agnocast::Node) — call take_data() in a timer callback
 auto sub = this->create_subscription<MyMsg>("/topic", rclcpp::QoS(1));
 
 auto timer = this->create_wall_timer(100ms, [this, sub]() {
@@ -831,6 +831,7 @@ req2->a = 3;
 req2->b = 4;
 // async_send_request() returns a FutureAndRequestId; access the future via .future
 auto future_and_id = client->async_send_request(std::move(req2));
+// get() blocks: call it only from a thread that the executor does not need to deliver the response
 RCLCPP_INFO(get_logger(), "Result: %ld", future_and_id.future.get()->sum);
 ```
 ''',
@@ -965,8 +966,8 @@ def main():
     # ── Type Aliases page ──────────────────────────────────────────────────
     def write_type_aliases(f):
         f.write(page_header("Type Aliases"))
-        f.write("These are the user-facing type aliases. Use these types instead of the internal "
-                "`Basic*` templates when declaring variables.\n\n")
+        f.write("These are the user-facing type aliases. Use `agnocast::Service` instead of the internal "
+                "`BasicService` template when declaring variables.\n\n")
         ns_xml = XML_DIR / "namespaceagnocast.xml"
         if ns_xml.exists():
             typedefs = parse_namespace_typedefs(ns_xml)
@@ -1136,7 +1137,7 @@ def main():
         ("SubscriberBase", "classagnocast_1_1message__filters_1_1SubscriberBase.xml",
          "agnocast::message_filters::SubscriberBase<NodeType>", None),
         ("Subscriber", "classagnocast_1_1message__filters_1_1Subscriber.xml",
-         "agnocast::message_filters::Subscriber<M>", None),
+         "agnocast::message_filters::Subscriber<M, NodeType = rclcpp::Node>", None),
         ("Synchronizer", "classagnocast_1_1message__filters_1_1Synchronizer.xml",
          "agnocast::message_filters::Synchronizer<Policy>", None),
         ("PassThrough", "classagnocast_1_1message__filters_1_1PassThrough.xml",
@@ -1191,8 +1192,9 @@ def main():
         f.write("\n# API Reference\n\n")
         f.write("<!-- Auto-generated — do not edit. Regenerate with: doxygen Doxyfile && python3 generate_api_reference.py -->\n\n")
         f.write("!!! info \"Stability Guarantee\"\n")
-        f.write("    All API signatures documented here are marked with `AGNOCAST_PUBLIC` in the source code.\n")
-        f.write("    These signatures are **stable** and will not break backward compatibility unless the\n")
+        f.write("    All API signatures documented here are marked with `AGNOCAST_PUBLIC` in the source code,\n")
+        f.write("    except `CallbackIsolatedAgnocastExecutor::stop_callback_group()` and `TimerBase::set_period()`.\n")
+        f.write("    The marked signatures are **stable** and will not break backward compatibility unless the\n")
         f.write("    **major version** is incremented. See the [versioning rules](../environment-setup/index.md)\n")
         f.write("    for details.\n\n")
         f.write("| Section | Description |\n")

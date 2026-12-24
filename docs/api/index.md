@@ -4,8 +4,9 @@
 <!-- Auto-generated — do not edit. Regenerate with: doxygen Doxyfile && python3 generate_api_reference.py -->
 
 !!! info "Stability Guarantee"
-    All API signatures documented here are marked with `AGNOCAST_PUBLIC` in the source code.
-    These signatures are **stable** and will not break backward compatibility unless the
+    All API signatures documented here are marked with `AGNOCAST_PUBLIC` in the source code,
+    except `CallbackIsolatedAgnocastExecutor::stop_callback_group()` and `TimerBase::set_period()`.
+    The marked signatures are **stable** and will not break backward compatibility unless the
     **major version** is incremented. See the [versioning rules](../environment-setup/index.md)
     for details.
 
