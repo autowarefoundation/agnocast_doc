@@ -77,6 +77,8 @@ If all your nodes use Agnocast and you don't need RMW interoperability:
 <env name="AGNOCAST_BRIDGE_MODE" value="off" />
 ```
 
+Set it for **every** Agnocast process in the IPC namespace and `ROS_DOMAIN_ID`. Each process reads its own value, and a single process with the Bridge on starts the bridge manager for all of them. A process with `off` only stops registering its own endpoints: its topics can still be bridged when another process uses the same topic with the Bridge on, or when the discovery agent requests a bridge to another IPC namespace or ECU.
+
 ### Stable Bridge Node Name
 
 The bridge manager node is named `agnocast_bridge_node_<ipc_ns_inode>_<pid>` by default, which is unique on every launch. When tools reference the node name in static configuration files (e.g. CIE thread configuration), set the [`AGNOCAST_BRIDGE_NODE_NAME_SUFFIX`](../api/environment-variables.md#agnocast_bridge_node_name_suffix) environment variable to name the node `agnocast_bridge_node_<suffix>` instead. The deployment configuration is responsible for choosing a value that is unique within the ROS 2 domain, such as the container name:
@@ -150,7 +152,7 @@ source install/setup.bash
 ```
 
 !!! note
-    If you add new custom message types later, regenerate and rebuild the plugins. To search additional plugin directories, set [`AGNOCAST_BRIDGE_PLUGINS_PATH`](../api/environment-variables.md#agnocast_bridge_plugins_path).
+    If you add new custom message types later, regenerate and rebuild the plugins. To use a plugin library from another directory instead of the installed package, set [`AGNOCAST_BRIDGE_PLUGINS_PATH`](../api/environment-variables.md#agnocast_bridge_plugins_path).
 
 For Agnocast-wide limitations (memory layout requirements, zero copy only within one IPC namespace, domain isolation), see [Limitations](../index.md#limitations).
 
@@ -165,7 +167,7 @@ The Bridge's internal ROS 2 subscription inherits the QoS settings from the exte
 - Durability: TransientLocal
 
 !!! warning
-    Because the internal ROS 2 subscription inherits the external Agnocast subscriber's QoS, avoid a QoS mismatch on the ROS 2 side — specifically, a **Volatile publisher vs. Transient Local subscriber** combination, which prevents the connection.
+    Because the internal ROS 2 subscription inherits the external Agnocast subscriber's QoS, avoid a QoS mismatch on the ROS 2 side: a **Volatile publisher with a Transient Local subscriber**, or a **Best Effort publisher with a Reliable subscriber**, prevents the connection. If several Agnocast subscribers use the topic, the Bridge inherits the QoS of only one of them, so give them the same QoS.
 
 **Agnocast → ROS 2 (A2R):**
 The Bridge's internal ROS 2 publisher uses fixed QoS:

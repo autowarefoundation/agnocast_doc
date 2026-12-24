@@ -33,13 +33,15 @@ curl -fsSL 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xCFDB19503820
 sudo tee /etc/apt/sources.list.d/agnocast.sources > /dev/null <<EOF
 Types: deb
 URIs: http://ppa.launchpad.net/t4-system-software/agnocast/ubuntu
-Suites: jammy
+Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
 Components: main
 Signed-By: /etc/apt/keyrings/agnocast-ppa.gpg
 EOF
 
 sudo apt update
 ```
+
+The suite must match your Ubuntu release (`jammy` or `noble`), as the command above sets it: the heaphook package from `jammy` installs into `/opt/ros/humble`, and the one from `noble` into `/opt/ros/jazzy`.
 
 ### 2. Install the kernel module and heaphook
 

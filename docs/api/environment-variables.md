@@ -54,9 +54,11 @@ Enables or disables the Agnocast–ROS 2 Bridge for interoperability with standa
 | Value | Description |
 |-------|-------------|
 | `0` or `off` | Bridge disabled. Agnocast and ROS 2 nodes cannot communicate. |
-| `on` | **Bridge enabled (default).** One bridge manager per IPC namespace. |
+| `on` | **Bridge enabled (default).** One bridge manager per IPC namespace and `ROS_DOMAIN_ID`. |
 
 Case-insensitive. Falls back to `on` with a warning if an unknown value is given. `1` / `standard` and `2` / `performance` are accepted for backward compatibility but are deprecated aliases for `on`.
+
+To disable the Bridge, set `off` for every Agnocast process in the IPC namespace and `ROS_DOMAIN_ID` (see [Disabling the Bridge](../migration-guide/bridge.md#disabling-the-bridge)).
 
 ```bash
 export AGNOCAST_BRIDGE_MODE=on
@@ -75,6 +77,8 @@ Gives the bridge manager node a stable name. By default the node is named `agnoc
 
 The variable carries only the suffix so that the `agnocast_bridge_node_` prefix, which the `ros2 agnocast` CLI and other tools rely on, is preserved. `-` and `.` (common in container names) are replaced with `_`. If the value contains any other character not allowed in ROS 2 node names, or the resulting node name would exceed the maximum node name length (255 characters), the value is ignored with a warning and the default naming is used, so a misconfigured value never prevents the bridge from starting.
 
+The bridge manager reads this variable from the environment of the Agnocast process that starts it, which is the first one in the IPC namespace and `ROS_DOMAIN_ID`. Set it for all Agnocast processes, not for a single node.
+
 The deployment configuration is responsible for injecting a value that is unique within the ROS 2 domain, such as the container name (combined with an ECU name in multi-ECU setups):
 
 ```yaml
@@ -89,7 +93,9 @@ services:
 
 #### `AGNOCAST_BRIDGE_PLUGINS_PATH`
 
-Colon-separated list of additional search paths for bridge plugin shared libraries (`.so` files). If not set, plugins are searched in the default package install location.
+Colon-separated list of directories searched for `libagnocast_bridge_plugins.so` before the installed `agnocast_bridge_plugins` package. Only the first library found is used: a type missing from it is resolved at runtime, not looked up in the next directory.
+
+The bridge manager reads this variable from the environment of the Agnocast process that starts it, which is the first one in the IPC namespace and `ROS_DOMAIN_ID`. Set it for all Agnocast processes, not for a single node.
 
 ```bash
 export AGNOCAST_BRIDGE_PLUGINS_PATH=/opt/my_plugins:/home/user/plugins
@@ -99,9 +105,19 @@ export AGNOCAST_BRIDGE_PLUGINS_PATH=/opt/my_plugins:/home/user/plugins
 
 #### `AGNOCAST_DOMAIN_BRIDGE_CONFIG`
 
-Default path to a [`domain_bridge` rule file](../domain-bridge/configuration.md) for the standalone `register_domain_bridge` tool: `ros2 run ros2agnocast_discovery_agent register_domain_bridge` reads it when `--config` is not given. Register the rules **before** the nodes that use those topics start.
+Path of the [`domain_bridge` config](../domain-bridge/configuration.md) file that the discovery agent reads to bring up the Agnocast→ROS 2 bridge for topics relayed across domains. Without it, the agent reads `/etc/agnocast/domain_bridge.yaml`. Only one path is accepted. Export it to all Agnocast processes, since the discovery agent inherits the environment of the one that starts it.
 
 ```bash
 export AGNOCAST_DOMAIN_BRIDGE_CONFIG=/path/to/domain_bridge.yaml
+```
+
+---
+
+#### `AGNOCAST_NO_DISCOVERY_AGENT`
+
+Set to `1`, `true` or `yes` (case-insensitive) to stop Agnocast processes from starting the discovery agent automatically. Any other value leaves it on. Without an agent, there is no automatic bridging to Agnocast endpoints in other IPC namespaces or ECUs, unless you start one yourself:
+
+```bash
+ros2 run ros2agnocast_discovery_agent agnocast_discovery_agent
 ```
 

@@ -41,7 +41,7 @@ For zero-copy communication, all Agnocast containers must share the same IPC nam
 
 ### Shared PID namespace
 
-Containers that share an IPC namespace must share a PID namespace too. Agnocast names a process's shared memory after its process ID, and a subscriber opens a publisher's shared memory by the publisher's process ID as the subscriber sees it. Across PID namespaces that ID differs, so the subscriber cannot open it. The shared memory cleanup also relies on this: it identifies an exited process by its ID in the cleanup daemon's PID namespace.
+Containers that share an IPC namespace must share a PID namespace too. Agnocast names a process's shared memory after its process ID, and a subscriber opens a publisher's shared memory by the publisher's process ID as the subscriber sees it. Across PID namespaces that ID differs, so the subscriber cannot open it. Two processes that have the same ID in different PID namespaces also collide on the same shared memory name, so the second one fails to start.
 
 By default, each Docker container gets its own PID namespace, so pass a `--pid` option along with `--ipc`, as in the examples below.
 
