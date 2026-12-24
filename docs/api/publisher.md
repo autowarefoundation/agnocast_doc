@@ -112,11 +112,26 @@ Return the per-topic id the kernel module assigned to this publisher.
 uint32_t PublisherBase::get_subscription_count() const
 ```
 
-Return the total subscriber count for this topic (Agnocast + ROS 2 via bridge).
+Return the total subscriber count for this topic (Agnocast + ROS 2 via bridge), including Agnocast subscribers in the publisher's own process. A same-process subscriber that set ignore_local_publications is counted even though it never receives.
 
 | | |
 |-----------|-------------|
 | **Returns** | Total subscriber count. |
+
+
+---
+
+#### `get_intra_process_subscription_count()`
+
+```cpp
+uint32_t PublisherBase::get_intra_process_subscription_count() const
+```
+
+Return the number of Agnocast subscribers in the publisher's own process. Unlike `rclcpp::Publisher::get_intra_process_subscription_count()`, this does not depend on use_intra_process_comms or on QoS compatibility: Agnocast has no equivalent of rclcpp's intra-process manager to exclude a subscriber from. The count can therefore be larger than what rclcpp reports for the same configuration.
+
+| | |
+|-----------|-------------|
+| **Returns** | Intra-process subscriber count. |
 
 
 ---
@@ -127,11 +142,11 @@ Return the total subscriber count for this topic (Agnocast + ROS 2 via bridge).
 uint32_t PublisherBase::get_intra_subscription_count() const
 ```
 
-Return the number of Agnocast intra-process subscribers only (excludes ROS 2).
+**Deprecated.** Return the number of Agnocast subscribers in the publisher's own process. Renamed to get_intra_process_subscription_count(). Note that get_subscription_count() now includes these subscribers, so adding the two together double-counts them.
 
 | | |
 |-----------|-------------|
-| **Returns** | Agnocast subscriber count. |
+| **Returns** | Agnocast same-process subscriber count. |
 
 
 ---

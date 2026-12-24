@@ -32,7 +32,9 @@ def text_content(elem):
     if elem.text:
         parts.append(elem.text)
     for child in elem:
-        if child.tag in DOXYGEN_CHAR_ENTITIES:
+        if child.tag == "xreftitle":
+            pass
+        elif child.tag in DOXYGEN_CHAR_ENTITIES:
             parts.append(DOXYGEN_CHAR_ENTITIES[child.tag])
         else:
             parts.append(text_content(child))
@@ -242,7 +244,9 @@ Member = tuple  # (str, str, list[tuple[str,str]], str)
 
 
 def is_deprecated(mdef):
-    """True if the declaration has a [[deprecated]] attribute, which Doxygen leaves out of the XML."""
+    """True if the member has a @deprecated tag, or a [[deprecated]] attribute, which Doxygen leaves out of the XML."""
+    if any(t.text == "Deprecated" for t in mdef.iter("xreftitle")):
+        return True
     loc = mdef.find("location")
     if loc is None or not os.path.exists(loc.get("file", "")):
         return False
@@ -370,6 +374,7 @@ HIDDEN_BASE_NAMES = {
     "PolicyBase",
     "PublisherBase",
     "ClientBase",
+    "ServiceBase",
     "TypeErasedPublisher",
     "BasicService",
     "BasicPublisher",
@@ -397,6 +402,7 @@ INHERITED_FROM = {
     "TypeErasedPublisher": "PublisherBase",
     "SubscriptionBase": "SubscriptionBase",
     "ClientBase": "ClientBase",
+    "ServiceBase": "ServiceBase",
 }
 
 
@@ -467,52 +473,6 @@ def parse_class(xml_path):
     members += inherited_members(bases, xml_path.parent)
 
     return name, cls_brief, bases, members
-
-
-def parse_namespace_typedefs(xml_path):
-    """Parse namespace XML to get documented type aliases."""
-    tree = ET.parse(xml_path)
-    root = tree.getroot()
-    cdef = root.find("compounddef")
-    if cdef is None:
-        return []
-
-    typedefs = []
-    for sdef in cdef.findall("sectiondef"):
-        kind = sdef.get("kind", "")
-        if kind != "typedef":
-            continue
-        for mdef in sdef.findall("memberdef"):
-            mbr = brief(mdef)
-            if not mbr:
-                continue
-            name = text_content(mdef.find("name"))
-            defn = text_content(mdef.find("definition"))
-            detail = get_detailed_prose(mdef)
-            full_desc = f"{mbr} {detail}".strip() if detail else mbr
-            # Real template parameter names, so the alias shows "Service<ServiceT>" etc.
-            tparam_names = []
-            for tparam in mdef.findall("templateparamlist/param"):
-                ptype = text_content(tparam.find("type"))
-                pname = re.sub(r"^(?:typename|class)\s+", "", ptype).strip()
-                if pname:
-                    tparam_names.append(pname)
-            tparam_str = f"<{', '.join(tparam_names)}>" if tparam_names else ""
-            # Extract the "= ..." part from definition
-            target = ""
-            if "typedef" in defn:
-                target = defn.split("typedef", 1)[1].strip()
-            elif "=" in defn:
-                target = defn.split("=", 1)[1].strip()
-            # Strip internal policy template args (namespace prefix optional)
-            target = re.sub(r",\s*(?:agnocast::)?\w+RequestPolicy", "", target)
-            # Normalize Doxygen spacing in template args: "< X, Y >" → "<X, Y>"
-            target = re.sub(r"<\s+", "<", target)
-            target = re.sub(r"\s+>", ">", target)
-            if "agnocast::" not in target:
-                target = re.sub(r"\b(Basic\w+)\b", r"agnocast::\1", target)
-            typedefs.append((name, tparam_str, target, full_desc))
-    return typedefs
 
 
 def parse_namespace_functions(xml_path):
@@ -889,7 +849,7 @@ CLASSES = [
     ("Client", "classagnocast_1_1Client.xml",
      "agnocast::Client<ServiceT>",
      None),
-    ("Service", "classagnocast_1_1BasicService.xml",
+    ("Service", "classagnocast_1_1Service.xml",
      "agnocast::Service<ServiceT>",
      "Service server for zero-copy Agnocast service communication."),
     ("AsyncParametersClient", "classagnocast_1_1AsyncParametersClient.xml",
@@ -968,25 +928,6 @@ def main():
     write_page("free-functions.md", write_free_functions)
     landing_entries.append(("Free Functions (Stage 1)", "free-functions.md",
                             "Free functions for use with `rclcpp::Node` (`create_publisher`, `create_subscription`, etc.)."))
-
-    # ── Type Aliases page ──────────────────────────────────────────────────
-    def write_type_aliases(f):
-        f.write(page_header("Type Aliases"))
-        f.write("These are the user-facing type aliases. Use `agnocast::Service` instead of the internal "
-                "`BasicService` template when declaring variables.\n\n")
-        ns_xml = XML_DIR / "namespaceagnocast.xml"
-        if ns_xml.exists():
-            typedefs = parse_namespace_typedefs(ns_xml)
-            if typedefs:
-                f.write("| Alias | Defined As | Description |\n")
-                f.write("|-------|-----------|-------------|\n")
-                for name, tparam_str, target, desc in typedefs:
-                    f.write(f"| `agnocast::{name}{tparam_str}` | `{target}` | {format_prose(desc)} |\n")
-                f.write("\n")
-
-    write_page("type-aliases.md", write_type_aliases)
-    landing_entries.append(("Type Aliases", "type-aliases.md",
-                            "User-facing type aliases (`Service`)."))
 
     # ── Class pages ────────────────────────────────────────────────────────
     for section_name, xml_file, display_name, desc_override in CLASSES:
@@ -1115,12 +1056,12 @@ def main():
 
         f.write("---\n\n")
         f.write("#### `AGNOCAST_DOMAIN_BRIDGE_CONFIG`\n\n")
-        f.write("Path of the [`domain_bridge` config](../domain-bridge/configuration.md) file that the "
+        f.write("Path of the [`domain_bridge` config](../domain-bridge/configuration.md) that the "
                 "discovery agent reads to bring up the Agnocast→ROS 2 bridge for topics relayed across "
-                "domains. Without it, the agent reads `/etc/agnocast/domain_bridge.yaml`. Only one path "
-                "is accepted. Export it to all Agnocast processes, since the discovery agent inherits "
+                "domains, or several paths separated by `:`. Without it, the agent reads "
+                "`/etc/agnocast/domain_bridge.yaml` and `/etc/agnocast/domain_bridge.d/*.yaml`. Export it to all Agnocast processes, since the discovery agent inherits "
                 "the environment of the one that starts it.\n\n")
-        f.write("```bash\nexport AGNOCAST_DOMAIN_BRIDGE_CONFIG=/path/to/domain_bridge.yaml\n```\n\n")
+        f.write("```bash\nexport AGNOCAST_DOMAIN_BRIDGE_CONFIG=/path/to/base.yaml:/path/to/lidar.yaml\n```\n\n")
 
         f.write("---\n\n")
         f.write("#### `AGNOCAST_NO_DISCOVERY_AGENT`\n\n")
@@ -1217,7 +1158,6 @@ def main():
         f.write("nav:\n")
         f.write("    - Overview: index.md\n")
         f.write("    - Free Functions: free-functions.md\n")
-        f.write("    - Type Aliases: type-aliases.md\n")
         for section_name, _, _, _ in CLASSES:
             slug = section_name.lower().replace(" ", "-")
             f.write(f"    - {section_name}: {slug}.md\n")

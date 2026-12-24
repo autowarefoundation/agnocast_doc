@@ -105,10 +105,10 @@ export AGNOCAST_BRIDGE_PLUGINS_PATH=/opt/my_plugins:/home/user/plugins
 
 #### `AGNOCAST_DOMAIN_BRIDGE_CONFIG`
 
-Path of the [`domain_bridge` config](../domain-bridge/configuration.md) file that the discovery agent reads to bring up the Agnocast→ROS 2 bridge for topics relayed across domains. Without it, the agent reads `/etc/agnocast/domain_bridge.yaml`. Only one path is accepted. Export it to all Agnocast processes, since the discovery agent inherits the environment of the one that starts it.
+Path of the [`domain_bridge` config](../domain-bridge/configuration.md) that the discovery agent reads to bring up the Agnocast→ROS 2 bridge for topics relayed across domains, or several paths separated by `:`. Without it, the agent reads `/etc/agnocast/domain_bridge.yaml` and `/etc/agnocast/domain_bridge.d/*.yaml`. Export it to all Agnocast processes, since the discovery agent inherits the environment of the one that starts it.
 
 ```bash
-export AGNOCAST_DOMAIN_BRIDGE_CONFIG=/path/to/domain_bridge.yaml
+export AGNOCAST_DOMAIN_BRIDGE_CONFIG=/path/to/base.yaml:/path/to/lidar.yaml
 ```
 
 ---

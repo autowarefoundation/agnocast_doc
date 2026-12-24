@@ -13,7 +13,6 @@
 | Section | Description |
 |---------|-------------|
 | [Free Functions (Stage 1)](free-functions.md) | Free functions for use with `rclcpp::Node` (`create_publisher`, `create_subscription`, etc.). |
-| [Type Aliases](type-aliases.md) | User-facing type aliases (`Service`). |
 | [`agnocast::Node`](node.md) | Agnocast-only node. |
 | [`agnocast::Publisher<MessageT>`](publisher.md) | Zero-copy publisher that allocates messages in shared memory. |
 | [`agnocast::Subscription<MessageT>`](subscription.md) | Event-driven subscription that invokes a callback on each new message. |
