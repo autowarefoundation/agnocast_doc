@@ -160,3 +160,17 @@ Additional change from Stage 1:
 1. Client creation uses member function instead of free function
 
 In a component container, `wait_for_service()` does not wait in Stage 2; see [Behavioral differences](stage2.md#agnocastnode-api-compatibility).
+
+## Service Introspection (Jazzy and later)
+
+`agnocast::Service` and `agnocast::Client` have `configure_introspection()`, with the same arguments as in rclcpp. It is not available on Humble.
+
+```cpp
+service_->configure_introspection(
+  get_clock(), rclcpp::ServicesQoS(), RCL_SERVICE_INTROSPECTION_CONTENTS);
+```
+
+- Events are published on `<service_name>/_service_event`. The server reports the request it received and the response it sent; the client reports the request it sent and the response it received. Configure both to get all four events.
+- `RCL_SERVICE_INTROSPECTION_METADATA` publishes only the event information, `RCL_SERVICE_INTROSPECTION_CONTENTS` adds the request or response, and `RCL_SERVICE_INTROSPECTION_OFF` stops publishing.
+- The clock and the QoS take effect only when introspection is turned on. To change them, turn it off first.
+- A null clock or a `KeepAll` QoS throws `std::invalid_argument`.

@@ -52,6 +52,7 @@ ENABLE_PREPROCESSING   = YES
 MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = YES
 PREDEFINED             = AGNOCAST_PUBLIC= \
+                         AGNOCAST_HAS_SERVICE_INTROSPECTION:=1 \
                          RCLCPP_PUBLIC= \
                          RCLCPP_SMART_PTR_DEFINITIONS(x)= \
                          RCLCPP_SMART_PTR_DEFINITIONS_NOT_COPYABLE(x)= \

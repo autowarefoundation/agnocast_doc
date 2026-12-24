@@ -256,6 +256,10 @@ def is_deprecated(mdef):
     return "[[deprecated" in "\n".join(decl + lines[-1:])
 
 
+# Members compiled only for rclcpp 21 and later (AGNOCAST_HAS_SERVICE_INTROSPECTION).
+JAZZY_ONLY_MEMBERS = {"configure_introspection"}
+
+
 def parse_memberdef(mdef):
     """Parse a single memberdef. Returns (sig, description, tparams, params, return) or None."""
     mkind = mdef.get("kind")
@@ -270,6 +274,8 @@ def parse_memberdef(mdef):
     full_desc = f"{mbr} {detail}".strip() if detail else mbr
     if is_deprecated(mdef):
         full_desc = f"**Deprecated.** {full_desc}"
+    if mname in JAZZY_ONLY_MEMBERS:
+        full_desc = f"**Jazzy and later only.** {full_desc}"
 
     defn = text_content(mdef.find("definition"))
     args = text_content(mdef.find("argsstring"))

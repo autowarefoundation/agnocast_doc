@@ -66,3 +66,20 @@ Allocate a service response message in shared memory. This function is expected 
 |-----------|-------------|
 | **Returns** | Owned pointer to the response message in shared memory. |
 
+
+---
+
+#### `configure_introspection()`
+
+```cpp
+void Service::configure_introspection(const rclcpp::Clock::SharedPtr &clock, const rclcpp::QoS &qos_service_event_pub, rcl_service_introspection_state_t introspection_state)
+```
+
+**Jazzy and later only.** Configure service introspection.
+
+| Parameter | Description |
+|-----------|-------------|
+| `clock` | The clock to use to generate introspection timestamps. |
+| `qos_service_event_pub` | The QoS settings to use when creating the introspection publisher. |
+| `introspection_state` | The state to set introspection to. |
+
