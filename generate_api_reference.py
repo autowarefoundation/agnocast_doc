@@ -1017,14 +1017,14 @@ def main():
         f.write("---\n\n")
         f.write("#### `AGNOCAST_BRIDGE_NODE_NAME_SUFFIX`\n\n")
         f.write("Gives the bridge manager node a stable name. By default the node is named "
-                "`agnocast_bridge_node_performance_<ipc_ns_inode>_<pid>`, which changes on every launch, "
+                "`agnocast_bridge_node_<ipc_ns_inode>_<pid>`, which changes on every launch, "
                 "so tools that reference node names in static configuration files (e.g. CIE thread "
                 "configuration) cannot match it. When this variable is set, the node is named "
-                "`agnocast_bridge_node_performance_<suffix>` instead.\n\n")
+                "`agnocast_bridge_node_<suffix>` instead.\n\n")
         f.write("| Value | Node name |\n")
         f.write("|-------|-----------|\n")
-        f.write("| unset or empty | `agnocast_bridge_node_performance_<ipc_ns_inode>_<pid>` (default, unique per launch) |\n")
-        f.write("| `<suffix>` | `agnocast_bridge_node_performance_<suffix>` |\n")
+        f.write("| unset or empty | `agnocast_bridge_node_<ipc_ns_inode>_<pid>` (default, unique per launch) |\n")
+        f.write("| `<suffix>` | `agnocast_bridge_node_<suffix>` |\n")
         f.write("\nThe variable carries only the suffix so that the `agnocast_bridge_node_` prefix, "
                 "which the `ros2 agnocast` CLI and other tools rely on, is preserved. "
                 "`-` and `.` (common in container names) are replaced with `_`. If the value contains "
@@ -1037,7 +1037,7 @@ def main():
                 "multi-ECU setups):\n\n")
         f.write("```yaml\n# docker-compose.yaml\nservices:\n  planning:\n    environment:\n"
                 "      - AGNOCAST_BRIDGE_NODE_NAME_SUFFIX=main_planning"
-                "  # -> /agnocast_bridge_node_performance_main_planning\n```\n\n")
+                "  # -> /agnocast_bridge_node_main_planning\n```\n\n")
 
         f.write("---\n\n")
         f.write("#### `AGNOCAST_BRIDGE_PLUGINS_PATH`\n\n")
