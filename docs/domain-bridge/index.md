@@ -5,7 +5,7 @@ Agnocast honors `ROS_DOMAIN_ID`: a publisher and a subscriber connect only when 
 To connect a topic across two domains, run the external [ROS 2 `domain_bridge`](https://github.com/ros2/domain_bridge) node, and give Agnocast the same YAML config so it can bring up the [Agnocast–ROS 2 Bridge](../migration-guide/bridge.md) that node relays from.
 
 !!! warning "The zero-copy domain bridge is unsupported"
-    Agnocast also has a kernel-module path that delivers a topic across two domains with zero copy, whose rules are registered with `register_domain_bridge`. It is incomplete and not supported, so do not use it. Agnocast 2.4.0 does not print a warning when you do.
+    Agnocast also has a kernel-module path that delivers a topic across two domains with zero copy, whose rules are registered with `register_domain_bridge`. It is incomplete and not supported, so do not use it. `register_domain_bridge` prints a warning on every run, and the kernel module warns once per load when a rule is registered.
 
 ## How it works
 
@@ -28,7 +28,7 @@ In the destination domain, `domain_bridge` publishes over DDS. ROS 2 subscribers
 ## Requirements
 
 - **The Agnocast–ROS 2 Bridge must be on** (`AGNOCAST_BRIDGE_MODE`, on by default). With it off, there is no bridge for the discovery agent to bring up. See [Bridge Modes](../migration-guide/bridge.md#bridge-modes).
-- **The discovery agent must see the config.** It reads `/etc/agnocast/domain_bridge.yaml` by default. See [Configuration](configuration.md#where-the-file-goes).
+- **The discovery agent must see the config.** It reads `/etc/agnocast/domain_bridge.yaml` and `/etc/agnocast/domain_bridge.d/*.yaml` by default. See [Configuration](configuration.md#where-the-file-goes).
 - **Messages are copied.** The path goes through DDS, with serialization, like any other traffic through the Agnocast–ROS 2 Bridge.
 
 ## Next steps
