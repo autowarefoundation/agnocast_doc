@@ -13,7 +13,7 @@ The Agnocast kernel module (`agnocast-kmod`) must be installed on the **host** s
 **Non-Ubuntu hosts** (or environments where `apt` is not available) — Build the kernel module from source:
 
 ```bash
-git clone --branch 2.4.0 https://github.com/autowarefoundation/agnocast.git
+git clone --branch 2.4.1 https://github.com/autowarefoundation/agnocast.git
 cd agnocast/agnocast_kmod
 make
 sudo insmod agnocast.ko
@@ -126,7 +126,7 @@ When you need to change the host's `agnocast-kmod` version independently of the 
 ```bash
 sudo ./scripts/switch_kmod.bash <VERSION>
 # e.g.
-sudo ./scripts/switch_kmod.bash 2.4.0
+sudo ./scripts/switch_kmod.bash 2.4.1
 ```
 
 The script unloads the current module, purges every installed `agnocast-kmod-v*` package, cleans any leftover DKMS state, installs the target from apt, and verifies the new load via `dmesg`.
