@@ -64,6 +64,8 @@ An `id` of the form `<fully_qualified_node_name>/*` (for example `/my_node/*`) m
 !!! warning
     If a node has multiple CallbackGroups with timers of the same period, their auto-generated IDs will collide. To avoid this, slightly offset the timer periods (e.g., `100ms` and `100ms + 1ns`).
 
+    Timers created through `agnocast::Node` or `agnocast::create_timer()` do not appear in the ID. A CallbackGroup that contains only such timers has the bare node name as its ID (for example `/my_node`), so several of them in one node collide whatever their periods are.
+
 ### Scheduling Policies
 
 | Policy | Parameter | Description |
@@ -182,6 +184,8 @@ Optional section to validate that the kernel's RT throttling settings match expe
 
 The configurator logs an error at startup (and keeps running) if the current kernel values don't match. These values must be pre-configured via `/etc/sysctl.d/` (see [RT Throttling](../environment-setup/configuration.md#rt-throttling-for-callbackisolatedexecutor)).
 
+The prerun mode always writes the kernel defaults (`runtime_us: 950000`, `period_us: 1000000`), not the current values. If you changed the kernel settings, edit this section to match.
+
 ## hardware_info
 
 Optional section for hardware validation. If present, the configurator compares these values against the current system (via `lscpu`) and exits with an error on mismatch. The prerun mode automatically populates this section.
@@ -212,24 +216,24 @@ rt_throttling:
   runtime_us: 950000
 
 callback_groups:
-  - id: /camera_node/image_cb_group@Subscription(/camera/image)
+  - id: /camera_node@Subscription(/camera/image)
     policy: SCHED_FIFO
     priority: 90
     affinity: [0, 1]
 
-  - id: /lidar_node/pointcloud_cb_group@Subscription(/lidar/points)
+  - id: /lidar_node@Subscription(/lidar/points)
     policy: SCHED_FIFO
     priority: 85
     affinity: [2, 3]
 
-  - id: /planning_node/planner_cb_group@Timer(100000000)
+  - id: /planning_node@Timer(100000000)
     policy: SCHED_DEADLINE
     runtime: 5000000
     period: 100000000
     deadline: 50000000
     affinity: [4]
 
-  - id: /logging_node/default_cb_group@Subscription(/rosout)
+  - id: /logging_node@Subscription(/rosout)
     policy: SCHED_OTHER
     nice: 10
 

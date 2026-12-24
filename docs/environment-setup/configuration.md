@@ -10,6 +10,8 @@ kernel.sched_rt_period_us = 1000000
 kernel.sched_rt_runtime_us = 980000
 ```
 
+Apply it with `sudo sysctl --system`, or reboot.
+
 This allows RT tasks to use up to 98% of each 1-second period, leaving 20 ms for non-RT tasks.
 
 !!! warning

@@ -55,26 +55,26 @@ agnocast_components_register_node(
 )
 ```
 
-For multiple ROS domains, launch one container process per domain and set
-`ROS_DOMAIN_ID` on each container process:
+For multiple ROS domains, run one process per domain. `ros2 launch` loads the composable nodes of a launch file through a service call from its own process, so it must run in the same domain as the container. Use one `ros2 launch` per domain:
+
+```bash
+ROS_DOMAIN_ID=0 ros2 launch my_package my_container.launch.xml
+ROS_DOMAIN_ID=1 ros2 launch my_package my_container.launch.xml
+```
+
+Standalone executables can share one launch file, with the domain set per node:
 
 ```xml
-<!-- Domain 0 (default) -->
-<node_container pkg="agnocast_components" exec="agnocast_component_container_cie"
-                name="my_container_domain_0" namespace="" output="screen">
-    <composable_node pkg="my_package" plugin="MyNode" name="my_node" namespace="" />
-</node_container>
-
-<!-- Domain 1 -->
-<node_container pkg="agnocast_components" exec="agnocast_component_container_cie"
-                name="my_container_domain_1" namespace="" output="screen">
+<node pkg="my_package" exec="my_node" name="my_node_domain_1" output="screen">
     <env name="ROS_DOMAIN_ID" value="1" />
-    <composable_node pkg="my_package" plugin="MyNode" name="my_node" namespace="" />
-</node_container>
+</node>
 ```
 
 !!! warning
     Due to [autowarefoundation/agnocast#1263](https://github.com/autowarefoundation/agnocast/issues/1263), `CallbackIsolatedAgnocastExecutor` and `agnocast_component_container_cie` assume that all callback groups containing Agnocast callbacks are created before they are associated with the Executor by calling `add_node()` or `add_callback_group()`. If an Agnocast callback is added to a callback group after the callback group is associated with the Executor, the wrong executor type may be selected and the callback will not execute.
+
+!!! warning
+    In 2.4.0, `agnocast_component_container_cie` does not run Agnocast timers in a callback group that has no Agnocast subscription, service or client. Put such a timer in a group that has one, or run the node as a standalone executable with a CallbackIsolated executor.
 
 ## Step 2: Set Up the Thread Configurator
 
@@ -98,7 +98,8 @@ Create `/etc/ld.so.conf.d/agnocast-cie.conf` with all directories that contain l
 ```bash
 echo "/opt/ros/$ROS_DISTRO/lib
 /opt/ros/$ROS_DISTRO/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)
-$(ros2 pkg prefix agnocast_cie_config_msgs)/lib" | sudo tee /etc/ld.so.conf.d/agnocast-cie.conf
+$(ros2 pkg prefix agnocast_cie_config_msgs)/lib
+$(ros2 pkg prefix agnocast_cie_thread_configurator)/lib" | sudo tee /etc/ld.so.conf.d/agnocast-cie.conf
 ```
 
 Apply:
@@ -179,9 +180,9 @@ ros2 service call /thread_configurator_node/reapply_config \
   agnocast_cie_config_msgs/srv/ReapplyConfig "{}"
 ```
 
-The configurator re-reads the file at its `config_file` parameter and re-applies the scheduling parameters to every thread that has already announced itself. A typical tuning loop is therefore: edit the YAML, call the service, verify with `chrt` / `taskset`, and repeat.
+The configurator re-reads the file at its `config_file` parameter and re-applies the scheduling parameters to every thread that has announced itself and already had an entry in the configuration. A typical tuning loop is therefore: edit the YAML, call the service, verify with `chrt` / `taskset`, and repeat.
 
-- **Added entries** take effect as soon as the corresponding thread announces itself. The configurator subscribes only to its own domain and the domains in the YAML at startup, so an entry with any other `domain_id` is reported as skipped until the configurator is restarted.
+- **Added entries** take effect the next time the corresponding thread announces itself. A thread announces itself only once, when it starts, so an entry added for a thread that is already running is reported as skipped until you restart the application. The same applies when you change an entry between an exact `id` and a `/*` wildcard. To tune at runtime, keep an entry for every thread you may want to change. The configurator subscribes only to its own domain and the domains in the YAML at startup, so an entry with any other `domain_id` is reported as skipped until the configurator is restarted.
 - **Removed entries** drop out of the configurator's in-memory state. Scheduling already applied to a running thread is not reverted.
 - **`hardware_info` and `rt_throttling` are not re-evaluated.** Changing those sections requires restarting the configurator.
 

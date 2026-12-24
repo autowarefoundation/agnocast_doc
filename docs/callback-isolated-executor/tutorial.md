@@ -161,7 +161,7 @@ ps -eLo pid,tid,cls,rtprio,psr,comm | grep cie_tutorial
 - `FF` = SCHED_FIFO, `TS` = SCHED_OTHER (CFS)
 - `rtprio` shows the real-time priority
 - `psr` shows the CPU the thread last ran on
-- Threads without RTPRIO are internal threads (default callback group, bridge daemon, etc.)
+- Other threads without RTPRIO are internal threads (default callback group, DDS threads, etc.)
 
 You can also verify individual threads:
 
