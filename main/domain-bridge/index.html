@@ -1381,7 +1381,7 @@
 <p>To connect a topic across two domains, run the external <a href="https://github.com/ros2/domain_bridge">ROS 2 <code>domain_bridge</code></a> node, and give Agnocast the same YAML config so it can bring up the <a href="../migration-guide/bridge/">Agnocast–ROS 2 Bridge</a> that node relays from.</p>
 <div class="admonition warning">
 <p class="admonition-title">The zero-copy domain bridge is unsupported</p>
-<p>Agnocast also has a kernel-module path that delivers a topic across two domains with zero copy, whose rules are registered with <code>register_domain_bridge</code>. It is incomplete and not supported, so do not use it. Agnocast 2.4.0 does not print a warning when you do.</p>
+<p>Agnocast also has a kernel-module path that delivers a topic across two domains with zero copy, whose rules are registered with <code>register_domain_bridge</code>. It is incomplete and not supported, so do not use it. <code>register_domain_bridge</code> prints a warning on every run, and the kernel module warns once per load when a rule is registered.</p>
 </div>
 <h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">#</a></h2>
 <pre class="mermaid"><code>graph LR
@@ -1398,7 +1398,7 @@
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">#</a></h2>
 <ul>
 <li><strong>The Agnocast–ROS 2 Bridge must be on</strong> (<code>AGNOCAST_BRIDGE_MODE</code>, on by default). With it off, there is no bridge for the discovery agent to bring up. See <a href="../migration-guide/bridge/#bridge-modes">Bridge Modes</a>.</li>
-<li><strong>The discovery agent must see the config.</strong> It reads <code>/etc/agnocast/domain_bridge.yaml</code> by default. See <a href="configuration/#where-the-file-goes">Configuration</a>.</li>
+<li><strong>The discovery agent must see the config.</strong> It reads <code>/etc/agnocast/domain_bridge.yaml</code> and <code>/etc/agnocast/domain_bridge.d/*.yaml</code> by default. See <a href="configuration/#where-the-file-goes">Configuration</a>.</li>
 <li><strong>Messages are copied.</strong> The path goes through DDS, with serialization, like any other traffic through the Agnocast–ROS 2 Bridge.</li>
 </ul>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">#</a></h2>

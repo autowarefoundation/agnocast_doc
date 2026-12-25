@@ -1432,7 +1432,7 @@
 
 
 <h1 id="configuring-the-domain-bridge">Configuring the Domain Bridge<a class="headerlink" href="#configuring-the-domain-bridge" title="Permanent link">#</a></h1>
-<p>One <a href="https://github.com/ros2/domain_bridge">ROS 2 <code>domain_bridge</code></a> YAML config drives both sides: the <code>domain_bridge</code> node relays the topics it lists, and the Agnocast discovery agent reads the same file to bring up the Agnocast→ROS 2 bridge each of those topics needs. Keeping them in one file keeps the two in agreement.</p>
+<p>One <a href="https://github.com/ros2/domain_bridge">ROS 2 <code>domain_bridge</code></a> YAML config drives both sides: the <code>domain_bridge</code> node relays the topics it lists, and the Agnocast discovery agent reads the same file to bring up the Agnocast→ROS 2 bridge each of those topics needs. Sharing the config keeps the two in agreement. You can also split it into <a href="#where-the-file-goes">several files</a>.</p>
 <h2 id="file-format">File format<a class="headerlink" href="#file-format" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code><span class="c1"># Default direction for every topic below. Per-topic values override these.</span>
 <span class="nt">from_domain</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
@@ -1454,25 +1454,23 @@
 <ul>
 <li>The map key (<code>chatter</code>, <code>image</code>) is the topic name in the source domain. <code>remap</code> gives it a different name in the destination domain.</li>
 <li><code>from_domain</code> / <code>to_domain</code> are <code>ROS_DOMAIN_ID</code> values. Give them at the top level as defaults, per topic, or both. A topic with no resolved <code>from_domain</code> / <code>to_domain</code> is skipped, and the agent logs it. <code>domain_bridge</code> itself rejects such a file, so always give both.</li>
+<li><code>reversed: true</code> swaps <code>from_domain</code> and <code>to_domain</code> for that topic. The topic name and <code>remap</code> stay as they are.</li>
 <li><code>bidirectional: true</code> bridges the topic in both directions.</li>
 </ul>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Do not use <code>reversed</code>. The agent in Agnocast 2.4.0 ignores it and would bring up the bridge in the wrong domain. Swap <code>from_domain</code> and <code>to_domain</code> instead.</p>
-</div>
 <p>The agent ignores every other field, such as <code>type</code> and QoS. <code>domain_bridge</code> still needs <code>type</code>, so keep it in the file.</p>
 <h2 id="where-the-file-goes">Where the file goes<a class="headerlink" href="#where-the-file-goes" title="Permanent link">#</a></h2>
 <p>The discovery agent is <code>execv</code>'d from an application process, so it has no command line of its own: it finds the config through the default location or through an environment variable it inherits from that process.</p>
 <ul>
-<li><strong>Default location.</strong> <code>/etc/agnocast/domain_bridge.yaml</code>.</li>
-<li><strong><code>AGNOCAST_DOMAIN_BRIDGE_CONFIG</code>.</strong> The path of one file, used instead of the default location. Export it to all your Agnocast processes: setting it only where <code>domain_bridge</code> runs does not reach the agent.</li>
+<li><strong>Default location.</strong> <code>/etc/agnocast/domain_bridge.yaml</code>, followed by every <code>*.yaml</code> in <code>/etc/agnocast/domain_bridge.d/</code> in name order.</li>
+<li><strong><code>AGNOCAST_DOMAIN_BRIDGE_CONFIG</code>.</strong> One path, or several separated by <code>:</code>. It replaces the default location, so <code>domain_bridge.d</code> is not read either; the agent warns if that directory holds a <code>*.yaml</code>. Export it to all your Agnocast processes: setting it only where <code>domain_bridge</code> runs does not reach the agent.</li>
 </ul>
-<p>Agnocast 2.4.0 reads a single file, so put all rules in it. If the file cannot be read or contains an invalid entry, the agent logs the problem and brings up no bridge for any of its topics. The agent reads the file once, when it starts, so restart it after a change.</p>
+<p>Files are merged as in the <code>domain_bridge</code> node: <code>topics</code> from every file accumulate, while <code>from_domain</code> / <code>to_domain</code> at the top level apply only to the file that sets them. If a file cannot be read or contains an invalid entry, the agent logs the problem and brings up no bridge for the topics in that file; the other files still apply. <code>domain_bridge</code> itself stops on such a file.</p>
+<p>The agent reads the files once, when it starts. After a change, restart all Agnocast processes in the IPC namespace and <code>ROS_DOMAIN_ID</code>: the automatically started agent exits when none is left.</p>
 <h2 id="running-domain_bridge">Running <code>domain_bridge</code><a class="headerlink" href="#running-domain_bridge" title="Permanent link">#</a></h2>
-<p>Pass the same file to the <code>domain_bridge</code> node:</p>
-<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>run<span class="w"> </span>domain_bridge<span class="w"> </span>domain_bridge<span class="w"> </span>/etc/agnocast/domain_bridge.yaml
+<p>Pass the same files to the <code>domain_bridge</code> node. Leave out a path that does not exist:</p>
+<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>run<span class="w"> </span>domain_bridge<span class="w"> </span>domain_bridge<span class="w"> </span>/etc/agnocast/domain_bridge.yaml<span class="w"> </span>/etc/agnocast/domain_bridge.d/*.yaml
 </code></pre></div>
-<p>Do not use <code>domain_bridge</code>'s <code>--from</code> / <code>--to</code> options. They override the domains in the file for the node only, and the discovery agent, which reads only the file, would then bring up the bridge in the wrong domain.</p>
+<p>Do not use <code>domain_bridge</code>'s <code>--from</code> / <code>--to</code> options. They override the domains in the files for the node only, and the discovery agent, which reads only the files, would then bring up the bridge in the wrong domain.</p>
 
 
 

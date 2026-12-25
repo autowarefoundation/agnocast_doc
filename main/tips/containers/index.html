@@ -1574,7 +1574,7 @@
 <p>The Agnocast kernel module (<code>agnocast-kmod</code>) must be installed on the <strong>host</strong> system — it cannot run inside a container.</p>
 <p><strong>Ubuntu hosts</strong> — Install via apt as described in <a href="../../environment-setup/">Environment Setup</a>.</p>
 <p><strong>Non-Ubuntu hosts</strong> (or environments where <code>apt</code> is not available) — Build the kernel module from source:</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span><span class="m">2</span>.4.0<span class="w"> </span>https://github.com/autowarefoundation/agnocast.git
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span><span class="m">2</span>.4.1<span class="w"> </span>https://github.com/autowarefoundation/agnocast.git
 <span class="nb">cd</span><span class="w"> </span>agnocast/agnocast_kmod
 make
 sudo<span class="w"> </span>insmod<span class="w"> </span>agnocast.ko
@@ -1652,7 +1652,7 @@ sudo<span class="w"> </span>insmod<span class="w"> </span>agnocast.ko
 <p>When you need to change the host's <code>agnocast-kmod</code> version independently of the heaphook bundled in the container (for example, after rolling the container image to a new version, or to reproduce a bug on an older kmod), use <a href="https://github.com/autowarefoundation/agnocast/blob/main/scripts/switch_kmod.bash"><code>switch_kmod.bash</code></a>:</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>./scripts/switch_kmod.bash<span class="w"> </span>&lt;VERSION&gt;
 <span class="c1"># e.g.</span>
-sudo<span class="w"> </span>./scripts/switch_kmod.bash<span class="w"> </span><span class="m">2</span>.4.0
+sudo<span class="w"> </span>./scripts/switch_kmod.bash<span class="w"> </span><span class="m">2</span>.4.1
 </code></pre></div>
 <p>The script unloads the current module, purges every installed <code>agnocast-kmod-v*</code> package, cleans any leftover DKMS state, installs the target from apt, and verifies the new load via <code>dmesg</code>.</p>
 <div class="admonition warning">

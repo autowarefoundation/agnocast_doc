@@ -1682,10 +1682,10 @@
 </tr>
 <tr>
 <td><code>ros2 param</code></td>
-<td align="center">✓</td>
+<td align="center">⚠</td>
 <td align="center">✗</td>
 <td align="center">-</td>
-<td>Works against <code>agnocast::Node</code> while the bridge is on (the default). See §5.</td>
+<td>Works against <code>agnocast::Node</code> while the bridge is on (the default), except <code>list</code> on Humble. See §5.</td>
 </tr>
 <tr>
 <td><code>ros2 pkg</code></td>
@@ -1850,7 +1850,7 @@
 </tbody>
 </table>
 <h3 id="4-ros2-service-verbs">4. <code>ros2 service</code> verbs<a class="headerlink" href="#4-ros2-service-verbs" title="Permanent link">#</a></h3>
-<p>Agnocast services reach DDS only through the <a href="../migration-guide/bridge/">Agnocast-ROS 2 Bridge</a>, which is on by default. On Jazzy and later, the bridge exposes an Agnocast service on DDS only while a ROS 2 client for it exists; on Humble, it exposes every Agnocast service. With <code>AGNOCAST_BRIDGE_MODE=off</code>, Agnocast services are not visible on DDS.</p>
+<p>Agnocast services reach DDS only through the <a href="../migration-guide/bridge/">Agnocast-ROS 2 Bridge</a>, which is on by default. The bridge exposes an Agnocast service on DDS only while a ROS 2 client for it exists. With <code>AGNOCAST_BRIDGE_MODE=off</code>, Agnocast services are not visible on DDS.</p>
 <table>
 <thead>
 <tr>
@@ -1886,7 +1886,7 @@
 </tbody>
 </table>
 <h3 id="5-ros2-param-verbs">5. <code>ros2 param</code> verbs<a class="headerlink" href="#5-ros2-param-verbs" title="Permanent link">#</a></h3>
-<p><code>agnocast::Node</code> instantiates a <code>ParameterService</code> during construction. Its services are Agnocast services, which the <a href="../migration-guide/bridge/">Agnocast-ROS 2 Bridge</a> exposes to DDS on demand, so while the bridge is on (the default) the standard <code>ros2 param</code> verbs operate on <code>agnocast::Node</code> exactly as on <code>rclcpp::Node</code>. With <code>AGNOCAST_BRIDGE_MODE=off</code> they cannot reach an <code>agnocast::Node</code>. No Agnocast-specific verb is needed.</p>
+<p><code>agnocast::Node</code> instantiates a <code>ParameterService</code> during construction. Its services are Agnocast services, which the <a href="../migration-guide/bridge/">Agnocast-ROS 2 Bridge</a> exposes to DDS on demand, so while the bridge is on (the default) the standard <code>ros2 param</code> verbs, except <code>list</code> on Humble, operate on <code>agnocast::Node</code> as on <code>rclcpp::Node</code>. With <code>AGNOCAST_BRIDGE_MODE=off</code> they cannot reach an <code>agnocast::Node</code>. No Agnocast-specific verb is needed.</p>
 <table>
 <thead>
 <tr>
@@ -1900,17 +1900,17 @@
 <tbody>
 <tr>
 <td><code>ros2 param list</code></td>
-<td align="center">✓</td>
+<td align="center">⚠</td>
 <td align="center">✗</td>
 <td align="center">-</td>
-<td>Works for both <code>rclcpp::Node</code> and <code>agnocast::Node</code>.</td>
+<td>On Humble, leaves out the parameters of an <code>agnocast::Node</code>, because it only asks nodes whose parameter services are already visible on DDS. Use <code>ros2 param dump &lt;node&gt;</code> instead.</td>
 </tr>
 <tr>
 <td><code>ros2 param get</code></td>
 <td align="center">✓</td>
 <td align="center">✗</td>
 <td align="center">-</td>
-<td>Same as above.</td>
+<td>Works for both <code>rclcpp::Node</code> and <code>agnocast::Node</code>.</td>
 </tr>
 <tr>
 <td><code>ros2 param set</code></td>
