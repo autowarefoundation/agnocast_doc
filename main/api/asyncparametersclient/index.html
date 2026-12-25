@@ -8,20 +8,20 @@
       
       
       
-        <link rel="canonical" href="https://autowarefoundation.github.io/agnocast_doc/main/api/pollingsubscriber/">
+        <link rel="canonical" href="https://autowarefoundation.github.io/agnocast_doc/main/api/asyncparametersclient/">
       
       
-        <link rel="prev" href="../takesubscription/">
+        <link rel="prev" href="../service/">
       
       
-        <link rel="next" href="../ipc_shared_ptr/">
+        <link rel="next" href="../timerbase/">
       
       <link rel="icon" href="../../assets/images/tier4.png">
       <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.1.21">
     
     
       
-        <title>PollingSubscriber - Agnocast</title>
+        <title>AsyncParametersClient - Agnocast</title>
       
     
     
@@ -79,7 +79,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#pollingsubscriber" class="md-skip">
+        <a href="#asyncparametersclient" class="md-skip">
           Skip to content
         </a>
       
@@ -118,7 +118,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              PollingSubscriber
+              AsyncParametersClient
             
           </span>
         </div>
@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1045,6 +1029,8 @@
         
           
         
+          
+        
       
       
         
@@ -1075,20 +1061,6 @@
     <li class="md-nav__item">
       <a href="../free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1155,52 +1127,25 @@
               
   
   
-    
   
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          PollingSubscriber
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        PollingSubscriber
+    <li class="md-nav__item">
+      <a href="../genericpublisher/" class="md-nav__link">
+        GenericPublisher
       </a>
-      
-        
+    </li>
+  
 
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+            
+          
+            
+              
   
   
   
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#agnocastpollingsubscribermessaget" class="md-nav__link">
-    agnocast::PollingSubscriber&lt;MessageT&gt;
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
+    <li class="md-nav__item">
+      <a href="../genericsubscription/" class="md-nav__link">
+        GenericSubscription
+      </a>
     </li>
   
 
@@ -1243,6 +1188,130 @@
       <a href="../service/" class="md-nav__link">
         Service
       </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+    
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          AsyncParametersClient
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        AsyncParametersClient
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#agnocastasyncparametersclient" class="md-nav__link">
+    agnocast::AsyncParametersClient
+  </a>
+  
+    <nav class="md-nav" aria-label="agnocast::AsyncParametersClient">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#asyncparametersclient-constructor" class="md-nav__link">
+    AsyncParametersClient() (constructor)
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_parameters" class="md-nav__link">
+    get_parameters()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_parameter_types" class="md-nav__link">
+    get_parameter_types()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#set_parameters" class="md-nav__link">
+    set_parameters()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#set_parameters_atomically" class="md-nav__link">
+    set_parameters_atomically()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#describe_parameters" class="md-nav__link">
+    describe_parameters()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#list_parameters" class="md-nav__link">
+    list_parameters()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#service_is_ready" class="md-nav__link">
+    service_is_ready()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wait_for_service" class="md-nav__link">
+    wait_for_service()
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
     </li>
   
 
@@ -1379,9 +1448,78 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#agnocastpollingsubscribermessaget" class="md-nav__link">
-    agnocast::PollingSubscriber&lt;MessageT&gt;
+  <a href="#agnocastasyncparametersclient" class="md-nav__link">
+    agnocast::AsyncParametersClient
   </a>
+  
+    <nav class="md-nav" aria-label="agnocast::AsyncParametersClient">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#asyncparametersclient-constructor" class="md-nav__link">
+    AsyncParametersClient() (constructor)
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_parameters" class="md-nav__link">
+    get_parameters()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_parameter_types" class="md-nav__link">
+    get_parameter_types()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#set_parameters" class="md-nav__link">
+    set_parameters()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#set_parameters_atomically" class="md-nav__link">
+    set_parameters_atomically()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#describe_parameters" class="md-nav__link">
+    describe_parameters()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#list_parameters" class="md-nav__link">
+    list_parameters()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#service_is_ready" class="md-nav__link">
+    service_is_ready()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wait_for_service" class="md-nav__link">
+    wait_for_service()
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1403,11 +1541,346 @@
   
 
 
-<h1 id="pollingsubscriber">PollingSubscriber<a class="headerlink" href="#pollingsubscriber" title="Permanent link">#</a></h1>
+<h1 id="asyncparametersclient">AsyncParametersClient<a class="headerlink" href="#asyncparametersclient" title="Permanent link">#</a></h1>
 <!-- Auto-generated — do not edit. Regenerate with: doxygen Doxyfile && python3 generate_api_reference.py -->
 
-<h3 id="agnocastpollingsubscribermessaget"><code>agnocast::PollingSubscriber&lt;MessageT&gt;</code><a class="headerlink" href="#agnocastpollingsubscribermessaget" title="Permanent link">#</a></h3>
-<p><em>Documentation not generated.</em></p>
+<h3 id="agnocastasyncparametersclient"><code>agnocast::AsyncParametersClient</code><a class="headerlink" href="#agnocastasyncparametersclient" title="Permanent link">#</a></h3>
+<p>Async parameters client for <code>agnocast::Node</code>.</p>
+<hr />
+<h4 id="asyncparametersclient-constructor"><code>AsyncParametersClient() (constructor)</code><a class="headerlink" href="#asyncparametersclient-constructor" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">AsyncParametersClient</span><span class="o">::</span><span class="n">AsyncParametersClient</span><span class="p">(</span><span class="n">agnocast</span><span class="o">::</span><span class="n">Node</span><span class="w"> </span><span class="o">*</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="o">&amp;</span><span class="n">remote_node_name</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">QoS</span><span class="w"> </span><span class="o">&amp;</span><span class="n">qos</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">CallbackGroup</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="o">&amp;</span><span class="n">group</span><span class="p">)</span>
+</code></pre></div>
+<p>Construct an async parameter client.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node</code></td>
+<td>—</td>
+<td>The async parameters client will be added to this node.</td>
+</tr>
+<tr>
+<td><code>remote_node_name</code></td>
+<td><code>""</code></td>
+<td>Name of the remote node. Defaults to the empty string, meaning self node.</td>
+</tr>
+<tr>
+<td><code>qos</code></td>
+<td><code>rclcpp::ParametersQoS()</code></td>
+<td>QoS profile for the underlying clients.</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td><code>nullptr</code></td>
+<td>Callback group for the underlying clients.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="get_parameters"><code>get_parameters()</code><a class="headerlink" href="#get_parameters" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">std</span><span class="o">::</span><span class="n">shared_future</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">Parameter</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">AsyncParametersClient</span><span class="o">::</span><span class="n">get_parameters</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">shared_future</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">Parameter</span><span class="o">&gt;&gt;</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="n">callback</span><span class="p">)</span>
+</code></pre></div>
+<p>Read parameters from the remote node.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>names</code></td>
+<td>—</td>
+<td>Parameter names to read.</td>
+</tr>
+<tr>
+<td><code>callback</code></td>
+<td><code>nullptr</code></td>
+<td>Invoked with the resolved future when the response arrives.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Shared future resolving to the parameters.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="get_parameter_types"><code>get_parameter_types()</code><a class="headerlink" href="#get_parameter_types" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">std</span><span class="o">::</span><span class="n">shared_future</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">ParameterType</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">AsyncParametersClient</span><span class="o">::</span><span class="n">get_parameter_types</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">shared_future</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">ParameterType</span><span class="o">&gt;&gt;</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="n">callback</span><span class="p">)</span>
+</code></pre></div>
+<p>Read the types of parameters from the remote node.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>names</code></td>
+<td>—</td>
+<td>Parameter names to query.</td>
+</tr>
+<tr>
+<td><code>callback</code></td>
+<td><code>nullptr</code></td>
+<td>Invoked with the resolved future when the response arrives.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Shared future resolving to the parameter types.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="set_parameters"><code>set_parameters()</code><a class="headerlink" href="#set_parameters" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">std</span><span class="o">::</span><span class="n">shared_future</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">rcl_interfaces</span><span class="o">::</span><span class="n">msg</span><span class="o">::</span><span class="n">SetParametersResult</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">AsyncParametersClient</span><span class="o">::</span><span class="n">set_parameters</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">Parameter</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="n">parameters</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">shared_future</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">rcl_interfaces</span><span class="o">::</span><span class="n">msg</span><span class="o">::</span><span class="n">SetParametersResult</span><span class="o">&gt;&gt;</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="n">callback</span><span class="p">)</span>
+</code></pre></div>
+<p>Set parameters on the remote node, one by one.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parameters</code></td>
+<td>—</td>
+<td>Parameters to set.</td>
+</tr>
+<tr>
+<td><code>callback</code></td>
+<td><code>nullptr</code></td>
+<td>Invoked with the resolved future when the response arrives.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Shared future resolving to one result per parameter.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="set_parameters_atomically"><code>set_parameters_atomically()</code><a class="headerlink" href="#set_parameters_atomically" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">std</span><span class="o">::</span><span class="n">shared_future</span><span class="o">&lt;</span><span class="n">rcl_interfaces</span><span class="o">::</span><span class="n">msg</span><span class="o">::</span><span class="n">SetParametersResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">AsyncParametersClient</span><span class="o">::</span><span class="n">set_parameters_atomically</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">Parameter</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="n">parameters</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">shared_future</span><span class="o">&lt;</span><span class="n">rcl_interfaces</span><span class="o">::</span><span class="n">msg</span><span class="o">::</span><span class="n">SetParametersResult</span><span class="o">&gt;</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="n">callback</span><span class="p">)</span>
+</code></pre></div>
+<p>Set parameters on the remote node as a single all-or-nothing operation.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parameters</code></td>
+<td>—</td>
+<td>Parameters to set.</td>
+</tr>
+<tr>
+<td><code>callback</code></td>
+<td><code>nullptr</code></td>
+<td>Invoked with the resolved future when the response arrives.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Shared future resolving to the combined result.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="describe_parameters"><code>describe_parameters()</code><a class="headerlink" href="#describe_parameters" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">std</span><span class="o">::</span><span class="n">shared_future</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">rcl_interfaces</span><span class="o">::</span><span class="n">msg</span><span class="o">::</span><span class="n">ParameterDescriptor</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">AsyncParametersClient</span><span class="o">::</span><span class="n">describe_parameters</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="n">names</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">shared_future</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">rcl_interfaces</span><span class="o">::</span><span class="n">msg</span><span class="o">::</span><span class="n">ParameterDescriptor</span><span class="o">&gt;&gt;</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="n">callback</span><span class="p">)</span>
+</code></pre></div>
+<p>Read the descriptors of parameters from the remote node.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>names</code></td>
+<td>—</td>
+<td>Parameter names to describe.</td>
+</tr>
+<tr>
+<td><code>callback</code></td>
+<td><code>nullptr</code></td>
+<td>Invoked with the resolved future when the response arrives.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Shared future resolving to the descriptors.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="list_parameters"><code>list_parameters()</code><a class="headerlink" href="#list_parameters" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">std</span><span class="o">::</span><span class="n">shared_future</span><span class="o">&lt;</span><span class="n">rcl_interfaces</span><span class="o">::</span><span class="n">msg</span><span class="o">::</span><span class="n">ListParametersResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">AsyncParametersClient</span><span class="o">::</span><span class="n">list_parameters</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="n">prefixes</span><span class="p">,</span><span class="w"> </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">depth</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">shared_future</span><span class="o">&lt;</span><span class="n">rcl_interfaces</span><span class="o">::</span><span class="n">msg</span><span class="o">::</span><span class="n">ListParametersResult</span><span class="o">&gt;</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="n">callback</span><span class="p">)</span>
+</code></pre></div>
+<p>List the parameters of the remote node.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prefixes</code></td>
+<td>—</td>
+<td>Only list parameters under these prefixes. Empty lists everything.</td>
+</tr>
+<tr>
+<td><code>depth</code></td>
+<td>—</td>
+<td>Maximum number of name separators to descend. 0 means unlimited.</td>
+</tr>
+<tr>
+<td><code>callback</code></td>
+<td><code>nullptr</code></td>
+<td>Invoked with the resolved future when the response arrives.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Shared future resolving to the listing.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="service_is_ready"><code>service_is_ready()</code><a class="headerlink" href="#service_is_ready" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="kt">bool</span><span class="w"> </span><span class="n">AsyncParametersClient</span><span class="o">::</span><span class="n">service_is_ready</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Check whether every parameter service endpoint of the remote node is available.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>true if all the endpoints are available.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="wait_for_service"><code>wait_for_service()</code><a class="headerlink" href="#wait_for_service" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="kt">bool</span><span class="w"> </span><span class="n">AsyncParametersClient</span><span class="o">::</span><span class="n">wait_for_service</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">duration</span><span class="o">&lt;</span><span class="n">RepT</span><span class="p">,</span><span class="w"> </span><span class="n">RatioT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">timeout</span><span class="p">,</span><span class="w"> </span><span class="n">RatioT</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">-1</span><span class="p">))</span>
+</code></pre></div>
+<p>Block until every parameter service endpoint is available or the timeout expires.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timeout</code></td>
+<td><code>std::chrono::duration&lt; RepT, RatioT &gt;(-1)</code></td>
+<td>Maximum total duration to wait across all endpoints (-1 = wait forever).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>true if all endpoints became available, false on timeout.</td>
+</tr>
+</tbody>
+</table>
 
 
 
@@ -1434,7 +1907,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../takesubscription/" class="md-footer__link md-footer__link--prev" aria-label="Previous: TakeSubscription" rel="prev">
+          <a href="../service/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Service" rel="prev">
             <div class="md-footer__button md-icon">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
             </div>
@@ -1443,20 +1916,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                TakeSubscription
+                Service
               </div>
             </div>
           </a>
         
         
           
-          <a href="../ipc_shared_ptr/" class="md-footer__link md-footer__link--next" aria-label="Next: ipc_shared_ptr" rel="next">
+          <a href="../timerbase/" class="md-footer__link md-footer__link--next" aria-label="Next: TimerBase" rel="next">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                ipc_shared_ptr
+                TimerBase
               </div>
             </div>
             <div class="md-footer__button md-icon">

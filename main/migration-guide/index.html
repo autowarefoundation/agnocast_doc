@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1045,6 +1029,8 @@
         
           
         
+          
+        
       
       
         
@@ -1075,20 +1061,6 @@
     <li class="md-nav__item">
       <a href="../api/free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../api/type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1157,8 +1129,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../api/genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1201,6 +1187,20 @@
     <li class="md-nav__item">
       <a href="../api/service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1406,12 +1406,10 @@
 <h2 id="stage-2-agnocastnode">Stage 2: agnocast::Node<a class="headerlink" href="#stage-2-agnocastnode" title="Permanent link">#</a></h2>
 <p><strong>Replace the node class</strong> with <code>agnocast::Node</code>.</p>
 <ul>
-<li>Can only be introduced once <strong>all</strong> publishers and subscriptions in the node are Agnocast-ized</li>
-<li><code>agnocast::Node</code> bypasses the rcl layer entirely — no RMW participant is created</li>
+<li>Can only be introduced once <strong>all</strong> publishers, subscriptions, services, and clients in the node are Agnocast-ized</li>
+<li><code>agnocast::Node</code> bypasses the rcl layer entirely — no RMW participant is created for the node</li>
 <li>Publishers and subscriptions are created via member functions (<code>this-&gt;create_publisher(...)</code>) instead of free functions</li>
-<li>Initialization uses <code>agnocast::init()</code> instead of <code>rclcpp::init()</code></li>
-<li>Context check uses <code>agnocast::ok()</code> instead of <code>rclcpp::ok()</code></li>
-<li>Shutdown uses <code>agnocast::shutdown()</code> instead of <code>rclcpp::shutdown()</code></li>
+<li>A standalone node uses <code>agnocast::init()</code>, <code>agnocast::ok()</code> and <code>agnocast::shutdown()</code> instead of the <code>rclcpp</code> functions (a <a href="stage2/#switching-the-executor-composable-nodes">component container</a> keeps using <code>rclcpp</code>)</li>
 <li>Executors use <code>agnocast::AgnocastOnly*Executor</code> variants</li>
 </ul>
 <p><strong>What you gain:</strong> Reduced launch time, lower CPU usage, and elimination of the RMW overhead.</p>

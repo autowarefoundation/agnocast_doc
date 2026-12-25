@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1086,6 +1070,8 @@
         
           
         
+          
+        
       
       
         
@@ -1116,20 +1102,6 @@
     <li class="md-nav__item">
       <a href="../../api/free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1198,8 +1170,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../../api/genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1242,6 +1228,20 @@
     <li class="md-nav__item">
       <a href="../../api/service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1405,7 +1405,7 @@
 
 <h1 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">#</a></h1>
 <h2 id="cleaning-up-shared-memory">Cleaning up shared memory<a class="headerlink" href="#cleaning-up-shared-memory" title="Permanent link">#</a></h2>
-<p>Agnocast runs a daemon process that automatically cleans up shared memory, even when Agnocast participant processes crash. If the daemon itself is killed, these resources persist until the next Agnocast process starts, which spawns a replacement that unlinks them. To clean them up without waiting for that:</p>
+<p>Agnocast runs a daemon process that automatically cleans up shared memory, even when Agnocast participant processes crash. If the daemon itself is killed, these resources persist until the next Agnocast process starts, which spawns a replacement that unlinks them. To clean them up without waiting for that, stop all Agnocast processes that use this <code>/dev/shm</code> first, because subscribers that connect to a running publisher later exit if its shared memory is gone. Then run:</p>
 <div class="highlight"><pre><span></span><code>rm<span class="w"> </span>-f<span class="w"> </span>/dev/shm/agnocast@*
 </code></pre></div>
 

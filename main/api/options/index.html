@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1045,6 +1029,8 @@
         
           
         
+          
+        
       
       
         
@@ -1075,20 +1061,6 @@
     <li class="md-nav__item">
       <a href="../free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1157,8 +1129,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1201,6 +1187,20 @@
     <li class="md-nav__item">
       <a href="../service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1438,6 +1438,12 @@
 <td><code>{}</code></td>
 <td>QoS parameter override options (same semantics as rclcpp).</td>
 </tr>
+<tr>
+<td><code>std::string</code></td>
+<td><code>service_registration</code></td>
+<td><code>{}</code></td>
+<td>Internal: set by <code>agnocast::Client</code> and GenericClient on their request topic.</td>
+</tr>
 </tbody>
 </table>
 <h3 id="agnocastsubscriptionoptions"><code>agnocast::SubscriptionOptions</code><a class="headerlink" href="#agnocastsubscriptionoptions" title="Permanent link">#</a></h3>
@@ -1469,6 +1475,12 @@
 <td><code>qos_overriding_options</code></td>
 <td><code>{}</code></td>
 <td>QoS parameter override options (same semantics as rclcpp).</td>
+</tr>
+<tr>
+<td><code>std::string</code></td>
+<td><code>service_registration</code></td>
+<td><code>{}</code></td>
+<td>Internal: set by <code>agnocast::Service</code> and GenericService on their request topic.</td>
 </tr>
 </tbody>
 </table>

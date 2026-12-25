@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1045,6 +1029,8 @@
         
           
         
+          
+        
       
       
         
@@ -1075,20 +1061,6 @@
     <li class="md-nav__item">
       <a href="../free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1157,8 +1129,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1201,6 +1187,20 @@
     <li class="md-nav__item">
       <a href="../service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -2334,7 +2334,7 @@
 <h4 id="spin_3"><code>spin()</code><a class="headerlink" href="#spin_3" title="Permanent link">#</a></h4>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">spin</span><span class="p">()</span>
 </code></pre></div>
-<p>Block the calling thread and process callbacks in a loop until <code>rclcpp::shutdown()</code> is called or the executor is cancelled. A callback group whose child thread cannot be made (the thread limit is reached, for instance) is tried again every monitoring round until one can, rather than ending spin() for every group, for availability; the error is logged at most every 10 s.</p>
+<p>Block the calling thread and process callbacks in a loop until <code>rclcpp::shutdown()</code> is called or the executor is cancelled. A callback group whose child thread cannot be made (the thread limit is reached, for instance) is tried again every monitoring round until one can, rather than ending spin() for every group, for availability; the error is logged for each group at most every 10 s.</p>
 <hr />
 <h4 id="cancel_1"><code>cancel()</code><a class="headerlink" href="#cancel_1" title="Permanent link">#</a></h4>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">CallbackIsolatedAgnocastExecutor</span><span class="o">::</span><span class="n">cancel</span><span class="p">()</span>

@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1045,6 +1029,8 @@
         
           
         
+          
+        
       
       
         
@@ -1075,20 +1061,6 @@
     <li class="md-nav__item">
       <a href="free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1157,8 +1129,22 @@
   
   
     <li class="md-nav__item">
-      <a href="pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1201,6 +1187,20 @@
     <li class="md-nav__item">
       <a href="service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1352,8 +1352,9 @@
 
 <div class="admonition info">
 <p class="admonition-title">Stability Guarantee</p>
-<p>All API signatures documented here are marked with <code>AGNOCAST_PUBLIC</code> in the source code.
-These signatures are <strong>stable</strong> and will not break backward compatibility unless the
+<p>All API signatures documented here are marked with <code>AGNOCAST_PUBLIC</code> in the source code,
+except <code>CallbackIsolatedAgnocastExecutor::stop_callback_group()</code> and <code>TimerBase::set_period()</code>.
+The marked signatures are <strong>stable</strong> and will not break backward compatibility unless the
 <strong>major version</strong> is incremented. See the <a href="../environment-setup/">versioning rules</a>
 for details.</p>
 </div>
@@ -1368,10 +1369,6 @@ for details.</p>
 <tr>
 <td><a href="free-functions/">Free Functions (Stage 1)</a></td>
 <td>Free functions for use with <code>rclcpp::Node</code> (<code>create_publisher</code>, <code>create_subscription</code>, etc.).</td>
-</tr>
-<tr>
-<td><a href="type-aliases/">Type Aliases</a></td>
-<td>User-facing type aliases (<code>Publisher</code>, <code>Subscription</code>, <code>PollingSubscriber</code>, etc.).</td>
 </tr>
 <tr>
 <td><a href="node/"><code>agnocast::Node</code></a></td>
@@ -1390,8 +1387,12 @@ for details.</p>
 <td>Polling-based subscription that retrieves messages on demand via take().</td>
 </tr>
 <tr>
-<td><a href="pollingsubscriber/"><code>agnocast::PollingSubscriber&lt;MessageT&gt;</code></a></td>
-<td>Polling subscription that retrieves messages on demand.</td>
+<td><a href="genericpublisher/"><code>agnocast::GenericPublisher</code></a></td>
+<td>Mirrors <code>rclcpp::GenericPublisher</code> semantics: the topic type is supplied as a runtime string (e.g.</td>
+</tr>
+<tr>
+<td><a href="genericsubscription/"><code>agnocast::GenericSubscription</code></a></td>
+<td>Mirrors <code>rclcpp::GenericSubscription</code> semantics: the topic type is supplied as a runtime string (e.g.</td>
 </tr>
 <tr>
 <td><a href="ipc_shared_ptr/"><code>agnocast::ipc_shared_ptr&lt;T&gt;</code></a></td>
@@ -1404,6 +1405,10 @@ for details.</p>
 <tr>
 <td><a href="service/"><code>agnocast::Service&lt;ServiceT&gt;</code></a></td>
 <td>Service server for zero-copy Agnocast service communication.</td>
+</tr>
+<tr>
+<td><a href="asyncparametersclient/"><code>agnocast::AsyncParametersClient</code></a></td>
+<td>Async parameters client for <code>agnocast::Node</code>.</td>
 </tr>
 <tr>
 <td><a href="timerbase/"><code>agnocast::TimerBase</code></a></td>

@@ -14,7 +14,7 @@
         <link rel="prev" href="../client/">
       
       
-        <link rel="next" href="../timerbase/">
+        <link rel="next" href="../asyncparametersclient/">
       
       <link rel="icon" href="../../assets/images/tier4.png">
       <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.1.21">
@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1045,6 +1029,8 @@
         
           
         
+          
+        
       
       
         
@@ -1075,20 +1061,6 @@
     <li class="md-nav__item">
       <a href="../free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1157,8 +1129,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1237,12 +1223,60 @@
     agnocast::Service&lt;ServiceT&gt;
   </a>
   
+    <nav class="md-nav" aria-label="agnocast::Service<ServiceT>">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#send_response" class="md-nav__link">
+    send_response()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#borrow_loaned_response" class="md-nav__link">
+    borrow_loaned_response()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_service_name" class="md-nav__link">
+    get_service_name()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configure_introspection" class="md-nav__link">
+    configure_introspection()
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
   
 </nav>
       
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
+      </a>
     </li>
   
 
@@ -1383,6 +1417,40 @@
     agnocast::Service&lt;ServiceT&gt;
   </a>
   
+    <nav class="md-nav" aria-label="agnocast::Service<ServiceT>">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#send_response" class="md-nav__link">
+    send_response()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#borrow_loaned_response" class="md-nav__link">
+    borrow_loaned_response()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_service_name" class="md-nav__link">
+    get_service_name()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configure_introspection" class="md-nav__link">
+    configure_introspection()
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -1407,7 +1475,149 @@
 <!-- Auto-generated — do not edit. Regenerate with: doxygen Doxyfile && python3 generate_api_reference.py -->
 
 <h3 id="agnocastserviceservicet"><code>agnocast::Service&lt;ServiceT&gt;</code><a class="headerlink" href="#agnocastserviceservicet" title="Permanent link">#</a></h3>
-<p><em>Documentation not generated.</em></p>
+<p>Service server for zero-copy Agnocast service communication.</p>
+<p><strong>Example:</strong></p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="n">SrvT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">example_interfaces</span><span class="o">::</span><span class="n">srv</span><span class="o">::</span><span class="n">AddTwoInts</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="n">Request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SrvT</span><span class="o">::</span><span class="n">Request</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="n">Response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SrvT</span><span class="o">::</span><span class="n">Response</span><span class="p">;</span>
+
+<span class="k">auto</span><span class="w"> </span><span class="n">service</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">agnocast</span><span class="o">::</span><span class="n">create_service</span><span class="o">&lt;</span><span class="n">SrvT</span><span class="o">&gt;</span><span class="p">(</span>
+<span class="w">  </span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;add_two_ints&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="k">const</span><span class="w"> </span><span class="n">agnocast</span><span class="o">::</span><span class="n">ipc_shared_ptr</span><span class="o">&lt;</span><span class="n">Request</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">req</span><span class="p">,</span>
+<span class="w">         </span><span class="k">const</span><span class="w"> </span><span class="n">agnocast</span><span class="o">::</span><span class="n">ipc_shared_ptr</span><span class="o">&lt;</span><span class="n">Response</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">res</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">res</span><span class="o">-&gt;</span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">req</span><span class="o">-&gt;</span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">req</span><span class="o">-&gt;</span><span class="n">b</span><span class="p">;</span>
+<span class="w">  </span><span class="p">});</span>
+</code></pre></div>
+<hr />
+<h4 id="send_response"><code>send_response()</code><a class="headerlink" href="#send_response" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">Service</span><span class="o">::</span><span class="n">send_response</span><span class="p">(</span><span class="n">agnocast</span><span class="o">::</span><span class="n">ipc_shared_ptr</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">ServiceT</span><span class="o">::</span><span class="n">Request</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">agnocast</span><span class="o">::</span><span class="n">ipc_shared_ptr</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">ServiceT</span><span class="o">::</span><span class="n">Response</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="n">response</span><span class="p">)</span>
+</code></pre></div>
+<p>Sends a response to the client that initiated the service call. This function is expected to be used in deferred response callbacks. response must be the object returned by borrow_loaned_response(). The entire borrow_loaned_response() -&gt; populate -&gt; send_response() sequence must run on the same thread (typically in a single callback).</p>
+<table>
+<thead>
+<tr>
+<th>Template Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ServiceT</code></td>
+<td>ROS service type.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>request</code></td>
+<td>The request that initiated the service call.</td>
+</tr>
+<tr>
+<td><code>response</code></td>
+<td>The response to send. Must be acquired by calling borrow_loaned_response().</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="borrow_loaned_response"><code>borrow_loaned_response()</code><a class="headerlink" href="#borrow_loaned_response" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">agnocast</span><span class="o">::</span><span class="n">ipc_shared_ptr</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">ServiceT</span><span class="o">::</span><span class="n">Response</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Service</span><span class="o">::</span><span class="n">borrow_loaned_response</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">agnocast</span><span class="o">::</span><span class="n">ipc_shared_ptr</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">ServiceT</span><span class="o">::</span><span class="n">Request</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="n">request</span><span class="p">)</span>
+</code></pre></div>
+<p>Allocate a service response message in shared memory. This function is expected to be used in deferred response callbacks. This function does not consume request. In deferred callbacks, keep request and pass it to send_response() after populating the returned response.</p>
+<table>
+<thead>
+<tr>
+<th>Template Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ServiceT</code></td>
+<td>ROS service type.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>request</code></td>
+<td>The request that initiated the service call.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Owned pointer to the response message in shared memory.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="get_service_name"><code>get_service_name()</code><a class="headerlink" href="#get_service_name" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">ServiceBase</span><span class="o">::</span><span class="n">get_service_name</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Return the resolved service name.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Null-terminated service name string.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="configure_introspection"><code>configure_introspection()</code><a class="headerlink" href="#configure_introspection" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">ServiceBase</span><span class="o">::</span><span class="n">configure_introspection</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">Clock</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="o">&amp;</span><span class="n">clock</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">QoS</span><span class="w"> </span><span class="o">&amp;</span><span class="n">qos_service_event_pub</span><span class="p">,</span><span class="w"> </span><span class="n">rcl_service_introspection_state_t</span><span class="w"> </span><span class="n">introspection_state</span><span class="p">)</span>
+</code></pre></div>
+<p><strong>Jazzy and later only.</strong> Configure service introspection.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clock</code></td>
+<td>The clock to use to generate introspection timestamps.</td>
+</tr>
+<tr>
+<td><code>qos_service_event_pub</code></td>
+<td>The QoS settings to use when creating the introspection publisher.</td>
+</tr>
+<tr>
+<td><code>introspection_state</code></td>
+<td>The state to set introspection to.</td>
+</tr>
+</tbody>
+</table>
 
 
 
@@ -1450,13 +1660,13 @@
         
         
           
-          <a href="../timerbase/" class="md-footer__link md-footer__link--next" aria-label="Next: TimerBase" rel="next">
+          <a href="../asyncparametersclient/" class="md-footer__link md-footer__link--next" aria-label="Next: AsyncParametersClient" rel="next">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                TimerBase
+                AsyncParametersClient
               </div>
             </div>
             <div class="md-footer__button md-icon">

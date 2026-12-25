@@ -860,8 +860,6 @@
         
           
         
-          
-        
       
       
         
@@ -892,20 +890,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1121,6 +1105,8 @@
         
           
         
+          
+        
       
       
         
@@ -1151,20 +1137,6 @@
     <li class="md-nav__item">
       <a href="../../api/free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1233,8 +1205,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../../api/genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1277,6 +1263,20 @@
     <li class="md-nav__item">
       <a href="../../api/service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1488,10 +1488,10 @@
 </code></pre></div>
 <p>You should see interleaved log messages from the three callbacks.</p>
 <h2 id="step-2-generate-a-template">Step 2: Generate a template<a class="headerlink" href="#step-2-generate-a-template" title="Permanent link">#</a></h2>
-<p>Start the prerun node <strong>before</strong> launching your application:</p>
+<p>While the application is running, start the prerun node:</p>
 <div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>launch<span class="w"> </span>agnocast_cie_thread_configurator<span class="w"> </span>thread_configurator.launch.xml<span class="w"> </span>prerun:<span class="o">=</span><span class="nb">true</span>
 </code></pre></div>
-<p>Wait until the log output settles (all three CallbackGroups are discovered), then press Ctrl+C. A <code>template.yaml</code> is created in the current directory:</p>
+<p>Wait until the log output settles (the three timer CallbackGroups and the node's default CallbackGroup are discovered), then press Ctrl+C. A <code>template.yaml</code> is created in the current directory:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">hardware_info</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">model_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">...</span>
@@ -1501,17 +1501,26 @@
 <span class="w">  </span><span class="nt">period_us</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000000</span>
 
 <span class="nt">callback_groups</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/cie_tutorial_node@Timer(100000000)</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/cie_tutorial_node@Service(/cie_tutorial_node/describe_parameters)@Service(/cie_tutorial_node/get_parameter_types)@Service(/cie_tutorial_node/get_parameters)@Service(/cie_tutorial_node/list_parameters)@Service(/cie_tutorial_node/set_parameters)@Service(/cie_tutorial_node/set_parameters_atomically)@Subscription(/parameter_events)</span>
+<span class="w">    </span><span class="nt">domain_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
 <span class="w">    </span><span class="nt">affinity</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
 <span class="w">    </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SCHED_OTHER</span>
 <span class="w">    </span><span class="nt">nice</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
 
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/cie_tutorial_node@Timer(200000000)</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/cie_tutorial_node@Timer(100000000)</span>
+<span class="w">    </span><span class="nt">domain_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
 <span class="w">    </span><span class="nt">affinity</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
 <span class="w">    </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SCHED_OTHER</span>
 <span class="w">    </span><span class="nt">nice</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
 
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/cie_tutorial_node@Timer(1000000000)</span>
+<span class="w">    </span><span class="nt">domain_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+<span class="w">    </span><span class="nt">affinity</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
+<span class="w">    </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SCHED_OTHER</span>
+<span class="w">    </span><span class="nt">nice</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/cie_tutorial_node@Timer(200000000)</span>
+<span class="w">    </span><span class="nt">domain_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
 <span class="w">    </span><span class="nt">affinity</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
 <span class="w">    </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SCHED_OTHER</span>
 <span class="w">    </span><span class="nt">nice</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
@@ -1531,6 +1540,7 @@
 <span class="w">    </span><span class="nt">affinity</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">4</span><span class="p p-Indicator">]</span>
 <span class="w">  </span><span class="c1"># ... one entry per interrupt claimed by a device</span>
 </code></pre></div>
+<p>The first <code>callback_groups</code> entry is the node's default CallbackGroup, which holds the parameter services and the <code>/parameter_events</code> subscription. The ID above is from Humble; on Jazzy it also contains <code>@Service(/cie_tutorial_node/get_type_description)</code>, between <code>get_parameters</code> and <code>list_parameters</code>. <code>domain_id</code> is the ROS domain the CallbackGroup was discovered in.</p>
 <p>The <code>kernel_threads</code> and <code>irqs</code> sections hold what the prerun mode observed on the machine. This tutorial does not change them, so the steps below leave them out.</p>
 <p>Stop the sample application (Ctrl+C).</p>
 <h2 id="step-3-edit-the-configuration">Step 3: Edit the configuration<a class="headerlink" href="#step-3-edit-the-configuration" title="Permanent link">#</a></h2>
@@ -1559,7 +1569,7 @@
 
 <span class="nt">non_ros_threads</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
 </code></pre></div>
-<p>This gives the sensor timer the highest real-time priority on CPU 0, the processing timer a lower real-time priority on CPU 1, and leaves the logging timer on the default CFS scheduler.</p>
+<p>This gives the sensor timer the highest real-time priority on CPU 0, the processing timer a lower real-time priority on CPU 1, and leaves the logging timer on the default CFS scheduler. The default CallbackGroup entry and the <code>domain_id</code> keys are removed: a CallbackGroup with no entry is left unchanged, and <code>domain_id</code> defaults to the current domain.</p>
 <h2 id="step-4-launch-with-configuration">Step 4: Launch with configuration<a class="headerlink" href="#step-4-launch-with-configuration" title="Permanent link">#</a></h2>
 <p>Before the first run, complete the <a href="../integration-guide/#step-2-set-up-the-thread-configurator">thread configurator setup</a> (grant capabilities and configure library paths).</p>
 <p>Then start the configurator:</p>
@@ -1588,7 +1598,7 @@ ps<span class="w"> </span>-eLo<span class="w"> </span>pid,tid,cls,rtprio,psr,com
 <li><code>FF</code> = SCHED_FIFO, <code>TS</code> = SCHED_OTHER (CFS)</li>
 <li><code>rtprio</code> shows the real-time priority</li>
 <li><code>psr</code> shows the CPU the thread last ran on</li>
-<li>Threads without RTPRIO are internal threads (default callback group, bridge daemon, etc.)</li>
+<li>Other threads without RTPRIO are internal threads (default callback group, DDS threads, etc.)</li>
 </ul>
 <p>You can also verify individual threads:</p>
 <div class="highlight"><pre><span></span><code>chrt<span class="w"> </span>-p<span class="w"> </span>&lt;tid&gt;<span class="w">    </span><span class="c1"># Show scheduling policy and priority</span>

@@ -14,7 +14,7 @@
         <link rel="prev" href="../">
       
       
-        <link rel="next" href="../constraints/">
+        <link rel="next" href="../../ros2-cli/">
       
       <link rel="icon" href="../../assets/images/tier4.png">
       <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.1.21">
@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -848,13 +846,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#register-rules-before-your-nodes-start" class="md-nav__link">
-    Register rules before your nodes start
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#file-format" class="md-nav__link">
     File format
   </a>
@@ -862,8 +853,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#applying-the-config" class="md-nav__link">
-    Applying the config
+  <a href="#where-the-file-goes" class="md-nav__link">
+    Where the file goes
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-domain_bridge" class="md-nav__link">
+    Running domain_bridge
   </a>
   
 </li>
@@ -872,20 +870,6 @@
   
 </nav>
       
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../constraints/" class="md-nav__link">
-        Constraints & Differences
-      </a>
     </li>
   
 
@@ -1100,6 +1084,8 @@
         
           
         
+          
+        
       
       
         
@@ -1130,20 +1116,6 @@
     <li class="md-nav__item">
       <a href="../../api/free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1212,8 +1184,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../../api/genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1256,6 +1242,20 @@
     <li class="md-nav__item">
       <a href="../../api/service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1393,13 +1393,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#register-rules-before-your-nodes-start" class="md-nav__link">
-    Register rules before your nodes start
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#file-format" class="md-nav__link">
     File format
   </a>
@@ -1407,8 +1400,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#applying-the-config" class="md-nav__link">
-    Applying the config
+  <a href="#where-the-file-goes" class="md-nav__link">
+    Where the file goes
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-domain_bridge" class="md-nav__link">
+    Running domain_bridge
   </a>
   
 </li>
@@ -1432,15 +1432,7 @@
 
 
 <h1 id="configuring-the-domain-bridge">Configuring the Domain Bridge<a class="headerlink" href="#configuring-the-domain-bridge" title="Permanent link">#</a></h1>
-<p>You declare which topics to bridge, and between which domains, in a YAML file. Agnocast reuses the <a href="https://github.com/ros2/domain_bridge">ROS 2 <code>domain_bridge</code></a> file format, so existing config is familiar — Agnocast simply ignores the fields it does not support (see <a href="../constraints/">Constraints</a>).</p>
-<p>A small standalone tool, <code>register_domain_bridge</code>, reads this file and registers each rule with the kernel module. Run it once, <strong>before the nodes that use those topics start</strong>.</p>
-<h2 id="register-rules-before-your-nodes-start">Register rules before your nodes start<a class="headerlink" href="#register-rules-before-your-nodes-start" title="Permanent link">#</a></h2>
-<p>This is the most important rule to get right. A bridge rule can only be registered for a topic that has <strong>no publisher or subscriber yet in either domain</strong>. If an endpoint for the topic already exists when the rule is applied, the registration is <strong>rejected</strong>.</p>
-<p>So <code>register_domain_bridge</code> must run — and register the rules — <strong>before</strong> the nodes that use those topics come up. The discovery agent does <strong>not</strong> register rules; this is a separate, one-time step.</p>
-<div class="admonition note">
-<p class="admonition-title">Boot-time loading is planned</p>
-<p>For now you arrange this ordering yourself (see <a href="#applying-the-config">Applying the config</a>). Loading bridge rules automatically at module-load time, before any application starts, is on the roadmap.</p>
-</div>
+<p>One <a href="https://github.com/ros2/domain_bridge">ROS 2 <code>domain_bridge</code></a> YAML config drives both sides: the <code>domain_bridge</code> node relays the topics it lists, and the Agnocast discovery agent reads the same file to bring up the Agnocast→ROS 2 bridge each of those topics needs. Keeping them in one file keeps the two in agreement.</p>
 <h2 id="file-format">File format<a class="headerlink" href="#file-format" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code><span class="c1"># Default direction for every topic below. Per-topic values override these.</span>
 <span class="nt">from_domain</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
@@ -1449,26 +1441,38 @@
 <span class="nt">topics</span><span class="p">:</span>
 <span class="w">  </span><span class="c1"># Bridge /chatter from domain 1 to domain 2 (uses the defaults above).</span>
 <span class="w">  </span><span class="nt">chatter</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">std_msgs/msg/String</span>
 
-<span class="w">  </span><span class="c1"># Override the direction for a single topic.</span>
+<span class="w">  </span><span class="c1"># Override the direction for a single topic, and rename it in the destination domain.</span>
 <span class="w">  </span><span class="nt">image</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sensor_msgs/msg/Image</span>
 <span class="w">    </span><span class="nt">from_domain</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
 <span class="w">    </span><span class="nt">to_domain</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+<span class="w">    </span><span class="nt">remap</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">image_raw</span>
 </code></pre></div>
+<p>The discovery agent reads these fields, with the same meaning as in <code>domain_bridge</code>:</p>
 <ul>
-<li>The map key (<code>chatter</code>, <code>image</code>) is the topic name. It is the <strong>same name in both domains</strong> — Agnocast does not rename topics.</li>
-<li><code>from_domain</code> / <code>to_domain</code> are <code>ROS_DOMAIN_ID</code> values. Give them at the top level as defaults, per topic, or both.</li>
-<li>A topic with no resolved <code>from_domain</code> / <code>to_domain</code> (no default and no override) is skipped.</li>
-<li>The ROS 2 <code>type</code> field is accepted but ignored — matching is type-independent.</li>
+<li>The map key (<code>chatter</code>, <code>image</code>) is the topic name in the source domain. <code>remap</code> gives it a different name in the destination domain.</li>
+<li><code>from_domain</code> / <code>to_domain</code> are <code>ROS_DOMAIN_ID</code> values. Give them at the top level as defaults, per topic, or both. A topic with no resolved <code>from_domain</code> / <code>to_domain</code> is skipped, and the agent logs it. <code>domain_bridge</code> itself rejects such a file, so always give both.</li>
+<li><code>bidirectional: true</code> bridges the topic in both directions.</li>
 </ul>
-<p>Each rule is one-directional (<code>from_domain</code> → <code>to_domain</code>). ROS 2's <code>bidirectional</code> / <code>reversed</code> options are ignored — to bridge both ways, register the reverse <code>to_domain</code> → <code>from_domain</code> rule as well (a separate config or run, since one <code>topics:</code> map can't repeat a topic name).</p>
-<h2 id="applying-the-config">Applying the config<a class="headerlink" href="#applying-the-config" title="Permanent link">#</a></h2>
-<p>Run <code>register_domain_bridge</code>, pointing it at your file:</p>
-<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>run<span class="w"> </span>ros2agnocast_discovery_agent<span class="w"> </span>register_domain_bridge<span class="w"> </span>--config<span class="w"> </span>/path/to/domain_bridge.yaml
-<span class="c1"># or set AGNOCAST_DOMAIN_BRIDGE_CONFIG instead of passing --config</span>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Do not use <code>reversed</code>. The agent in Agnocast 2.4.0 ignores it and would bring up the bridge in the wrong domain. Swap <code>from_domain</code> and <code>to_domain</code> instead.</p>
+</div>
+<p>The agent ignores every other field, such as <code>type</code> and QoS. <code>domain_bridge</code> still needs <code>type</code>, so keep it in the file.</p>
+<h2 id="where-the-file-goes">Where the file goes<a class="headerlink" href="#where-the-file-goes" title="Permanent link">#</a></h2>
+<p>The discovery agent is <code>execv</code>'d from an application process, so it has no command line of its own: it finds the config through the default location or through an environment variable it inherits from that process.</p>
+<ul>
+<li><strong>Default location.</strong> <code>/etc/agnocast/domain_bridge.yaml</code>.</li>
+<li><strong><code>AGNOCAST_DOMAIN_BRIDGE_CONFIG</code>.</strong> The path of one file, used instead of the default location. Export it to all your Agnocast processes: setting it only where <code>domain_bridge</code> runs does not reach the agent.</li>
+</ul>
+<p>Agnocast 2.4.0 reads a single file, so put all rules in it. If the file cannot be read or contains an invalid entry, the agent logs the problem and brings up no bridge for any of its topics. The agent reads the file once, when it starts, so restart it after a change.</p>
+<h2 id="running-domain_bridge">Running <code>domain_bridge</code><a class="headerlink" href="#running-domain_bridge" title="Permanent link">#</a></h2>
+<p>Pass the same file to the <code>domain_bridge</code> node:</p>
+<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>run<span class="w"> </span>domain_bridge<span class="w"> </span>domain_bridge<span class="w"> </span>/etc/agnocast/domain_bridge.yaml
 </code></pre></div>
-<p>It registers every rule and exits. It is idempotent (re-running is safe) and exits non-zero if any rule is rejected — so a node that came up too early fails loudly instead of silently leaving a topic unbridged.</p>
-<p>For production, run it from a boot step ordered <strong>after</strong> the kernel module is loaded and <strong>before</strong> your application nodes — for example a systemd one-shot. The <code>ros2agnocast_discovery_agent</code> package ships a reference unit (<code>systemd/agnocast-domain-bridge.service.example</code>) that shows this ordering.</p>
+<p>Do not use <code>domain_bridge</code>'s <code>--from</code> / <code>--to</code> options. They override the domains in the file for the node only, and the discovery agent, which reads only the file, would then bring up the bridge in the wrong domain.</p>
 
 
 
@@ -1511,13 +1515,13 @@
         
         
           
-          <a href="../constraints/" class="md-footer__link md-footer__link--next" aria-label="Next: Constraints &amp; Differences" rel="next">
+          <a href="../../ros2-cli/" class="md-footer__link md-footer__link--next" aria-label="Next: ROS 2 CLI" rel="next">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Constraints & Differences
+                ROS 2 CLI
               </div>
             </div>
             <div class="md-footer__button md-icon">

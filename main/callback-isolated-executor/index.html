@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1045,6 +1029,8 @@
         
           
         
+          
+        
       
       
         
@@ -1075,20 +1061,6 @@
     <li class="md-nav__item">
       <a href="../api/free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../api/type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1157,8 +1129,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../api/genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1201,6 +1187,20 @@
     <li class="md-nav__item">
       <a href="../api/service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1414,7 +1414,7 @@
 <tr>
 <td>Package</td>
 <td><code>callback_isolated_executor</code></td>
-<td><code>agnocast_components</code> or <code>agnocastlib</code></td>
+<td><code>agnocastlib</code> (executor class), <code>agnocast_components</code> (container)</td>
 </tr>
 <tr>
 <td>Executor Class</td>
@@ -1458,6 +1458,7 @@
 </tr>
 </tbody>
 </table>
+<p><code>AgnocastOnlyCallbackIsolatedExecutor</code> reports its threads through an Agnocast topic, and the thread configurator is a ROS 2 node, so the <a href="../migration-guide/bridge/">Bridge</a> must be enabled (the default). With <code>AGNOCAST_BRIDGE_MODE=off</code>, the configurator neither discovers nor configures these threads.</p>
 <h2 id="pages">Pages<a class="headerlink" href="#pages" title="Permanent link">#</a></h2>
 <ul>
 <li><a href="integration-guide/">Integration Guide</a> — How to introduce CallbackIsolatedExecutor and set up the thread configurator</li>

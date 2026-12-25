@@ -8,20 +8,20 @@
       
       
       
-        <link rel="canonical" href="https://autowarefoundation.github.io/agnocast_doc/main/api/type-aliases/">
+        <link rel="canonical" href="https://autowarefoundation.github.io/agnocast_doc/main/api/genericpublisher/">
       
       
-        <link rel="prev" href="../free-functions/">
+        <link rel="prev" href="../takesubscription/">
       
       
-        <link rel="next" href="../node/">
+        <link rel="next" href="../genericsubscription/">
       
       <link rel="icon" href="../../assets/images/tier4.png">
       <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.1.21">
     
     
       
-        <title>Type Aliases - Agnocast</title>
+        <title>GenericPublisher - Agnocast</title>
       
     
     
@@ -79,7 +79,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#type-aliases" class="md-skip">
+        <a href="#genericpublisher" class="md-skip">
           Skip to content
         </a>
       
@@ -118,7 +118,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Type Aliases
+              GenericPublisher
             
           </span>
         </div>
@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1045,6 +1029,8 @@
         
           
         
+          
+        
       
       
         
@@ -1076,30 +1062,6 @@
       <a href="../free-functions/" class="md-nav__link">
         Free Functions
       </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-    
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        Type Aliases
-      </a>
-      
     </li>
   
 
@@ -1165,10 +1127,127 @@
               
   
   
+    
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          GenericPublisher
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        GenericPublisher
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#agnocastgenericpublisher" class="md-nav__link">
+    agnocast::GenericPublisher
+  </a>
+  
+    <nav class="md-nav" aria-label="agnocast::GenericPublisher">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#publish" class="md-nav__link">
+    publish()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_topic_name" class="md-nav__link">
+    get_topic_name()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_gid" class="md-nav__link">
+    get_gid()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_id" class="md-nav__link">
+    get_id()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_subscription_count" class="md-nav__link">
+    get_subscription_count()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_intra_process_subscription_count" class="md-nav__link">
+    get_intra_process_subscription_count()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_intra_subscription_count" class="md-nav__link">
+    get_intra_subscription_count()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_actual_qos" class="md-nav__link">
+    get_actual_qos()
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
   
     <li class="md-nav__item">
-      <a href="../pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1211,6 +1290,20 @@
     <li class="md-nav__item">
       <a href="../service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1341,6 +1434,83 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#agnocastgenericpublisher" class="md-nav__link">
+    agnocast::GenericPublisher
+  </a>
+  
+    <nav class="md-nav" aria-label="agnocast::GenericPublisher">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#publish" class="md-nav__link">
+    publish()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_topic_name" class="md-nav__link">
+    get_topic_name()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_gid" class="md-nav__link">
+    get_gid()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_id" class="md-nav__link">
+    get_id()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_subscription_count" class="md-nav__link">
+    get_subscription_count()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_intra_process_subscription_count" class="md-nav__link">
+    get_intra_process_subscription_count()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_intra_subscription_count" class="md-nav__link">
+    get_intra_subscription_count()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_actual_qos" class="md-nav__link">
+    get_actual_qos()
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1357,10 +1527,163 @@
   
 
 
-<h1 id="type-aliases">Type Aliases<a class="headerlink" href="#type-aliases" title="Permanent link">#</a></h1>
+<h1 id="genericpublisher">GenericPublisher<a class="headerlink" href="#genericpublisher" title="Permanent link">#</a></h1>
 <!-- Auto-generated — do not edit. Regenerate with: doxygen Doxyfile && python3 generate_api_reference.py -->
 
-<p>These are the user-facing type aliases. Use these types instead of the internal <code>Basic*</code> templates when declaring variables.</p>
+<h3 id="agnocastgenericpublisher"><code>agnocast::GenericPublisher</code><a class="headerlink" href="#agnocastgenericpublisher" title="Permanent link">#</a></h3>
+<p>Mirrors <code>rclcpp::GenericPublisher</code> semantics: the topic type is supplied as a runtime string (e.g. "std_msgs/msg/String") rather than a compile-time template argument. The typesupport library is loaded eagerly in the constructor and held for the publisher's lifetime. Messages are passed to publish() as <code>rclcpp::SerializedMessage</code> objects and are deserialized into Agnocast shared memory within the publish() call.</p>
+<hr />
+<h4 id="publish"><code>publish()</code><a class="headerlink" href="#publish" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">GenericPublisher</span><span class="o">::</span><span class="n">publish</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">SerializedMessage</span><span class="w"> </span><span class="o">&amp;</span><span class="n">serialized_msg</span><span class="p">)</span>
+</code></pre></div>
+<p>Deserialize a serialized message into Agnocast shared memory and publish it via zero-copy IPC.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>serialized_msg</code></td>
+<td>Serialized ROS 2 message to deserialize and publish.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="get_topic_name"><code>get_topic_name()</code><a class="headerlink" href="#get_topic_name" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">PublisherBase</span><span class="o">::</span><span class="n">get_topic_name</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Return the fully-resolved topic name.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Null-terminated topic name string.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="get_gid"><code>get_gid()</code><a class="headerlink" href="#get_gid" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">const</span><span class="w"> </span><span class="n">rmw_gid_t</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">PublisherBase</span><span class="o">::</span><span class="n">get_gid</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Return the GID of this publisher, unique across both Agnocast and ROS 2.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Publisher GID.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="get_id"><code>get_id()</code><a class="headerlink" href="#get_id" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">topic_local_id_t</span><span class="w"> </span><span class="n">PublisherBase</span><span class="o">::</span><span class="n">get_id</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Return the per-topic id the kernel module assigned to this publisher.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Publisher id.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="get_subscription_count"><code>get_subscription_count()</code><a class="headerlink" href="#get_subscription_count" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="kt">uint32_t</span><span class="w"> </span><span class="n">PublisherBase</span><span class="o">::</span><span class="n">get_subscription_count</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Return the total subscriber count for this topic (Agnocast + ROS 2 via bridge), including Agnocast subscribers in the publisher's own process. As in ROS 2, a ROS 2 subscriber is counted only if its QoS matches the bridge's ROS 2 publisher that carries this publisher's messages. A same-process subscriber that set ignore_local_publications is counted even though it never receives.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Total subscriber count.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="get_intra_process_subscription_count"><code>get_intra_process_subscription_count()</code><a class="headerlink" href="#get_intra_process_subscription_count" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="kt">uint32_t</span><span class="w"> </span><span class="n">PublisherBase</span><span class="o">::</span><span class="n">get_intra_process_subscription_count</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Return the number of Agnocast subscribers in the publisher's own process. Unlike <code>rclcpp::Publisher::get_intra_process_subscription_count()</code>, this does not depend on use_intra_process_comms or on QoS compatibility: Agnocast has no equivalent of rclcpp's intra-process manager to exclude a subscriber from. The count can therefore be larger than what rclcpp reports for the same configuration.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Intra-process subscriber count.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="get_intra_subscription_count"><code>get_intra_subscription_count()</code><a class="headerlink" href="#get_intra_subscription_count" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="kt">uint32_t</span><span class="w"> </span><span class="n">PublisherBase</span><span class="o">::</span><span class="n">get_intra_subscription_count</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p><strong>Deprecated.</strong> Return the number of Agnocast subscribers in the publisher's own process. Renamed to get_intra_process_subscription_count(). Note that get_subscription_count() now includes these subscribers, so adding the two together double-counts them.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Agnocast same-process subscriber count.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="get_actual_qos"><code>get_actual_qos()</code><a class="headerlink" href="#get_actual_qos" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">rclcpp</span><span class="o">::</span><span class="n">QoS</span><span class="w"> </span><span class="n">PublisherBase</span><span class="o">::</span><span class="n">get_actual_qos</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Return the QoS passed at construction with any qos_overriding_options applied. Unlike <code>rclcpp::PublisherBase::get_actual_qos()</code>, the value is not RMW-resolved: there is no DDS entity to query, so SystemDefault and the policies Agnocast ignores are reported as requested.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Effective QoS of this publisher.</td>
+</tr>
+</tbody>
+</table>
 
 
 
@@ -1387,7 +1710,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../free-functions/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Free Functions" rel="prev">
+          <a href="../takesubscription/" class="md-footer__link md-footer__link--prev" aria-label="Previous: TakeSubscription" rel="prev">
             <div class="md-footer__button md-icon">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
             </div>
@@ -1396,20 +1719,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Free Functions
+                TakeSubscription
               </div>
             </div>
           </a>
         
         
           
-          <a href="../node/" class="md-footer__link md-footer__link--next" aria-label="Next: Node" rel="next">
+          <a href="../genericsubscription/" class="md-footer__link md-footer__link--next" aria-label="Next: GenericSubscription" rel="next">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Node
+                GenericSubscription
               </div>
             </div>
             <div class="md-footer__button md-icon">

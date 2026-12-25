@@ -879,8 +879,6 @@
         
           
         
-          
-        
       
       
         
@@ -911,20 +909,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1140,6 +1124,8 @@
         
           
         
+          
+        
       
       
         
@@ -1170,20 +1156,6 @@
     <li class="md-nav__item">
       <a href="../../api/free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1252,8 +1224,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../../api/genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1296,6 +1282,20 @@
     <li class="md-nav__item">
       <a href="../../api/service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1557,13 +1557,13 @@
 <h3 id="cargo">Cargo<a class="headerlink" href="#cargo" title="Permanent link">#</a></h3>
 <p>The crate lives in the Agnocast repository under <code>src/agnocast_cie_thread_configurator/rust/</code> and is built standalone with Cargo (it has no <code>package.xml</code>, so colcon ignores it). Add it as a Git dependency:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[dependencies]</span>
-<span class="n">agnocast_cie_thread_configurator_client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;https://github.com/autowarefoundation/agnocast.git&quot;</span><span class="w"> </span><span class="p">}</span>
+<span class="n">agnocast_cie_thread_configurator_client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;https://github.com/autowarefoundation/agnocast.git&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">tag</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;2.4.0&quot;</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
-<p>The crate is dependency-light (only <code>libc</code> and <code>log</code>) and links against neither Agnocast, ROS 2, nor DDS, so it can be statically linked — for example against <code>x86_64-unknown-linux-musl</code>. Reporting is best-effort: if the configurator daemon is not running, the failure is logged through the <code>log</code> crate and the thread runs normally.</p>
+<p>The crate is dependency-light (only <code>libc</code> and <code>log</code>) and links against neither Agnocast, ROS 2, nor DDS, so it can be statically linked — for example against <code>x86_64-unknown-linux-musl</code>. Reporting is best-effort: if the configurator daemon is not running, the client retries for up to 1 second, logs the failure through the <code>log</code> crate, and then the thread continues. <code>report_current_thread</code> blocks the calling thread during that time. The C++ function behaves the same way and logs to stderr.</p>
 <h3 id="toggling-agnocast-on-and-off">Toggling Agnocast on and off<a class="headerlink" href="#toggling-agnocast-on-and-off" title="Permanent link">#</a></h3>
 <p>The crate performs no gating of its own — it always reports when called, and whether to call it at all is decided entirely on the consumer side. The recommended pattern is to make it an optional dependency behind a Cargo feature that is <strong>off by default</strong>, so the program can be built either with or without Agnocast (for example, to ship a statically-linked binary in an environment where Agnocast is not installed):</p>
 <div class="highlight"><pre><span></span><code><span class="k">[dependencies]</span>
-<span class="n">agnocast_cie_thread_configurator_client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;https://github.com/autowarefoundation/agnocast.git&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">optional</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
+<span class="n">agnocast_cie_thread_configurator_client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;https://github.com/autowarefoundation/agnocast.git&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">tag</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;2.4.0&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">optional</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
 
 <span class="k">[features]</span>
 <span class="n">default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
@@ -1595,7 +1595,7 @@ cargo<span class="w"> </span>build<span class="w"> </span>--features<span class=
 </code></pre></div>
 <p>The fields are the same as <code>callback_groups</code> except <code>name</code> is used instead of <code>id</code>. All scheduling policies including <code>SCHED_DEADLINE</code> are supported. See the <a href="../yaml-specification/#non_ros_threads">YAML Specification</a> for details.</p>
 <h2 id="prerun-mode">Prerun Mode<a class="headerlink" href="#prerun-mode" title="Permanent link">#</a></h2>
-<p>Non-ROS threads are also discovered by the prerun mode and included in the generated <code>template.yaml</code>.</p>
+<p>Non-ROS threads are also discovered by the prerun mode and included in the generated <code>template.yaml</code>. Each thread reports itself only once, when it starts, so start the prerun node (or the configurator) <strong>before</strong> the application. If you restart the configurator, restart the application as well to configure its non-ROS threads again. The prerun node and the configurator cannot run at the same time on one host, because both listen on the same socket.</p>
 
 
 

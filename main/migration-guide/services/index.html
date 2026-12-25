@@ -703,6 +703,13 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#service-introspection-jazzy-and-later" class="md-nav__link">
+    Service Introspection (Jazzy and later)
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -886,8 +893,6 @@
         
           
         
-          
-        
       
       
         
@@ -918,20 +923,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1147,6 +1138,8 @@
         
           
         
+          
+        
       
       
         
@@ -1177,20 +1170,6 @@
     <li class="md-nav__item">
       <a href="../../api/free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1259,8 +1238,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../../api/genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1303,6 +1296,20 @@
     <li class="md-nav__item">
       <a href="../../api/service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1507,6 +1514,13 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#service-introspection-jazzy-and-later" class="md-nav__link">
+    Service Introspection (Jazzy and later)
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1664,6 +1678,18 @@
 <ol>
 <li>Client creation uses member function instead of free function</li>
 </ol>
+<p>In a component container, <code>wait_for_service()</code> does not wait in Stage 2; see <a href="../stage2/#agnocastnode-api-compatibility">Behavioral differences</a>.</p>
+<h2 id="service-introspection-jazzy-and-later">Service Introspection (Jazzy and later)<a class="headerlink" href="#service-introspection-jazzy-and-later" title="Permanent link">#</a></h2>
+<p><code>agnocast::Service</code> and <code>agnocast::Client</code> have <code>configure_introspection()</code>, with the same arguments as in rclcpp. It is not available on Humble.</p>
+<div class="highlight"><pre><span></span><code><span class="n">service_</span><span class="o">-&gt;</span><span class="n">configure_introspection</span><span class="p">(</span>
+<span class="w">  </span><span class="n">get_clock</span><span class="p">(),</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">ServicesQoS</span><span class="p">(),</span><span class="w"> </span><span class="n">RCL_SERVICE_INTROSPECTION_CONTENTS</span><span class="p">);</span>
+</code></pre></div>
+<ul>
+<li>Events are published on <code>&lt;service_name&gt;/_service_event</code>. The server reports the request it received and the response it sent; the client reports the request it sent and the response it received. Configure both to get all four events.</li>
+<li><code>RCL_SERVICE_INTROSPECTION_METADATA</code> publishes only the event information, <code>RCL_SERVICE_INTROSPECTION_CONTENTS</code> adds the request or response, and <code>RCL_SERVICE_INTROSPECTION_OFF</code> stops publishing.</li>
+<li>The clock and the QoS take effect only when introspection is turned on. To change them, turn it off first.</li>
+<li>A null clock or a <code>KeepAll</code> QoS throws <code>std::invalid_argument</code>.</li>
+</ul>
 
 
 

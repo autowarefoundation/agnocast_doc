@@ -461,15 +461,15 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#single-ecu-single-ipc-namespace" class="md-nav__link">
-    Single ECU, single IPC namespace
+  <a href="#zero-copy-only-within-a-single-ipc-namespace" class="md-nav__link">
+    Zero copy only within a single IPC namespace
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#cross-domain-communication-is-opt-in" class="md-nav__link">
-    Cross-domain communication is opt-in
+  <a href="#cross-domain-communication-goes-through-dds" class="md-nav__link">
+    Cross-domain communication goes through DDS
   </a>
   
 </li>
@@ -894,8 +894,6 @@
         
           
         
-          
-        
       
       
         
@@ -926,20 +924,6 @@
     <li class="md-nav__item">
       <a href="domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1155,6 +1139,8 @@
         
           
         
+          
+        
       
       
         
@@ -1185,20 +1171,6 @@
     <li class="md-nav__item">
       <a href="api/free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="api/type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1267,8 +1239,22 @@
   
   
     <li class="md-nav__item">
-      <a href="api/pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="api/genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1311,6 +1297,20 @@
     <li class="md-nav__item">
       <a href="api/service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1486,15 +1486,15 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#single-ecu-single-ipc-namespace" class="md-nav__link">
-    Single ECU, single IPC namespace
+  <a href="#zero-copy-only-within-a-single-ipc-namespace" class="md-nav__link">
+    Zero copy only within a single IPC namespace
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#cross-domain-communication-is-opt-in" class="md-nav__link">
-    Cross-domain communication is opt-in
+  <a href="#cross-domain-communication-goes-through-dds" class="md-nav__link">
+    Cross-domain communication goes through DDS
   </a>
   
 </li>
@@ -1621,14 +1621,11 @@
 <h3 id="memory-layout-must-match-between-publisher-and-subscriber">Memory layout must match between publisher and subscriber<a class="headerlink" href="#memory-layout-must-match-between-publisher-and-subscriber" title="Permanent link">#</a></h3>
 <p>Agnocast does <strong>not</strong> serialize messages. The publisher and subscriber read and write the same bytes in shared memory, so the in-memory layout of the message type — field order, padding, alignment, and ABI of any nested types — must be byte-for-byte identical on both sides.</p>
 <p>In practice this holds automatically when all nodes are built against the same ROS 2 distribution, since the C++ ABI is stable across typical compiler versions. The realistic failure mode — most likely when publisher and subscriber are built in <strong>different containers</strong> — is mismatched <code>_GLIBCXX_USE_CXX11_ABI</code> settings, which change the layout of <code>std::string</code> and other standard types. Mismatched layouts will not produce a clean error; subscribers will simply read corrupted data.</p>
-<h3 id="single-ecu-single-ipc-namespace">Single ECU, single IPC namespace<a class="headerlink" href="#single-ecu-single-ipc-namespace" title="Permanent link">#</a></h3>
-<p>Agnocast pub/sub only works between processes that share the same Linux IPC namespace on the same machine.</p>
-<ul>
-<li><strong>Cross-ECU communication:</strong> When an Agnocast publisher and subscriber on the same topic live on different ECUs, the Bridge is <strong>not</strong> automatically started to connect them. Each side will only see local endpoints. Automatic discovery of remote Agnocast endpoints and on-demand Bridge creation is on the roadmap.</li>
-<li><strong>Cross-IPC-namespace communication</strong> is not supported. Containers must share an IPC namespace to communicate via Agnocast — see <a href="tips/containers/">Running in Containers</a>. Native cross-namespace support is on the roadmap.</li>
-</ul>
-<h3 id="cross-domain-communication-is-opt-in">Cross-domain communication is opt-in<a class="headerlink" href="#cross-domain-communication-is-opt-in" title="Permanent link">#</a></h3>
-<p>Agnocast honors <code>ROS_DOMAIN_ID</code>: publishers and subscribers connect only within the same domain. To connect a topic across two domains on the same machine — with zero copy — register a rule with the <a href="domain-bridge/">domain bridge</a>. There is no zero-copy path across ECUs or IPC namespaces; that still goes through the <a href="migration-guide/bridge/">Agnocast–ROS 2 Bridge</a>.</p>
+<h3 id="zero-copy-only-within-a-single-ipc-namespace">Zero copy only within a single IPC namespace<a class="headerlink" href="#zero-copy-only-within-a-single-ipc-namespace" title="Permanent link">#</a></h3>
+<p>Agnocast pub/sub is zero copy only between processes that share the same Linux IPC namespace on the same machine. Processes that share an IPC namespace must also share a PID namespace.</p>
+<p>Across IPC namespaces or ECUs on the same <code>ROS_DOMAIN_ID</code>, topics and services go through the <a href="migration-guide/bridge/">Bridge</a> over ROS 2 (DDS), with serialization. The Agnocast discovery agent (one per IPC namespace and <code>ROS_DOMAIN_ID</code>, started automatically by Agnocast processes) requests the bridge on each side. This requires the Bridge on both sides (the default) and a discovery agent on both sides (see <a href="api/environment-variables/#agnocast_no_discovery_agent"><code>AGNOCAST_NO_DISCOVERY_AGENT</code></a>). For zero copy between containers, share an IPC namespace, and a PID namespace with it — see <a href="tips/containers/">Running in Containers</a>.</p>
+<h3 id="cross-domain-communication-goes-through-dds">Cross-domain communication goes through DDS<a class="headerlink" href="#cross-domain-communication-goes-through-dds" title="Permanent link">#</a></h3>
+<p>Agnocast honors <code>ROS_DOMAIN_ID</code>: publishers and subscribers connect only within the same domain. To connect a topic across two domains, relay it with the external ROS 2 <code>domain_bridge</code> node — see <a href="domain-bridge/">Domain Bridge</a>. Messages are copied through DDS on that path; Agnocast's zero-copy cross-domain path is incomplete and unsupported.</p>
 <h3 id="one-message-type-per-topic">One message type per topic<a class="headerlink" href="#one-message-type-per-topic" title="Permanent link">#</a></h3>
 <p>A given Agnocast topic name must be used with a single message type across all publishers and subscribers. Publishing or subscribing to the same topic with different types is not supported.</p>
 <h3 id="other-api-level-limitations">Other API-level limitations<a class="headerlink" href="#other-api-level-limitations" title="Permanent link">#</a></h3>

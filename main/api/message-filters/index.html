@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1045,6 +1029,8 @@
         
           
         
+          
+        
       
       
         
@@ -1075,20 +1061,6 @@
     <li class="md-nav__item">
       <a href="../free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1157,8 +1129,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1201,6 +1187,20 @@
     <li class="md-nav__item">
       <a href="../service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1482,11 +1482,11 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#agnocastmessage_filterssubscriberm" class="md-nav__link">
-    agnocast::message_filters::Subscriber&lt;M&gt;
+  <a href="#agnocastmessage_filterssubscriberm-nodetype-rclcppnode" class="md-nav__link">
+    agnocast::message_filters::Subscriber&lt;M, NodeType = rclcpp::Node&gt;
   </a>
   
-    <nav class="md-nav" aria-label="agnocast::message_filters::Subscriber<M>">
+    <nav class="md-nav" aria-label="agnocast::message_filters::Subscriber<M, NodeType = rclcpp::Node>">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2054,11 +2054,11 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#agnocastmessage_filterssubscriberm" class="md-nav__link">
-    agnocast::message_filters::Subscriber&lt;M&gt;
+  <a href="#agnocastmessage_filterssubscriberm-nodetype-rclcppnode" class="md-nav__link">
+    agnocast::message_filters::Subscriber&lt;M, NodeType = rclcpp::Node&gt;
   </a>
   
-    <nav class="md-nav" aria-label="agnocast::message_filters::Subscriber<M>">
+    <nav class="md-nav" aria-label="agnocast::message_filters::Subscriber<M, NodeType = rclcpp::Node>">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2683,7 +2683,7 @@
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">message_filters</span><span class="o">::</span><span class="n">SubscriberBase</span><span class="o">&lt;</span><span class="n">NodeType</span><span class="o">&gt;::</span><span class="n">unsubscribe</span><span class="p">()</span>
 </code></pre></div>
 <p>Force immediate unsubscription of this subscriber from its topic.</p>
-<h3 id="agnocastmessage_filterssubscriberm"><code>agnocast::message_filters::Subscriber&lt;M&gt;</code><a class="headerlink" href="#agnocastmessage_filterssubscriberm" title="Permanent link">#</a></h3>
+<h3 id="agnocastmessage_filterssubscriberm-nodetype-rclcppnode"><code>agnocast::message_filters::Subscriber&lt;M, NodeType = rclcpp::Node&gt;</code><a class="headerlink" href="#agnocastmessage_filterssubscriberm-nodetype-rclcppnode" title="Permanent link">#</a></h3>
 <p><strong>Extends:</strong> <code>agnocast::message_filters::SubscriberBase&lt;rclcpp::Node&gt;</code>, <code>agnocast::message_filters::SimpleFilter&lt;M&gt;</code></p>
 <p>Agnocast subscription filter. This class acts as a highest-level filter, simply passing messages from an agnocast subscription through to the filters which have connected to it. When this object is destroyed it will unsubscribe from the agnocast subscription. The Subscriber object is templated on the type of message being subscribed to.</p>
 <hr />

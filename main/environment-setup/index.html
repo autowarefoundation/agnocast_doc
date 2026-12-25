@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1045,6 +1029,8 @@
         
           
         
+          
+        
       
       
         
@@ -1075,20 +1061,6 @@
     <li class="md-nav__item">
       <a href="../api/free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../api/type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1157,8 +1129,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../api/genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1201,6 +1187,20 @@
     <li class="md-nav__item">
       <a href="../api/service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1465,13 +1465,14 @@ curl<span class="w"> </span>-fsSL<span class="w"> </span><span class="s1">&#39;h
 sudo<span class="w"> </span>tee<span class="w"> </span>/etc/apt/sources.list.d/agnocast.sources<span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
 <span class="s">Types: deb</span>
 <span class="s">URIs: http://ppa.launchpad.net/t4-system-software/agnocast/ubuntu</span>
-<span class="s">Suites: jammy</span>
+<span class="s">Suites: $(. /etc/os-release &amp;&amp; echo &quot;$VERSION_CODENAME&quot;)</span>
 <span class="s">Components: main</span>
 <span class="s">Signed-By: /etc/apt/keyrings/agnocast-ppa.gpg</span>
 <span class="s">EOF</span>
 
 sudo<span class="w"> </span>apt<span class="w"> </span>update
 </code></pre></div>
+<p>The suite must match your Ubuntu release (<code>jammy</code> or <code>noble</code>), as the command above sets it: the heaphook package from <code>jammy</code> installs into <code>/opt/ros/humble</code>, and the one from <code>noble</code> into <code>/opt/ros/jazzy</code>.</p>
 <h3 id="2-install-the-kernel-module-and-heaphook">2. Install the kernel module and heaphook<a class="headerlink" href="#2-install-the-kernel-module-and-heaphook" title="Permanent link">#</a></h3>
 <p>Install kernel headers (required for DKMS to build the kernel module) and the Agnocast packages:</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>linux-headers-<span class="k">$(</span>uname<span class="w"> </span>-r<span class="k">)</span>
@@ -1495,6 +1496,7 @@ sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> <
 <li><strong>minor</strong> — Incremented when the kmod syscall API changes. <code>agnocastlib</code> and <code>agnocast-kmod</code> with matching major and minor versions are guaranteed to work correctly together.</li>
 <li><strong>patch</strong> — Incremented for all other changes.</li>
 </ul>
+<p>The version number does not promise binary compatibility between <code>agnocastlib</code> and the applications built against it: much of <code>agnocastlib</code> lives in its headers, so even a patch release can change what an application compiles into. Rebuild every application that uses Agnocast after any upgrade, including a patch upgrade.</p>
 <p>Packages use version-pinned names (e.g., <code>agnocast-kmod-v2.4.0</code>) to ensure all components are at exactly the same version.</p>
 </div>
 <h3 id="3-build-the-ros-packages-from-source">3. Build the ROS packages from source<a class="headerlink" href="#3-build-the-ros-packages-from-source" title="Permanent link">#</a></h3>

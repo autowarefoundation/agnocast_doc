@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1008,6 +992,20 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#shared-pid-namespace" class="md-nav__link">
+    Shared PID namespace
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shared-network-namespace" class="md-nav__link">
+    Shared network namespace
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1022,15 +1020,15 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#option-1-share-the-host-ipc-namespace" class="md-nav__link">
-    Option 1: Share the host IPC namespace
+  <a href="#option-1-share-the-host-namespaces" class="md-nav__link">
+    Option 1: Share the host namespaces
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#option-2-share-an-ipc-namespace-between-containers" class="md-nav__link">
-    Option 2: Share an IPC namespace between containers
+  <a href="#option-2-share-namespaces-between-containers" class="md-nav__link">
+    Option 2: Share namespaces between containers
   </a>
   
 </li>
@@ -1154,6 +1152,8 @@
         
           
         
+          
+        
       
       
         
@@ -1184,20 +1184,6 @@
     <li class="md-nav__item">
       <a href="../../api/free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1266,8 +1252,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../../api/genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1310,6 +1310,20 @@
     <li class="md-nav__item">
       <a href="../../api/service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1475,6 +1489,20 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#shared-pid-namespace" class="md-nav__link">
+    Shared PID namespace
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shared-network-namespace" class="md-nav__link">
+    Shared network namespace
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1489,15 +1517,15 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#option-1-share-the-host-ipc-namespace" class="md-nav__link">
-    Option 1: Share the host IPC namespace
+  <a href="#option-1-share-the-host-namespaces" class="md-nav__link">
+    Option 1: Share the host namespaces
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#option-2-share-an-ipc-namespace-between-containers" class="md-nav__link">
-    Option 2: Share an IPC namespace between containers
+  <a href="#option-2-share-namespaces-between-containers" class="md-nav__link">
+    Option 2: Share namespaces between containers
   </a>
   
 </li>
@@ -1566,36 +1594,45 @@ sudo<span class="w"> </span>insmod<span class="w"> </span>agnocast.ko
 <p class="admonition-title">Warning</p>
 <p>Sharing an IPC namespace is necessary but not sufficient. Agnocast does not serialize messages, so publisher and subscriber must agree on the exact in-memory layout of every message type. Containers built with different compilers, different <code>rosidl</code> generator versions, or different system libraries can produce mismatched layouts that silently corrupt data. Build all communicating containers from the same workspace and toolchain. See <a href="../../#limitations">Limitations</a> for details.</p>
 </div>
+<h3 id="shared-pid-namespace">Shared PID namespace<a class="headerlink" href="#shared-pid-namespace" title="Permanent link">#</a></h3>
+<p>Containers that share an IPC namespace must share a PID namespace too. Agnocast names a process's shared memory after its process ID, and a subscriber opens a publisher's shared memory by the publisher's process ID as the subscriber sees it. Across PID namespaces that ID differs, so the subscriber cannot open it. Two processes that have the same ID in different PID namespaces also collide on the same shared memory name, so the second one fails to start.</p>
+<p>By default, each Docker container gets its own PID namespace, so pass a <code>--pid</code> option along with <code>--ipc</code>, as in the examples below.</p>
+<h3 id="shared-network-namespace">Shared network namespace<a class="headerlink" href="#shared-network-namespace" title="Permanent link">#</a></h3>
+<p>Containers that share an IPC namespace must also share a network namespace if they use the <a href="../../migration-guide/bridge/">Bridge</a> (on by default). All processes in the IPC namespace register with a single bridge manager over a socket that is visible only within its own network namespace. A process in another network namespace waits about 10 seconds for each registration, and its topics and services are then not bridged. Zero-copy communication does not need a shared network namespace.</p>
 <h2 id="ipc-namespace-configuration">IPC Namespace Configuration<a class="headerlink" href="#ipc-namespace-configuration" title="Permanent link">#</a></h2>
-<h3 id="option-1-share-the-host-ipc-namespace">Option 1: Share the host IPC namespace<a class="headerlink" href="#option-1-share-the-host-ipc-namespace" title="Permanent link">#</a></h3>
-<p>The simplest approach — all containers use the host's IPC namespace:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--ipc<span class="o">=</span>host<span class="w"> </span>--device<span class="w"> </span>/dev/agnocast<span class="w"> </span>...
+<h3 id="option-1-share-the-host-namespaces">Option 1: Share the host namespaces<a class="headerlink" href="#option-1-share-the-host-namespaces" title="Permanent link">#</a></h3>
+<p>The simplest approach — all containers use the host's IPC, PID and network namespaces:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--ipc<span class="o">=</span>host<span class="w"> </span>--pid<span class="o">=</span>host<span class="w"> </span>--network<span class="o">=</span>host<span class="w"> </span>--device<span class="w"> </span>/dev/agnocast<span class="w"> </span>...
 </code></pre></div>
 <p>This also allows zero-copy communication between containerized Agnocast processes and processes running directly on the host.</p>
-<h3 id="option-2-share-an-ipc-namespace-between-containers">Option 2: Share an IPC namespace between containers<a class="headerlink" href="#option-2-share-an-ipc-namespace-between-containers" title="Permanent link">#</a></h3>
-<p>If you don't want to expose the host IPC namespace, create a shared IPC namespace among containers:</p>
+<h3 id="option-2-share-namespaces-between-containers">Option 2: Share namespaces between containers<a class="headerlink" href="#option-2-share-namespaces-between-containers" title="Permanent link">#</a></h3>
+<p>If you don't want to expose the host namespaces, share the first container's namespaces among containers:</p>
 <p><strong>Start the first container with <code>--ipc=shareable</code>:</strong></p>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--ipc<span class="o">=</span>shareable<span class="w"> </span>--device<span class="w"> </span>/dev/agnocast<span class="w"> </span>--name<span class="w"> </span>agnocast_main<span class="w"> </span>...
 </code></pre></div>
-<p><strong>Start subsequent containers joining the first container's IPC namespace:</strong></p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--ipc<span class="o">=</span>container:agnocast_main<span class="w"> </span>--device<span class="w"> </span>/dev/agnocast<span class="w"> </span>...
+<p><strong>Start subsequent containers joining the first container's IPC, PID and network namespaces:</strong></p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--ipc<span class="o">=</span>container:agnocast_main<span class="w"> </span>--pid<span class="o">=</span>container:agnocast_main<span class="w"> </span>--network<span class="o">=</span>container:agnocast_main<span class="w"> </span>--device<span class="w"> </span>/dev/agnocast<span class="w"> </span>...
 </code></pre></div>
-<p>All containers sharing the same IPC namespace can communicate via Agnocast with zero copy.</p>
+<p>All containers sharing the same IPC and PID namespaces can communicate via Agnocast with zero copy.</p>
 <h2 id="docker-compose-example">Docker Compose Example<a class="headerlink" href="#docker-compose-example" title="Permanent link">#</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">services</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">node_a</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my_ros2_image</span>
 <span class="w">    </span><span class="nt">ipc</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">host</span>
+<span class="w">    </span><span class="nt">pid</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">host</span>
+<span class="w">    </span><span class="nt">network_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">host</span>
 <span class="w">    </span><span class="nt">devices</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/dev/agnocast</span>
 
 <span class="w">  </span><span class="nt">node_b</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my_ros2_image</span>
 <span class="w">    </span><span class="nt">ipc</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">host</span>
+<span class="w">    </span><span class="nt">pid</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">host</span>
+<span class="w">    </span><span class="nt">network_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">host</span>
 <span class="w">    </span><span class="nt">devices</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/dev/agnocast</span>
 </code></pre></div>
-<p>Or with a shared IPC namespace between containers only:</p>
+<p>Or with the namespaces shared between containers only:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">services</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">node_a</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my_ros2_image</span>
@@ -1606,6 +1643,8 @@ sudo<span class="w"> </span>insmod<span class="w"> </span>agnocast.ko
 <span class="w">  </span><span class="nt">node_b</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my_ros2_image</span>
 <span class="w">    </span><span class="nt">ipc</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;service:node_a&quot;</span>
+<span class="w">    </span><span class="nt">pid</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;service:node_a&quot;</span>
+<span class="w">    </span><span class="nt">network_mode</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;service:node_a&quot;</span>
 <span class="w">    </span><span class="nt">devices</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/dev/agnocast</span>
 </code></pre></div>

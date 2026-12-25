@@ -921,8 +921,6 @@
         
           
         
-          
-        
       
       
         
@@ -953,20 +951,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1182,6 +1166,8 @@
         
           
         
+          
+        
       
       
         
@@ -1212,20 +1198,6 @@
     <li class="md-nav__item">
       <a href="../../api/free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1294,8 +1266,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../../api/genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1338,6 +1324,20 @@
     <li class="md-nav__item">
       <a href="../../api/service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1610,7 +1610,7 @@
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 <span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 
-<span class="nt">non_ros_threads</span><span class="p">:</span><span class="w">     </span><span class="c1"># Optional: list of non-ROS thread configurations</span>
+<span class="nt">non_ros_threads</span><span class="p">:</span><span class="w">     </span><span class="c1"># Required: list of non-ROS thread configurations (may be empty: [])</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 <span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">...</span>
 
@@ -1785,7 +1785,7 @@
 <h3 id="sched_deadline">SCHED_DEADLINE<a class="headerlink" href="#sched_deadline" title="Permanent link">#</a></h3>
 <p>For <code>SCHED_DEADLINE</code>, specify <code>runtime</code>, <code>period</code>, and <code>deadline</code> (in nanoseconds) instead of <code>priority</code> or <code>nice</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">callback_groups</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/my_node/my_deadline_group@Timer</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/my_node@Timer(10000000)</span>
 <span class="w">    </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SCHED_DEADLINE</span>
 <span class="w">    </span><span class="nt">runtime</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000000</span><span class="w">      </span><span class="c1"># 1 ms</span>
 <span class="w">    </span><span class="nt">period</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10000000</span><span class="w">       </span><span class="c1"># 10 ms</span>
@@ -1831,6 +1831,11 @@
 <td><code>affinity</code></td>
 <td>No</td>
 <td>List of CPU cores</td>
+</tr>
+<tr>
+<td><code>runtime</code>, <code>period</code>, <code>deadline</code></td>
+<td><code>SCHED_DEADLINE</code> only</td>
+<td>Same meaning as in callback_groups, in nanoseconds</td>
 </tr>
 </tbody>
 </table>
@@ -1972,9 +1977,10 @@
 </tr>
 </tbody>
 </table>
-<p>The configurator reports an error at startup if the current kernel values don't match. These values must be pre-configured via <code>/etc/sysctl.d/</code> (see <a href="../../environment-setup/configuration/#rt-throttling-for-callbackisolatedexecutor">RT Throttling</a>).</p>
+<p>The configurator logs an error at startup (and keeps running) if the current kernel values don't match. These values must be pre-configured via <code>/etc/sysctl.d/</code> (see <a href="../../environment-setup/configuration/#rt-throttling-for-callbackisolatedexecutor">RT Throttling</a>).</p>
+<p>The prerun mode always writes the kernel defaults (<code>runtime_us: 950000</code>, <code>period_us: 1000000</code>), not the current values. If you changed the kernel settings, edit this section to match.</p>
 <h2 id="hardware_info">hardware_info<a class="headerlink" href="#hardware_info" title="Permanent link">#</a></h2>
-<p>Optional section for hardware validation. If present, the configurator compares these values against the current system (via <code>lscpu</code>) and reports an error on mismatch. The prerun mode automatically populates this section.</p>
+<p>Optional section for hardware validation. If present, the configurator compares these values against the current system (via <code>lscpu</code>) and exits with an error on mismatch. The prerun mode automatically populates this section.</p>
 <table>
 <thead>
 <tr>
@@ -2035,24 +2041,24 @@
 <span class="w">  </span><span class="nt">runtime_us</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">950000</span>
 
 <span class="nt">callback_groups</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/camera_node/image_cb_group@Subscription(/camera/image)</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/camera_node@Subscription(/camera/image)</span>
 <span class="w">    </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SCHED_FIFO</span>
 <span class="w">    </span><span class="nt">priority</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">90</span>
 <span class="w">    </span><span class="nt">affinity</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">1</span><span class="p p-Indicator">]</span>
 
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/lidar_node/pointcloud_cb_group@Subscription(/lidar/points)</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/lidar_node@Subscription(/lidar/points)</span>
 <span class="w">    </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SCHED_FIFO</span>
 <span class="w">    </span><span class="nt">priority</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">85</span>
 <span class="w">    </span><span class="nt">affinity</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">3</span><span class="p p-Indicator">]</span>
 
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/planning_node/planner_cb_group@Timer(100000000)</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/planning_node@Timer(100000000)</span>
 <span class="w">    </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SCHED_DEADLINE</span>
 <span class="w">    </span><span class="nt">runtime</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5000000</span>
 <span class="w">    </span><span class="nt">period</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100000000</span>
 <span class="w">    </span><span class="nt">deadline</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50000000</span>
 <span class="w">    </span><span class="nt">affinity</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">4</span><span class="p p-Indicator">]</span>
 
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/logging_node/default_cb_group@Subscription(/rosout)</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/logging_node@Subscription(/rosout)</span>
 <span class="w">    </span><span class="nt">policy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SCHED_OTHER</span>
 <span class="w">    </span><span class="nt">nice</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
 

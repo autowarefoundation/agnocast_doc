@@ -14,7 +14,7 @@
         <link rel="prev" href="../subscription/">
       
       
-        <link rel="next" href="../pollingsubscriber/">
+        <link rel="next" href="../genericpublisher/">
       
       <link rel="icon" href="../../assets/images/tier4.png">
       <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.1.21">
@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1045,6 +1029,8 @@
         
           
         
+          
+        
       
       
         
@@ -1075,20 +1061,6 @@
     <li class="md-nav__item">
       <a href="../free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1181,6 +1153,33 @@
     agnocast::TakeSubscription&lt;MessageT&gt;
   </a>
   
+    <nav class="md-nav" aria-label="agnocast::TakeSubscription<MessageT>">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#take" class="md-nav__link">
+    take()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_topic_name" class="md-nav__link">
+    get_topic_name()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_actual_qos" class="md-nav__link">
+    get_actual_qos()
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -1198,8 +1197,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1242,6 +1255,20 @@
     <li class="md-nav__item">
       <a href="../service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1383,6 +1410,33 @@
     agnocast::TakeSubscription&lt;MessageT&gt;
   </a>
   
+    <nav class="md-nav" aria-label="agnocast::TakeSubscription<MessageT>">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#take" class="md-nav__link">
+    take()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_topic_name" class="md-nav__link">
+    get_topic_name()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_actual_qos" class="md-nav__link">
+    get_actual_qos()
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -1407,7 +1461,94 @@
 <!-- Auto-generated — do not edit. Regenerate with: doxygen Doxyfile && python3 generate_api_reference.py -->
 
 <h3 id="agnocasttakesubscriptionmessaget"><code>agnocast::TakeSubscription&lt;MessageT&gt;</code><a class="headerlink" href="#agnocasttakesubscriptionmessaget" title="Permanent link">#</a></h3>
-<p><em>Documentation not generated.</em></p>
+<p>Polling-based subscription that retrieves messages on demand via take().</p>
+<hr />
+<h4 id="take"><code>take()</code><a class="headerlink" href="#take" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">agnocast</span><span class="o">::</span><span class="n">ipc_shared_ptr</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">MessageT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">TakeSubscription</span><span class="o">::</span><span class="n">take</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">allow_same_message</span><span class="p">)</span>
+</code></pre></div>
+<p>Retrieve one message from the topic. Reads are non-destructive: entries stay in shared memory and a per-subscriber watermark tracks how far this subscriber has read. Exactly one message is returned per call regardless of the history depth. The search always starts at the newest entry and walks back at most depth deliverable entries, so a subscriber that falls behind by more than depth has the entries outside that window skipped silently.</p>
+<table>
+<thead>
+<tr>
+<th>Template Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MessageT</code></td>
+<td>ROS message type.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>allow_same_message</code></td>
+<td><code>false</code></td>
+<td>If true, returns the oldest entry within the subscription's history depth, and may return the same message as the previous call. Once at least depth messages have been published, that entry lags the newest one by exactly depth - 1 and the lag does not recover, so this mode yields the latest value only with depth 1. If false, returns the oldest entry within that window not yet received by this subscriber: messages arrive in order, but the sequence is not gap-free when falling behind.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Shared pointer to the message, or empty if unavailable.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="get_topic_name"><code>get_topic_name()</code><a class="headerlink" href="#get_topic_name" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">SubscriptionBase</span><span class="o">::</span><span class="n">get_topic_name</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Return the fully-resolved topic name.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Null-terminated topic name string.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="get_actual_qos"><code>get_actual_qos()</code><a class="headerlink" href="#get_actual_qos" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">rclcpp</span><span class="o">::</span><span class="n">QoS</span><span class="w"> </span><span class="n">SubscriptionBase</span><span class="o">::</span><span class="n">get_actual_qos</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Return the QoS passed at construction with any qos_overriding_options applied. Unlike <code>rclcpp::SubscriptionBase::get_actual_qos()</code>, the value is not RMW-resolved: there is no DDS entity to query, so SystemDefault and the policies Agnocast ignores are reported as requested.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Effective QoS of this subscription.</td>
+</tr>
+</tbody>
+</table>
 
 
 
@@ -1450,13 +1591,13 @@
         
         
           
-          <a href="../pollingsubscriber/" class="md-footer__link md-footer__link--next" aria-label="Next: PollingSubscriber" rel="next">
+          <a href="../genericpublisher/" class="md-footer__link md-footer__link--next" aria-label="Next: GenericPublisher" rel="next">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                PollingSubscriber
+                GenericPublisher
               </div>
             </div>
             <div class="md-footer__button md-icon">

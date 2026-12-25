@@ -852,8 +852,6 @@
         
           
         
-          
-        
       
       
         
@@ -884,20 +882,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1113,6 +1097,8 @@
         
           
         
+          
+        
       
       
         
@@ -1143,20 +1129,6 @@
     <li class="md-nav__item">
       <a href="../../api/free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1225,8 +1197,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../../api/genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1269,6 +1255,20 @@
     <li class="md-nav__item">
       <a href="../../api/service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1537,9 +1537,9 @@ only with a depth of 1.</p>
 Autoware-specific API that Agnocast does not intend to maintain as public API. The class is
 planned to move to <code>autoware_agnocast_wrapper</code> and be removed from Agnocast, so its entry
 points — the polling overloads of <code>create_subscription()</code>, <code>take_data()</code>, and <code>takeData()</code> —
-are marked <code>[[deprecated]]</code> and calling them emits a compiler warning. No removal version has
-been decided yet.</p>
-<p>For new code, use <a href="../../api/takesubscription/"><code>agnocast::TakeSubscription</code></a> directly: keep the
+are marked <code>[[deprecated]]</code> in 2.4.x and calling them emits a compiler warning. The agnocast
+<code>main</code> branch no longer has the class, so it will be gone in the next major version.</p>
+<p>For new code, use <a href="../../api/takesubscription/"><code>agnocast::TakeSubscription</code></a> directly, created with <code>create_take_subscription()</code>: keep the
 last returned message on the caller side and call <a href="../../api/takesubscription/#take"><code>take(false)</code></a>,
 which returns the oldest entry within the window not yet received by this subscriber. <code>take(true)</code>
 — the mode <code>take_data()</code> uses — exists only for <code>PollingSubscriber</code> and is expected to go with

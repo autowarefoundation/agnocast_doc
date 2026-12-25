@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1045,6 +1029,8 @@
         
           
         
+          
+        
       
       
         
@@ -1075,20 +1061,6 @@
     <li class="md-nav__item">
       <a href="../free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1157,8 +1129,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1275,6 +1261,34 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#get_service_name" class="md-nav__link">
+    get_service_name()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#service_is_ready" class="md-nav__link">
+    service_is_ready()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wait_for_service" class="md-nav__link">
+    wait_for_service()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configure_introspection" class="md-nav__link">
+    configure_introspection()
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1297,6 +1311,20 @@
     <li class="md-nav__item">
       <a href="../service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1490,6 +1518,34 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#get_service_name" class="md-nav__link">
+    get_service_name()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#service_is_ready" class="md-nav__link">
+    service_is_ready()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wait_for_service" class="md-nav__link">
+    wait_for_service()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configure_introspection" class="md-nav__link">
+    configure_introspection()
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1517,7 +1573,6 @@
 <!-- Auto-generated — do not edit. Regenerate with: doxygen Doxyfile && python3 generate_api_reference.py -->
 
 <h3 id="agnocastclientservicet"><code>agnocast::Client&lt;ServiceT&gt;</code><a class="headerlink" href="#agnocastclientservicet" title="Permanent link">#</a></h3>
-<p><strong>Extends:</strong> <code>agnocast::ClientBase</code></p>
 <p>Service client for zero-copy Agnocast service communication.</p>
 <p><strong>Example:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="n">SrvT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">example_interfaces</span><span class="o">::</span><span class="n">srv</span><span class="o">::</span><span class="n">AddTwoInts</span><span class="p">;</span>
@@ -1540,6 +1595,7 @@
 <span class="n">req2</span><span class="o">-&gt;</span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
 <span class="c1">// async_send_request() returns a FutureAndRequestId; access the future via .future</span>
 <span class="k">auto</span><span class="w"> </span><span class="n">future_and_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="o">-&gt;</span><span class="n">async_send_request</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">req2</span><span class="p">));</span>
+<span class="c1">// get() blocks: call it only from a thread that the executor does not need to deliver the response</span>
 <span class="n">RCLCPP_INFO</span><span class="p">(</span><span class="n">get_logger</span><span class="p">(),</span><span class="w"> </span><span class="s">&quot;Result: %ld&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">future_and_id</span><span class="p">.</span><span class="n">future</span><span class="p">.</span><span class="n">get</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">sum</span><span class="p">);</span>
 </code></pre></div>
 <hr />
@@ -1718,6 +1774,106 @@
 <tr>
 <td><strong>Returns</strong></td>
 <td>A FutureAndRequestId containing the future (.future) and a sequence number (.request_id). Call .future.get() to block until the response arrives.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="get_service_name"><code>get_service_name()</code><a class="headerlink" href="#get_service_name" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">ClientBase</span><span class="o">::</span><span class="n">get_service_name</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Return the resolved service name.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Null-terminated service name string.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="service_is_ready"><code>service_is_ready()</code><a class="headerlink" href="#service_is_ready" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="kt">bool</span><span class="w"> </span><span class="n">ClientBase</span><span class="o">::</span><span class="n">service_is_ready</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Check if the service server is available.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>True if the service server is available.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="wait_for_service"><code>wait_for_service()</code><a class="headerlink" href="#wait_for_service" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="kt">bool</span><span class="w"> </span><span class="n">ClientBase</span><span class="o">::</span><span class="n">wait_for_service</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">chrono</span><span class="o">::</span><span class="n">duration</span><span class="o">&lt;</span><span class="n">RepT</span><span class="p">,</span><span class="w"> </span><span class="n">RatioT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">timeout</span><span class="p">,</span><span class="w"> </span><span class="n">RatioT</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">-1</span><span class="p">))</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Block until the service is available or the timeout expires.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timeout</code></td>
+<td><code>std::chrono::duration&lt; RepT, RatioT &gt;(-1)</code></td>
+<td>Maximum duration to wait (-1 = wait forever).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>True if service became available, false on timeout.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="configure_introspection"><code>configure_introspection()</code><a class="headerlink" href="#configure_introspection" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">ClientBase</span><span class="o">::</span><span class="n">configure_introspection</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">Clock</span><span class="o">::</span><span class="n">SharedPtr</span><span class="w"> </span><span class="o">&amp;</span><span class="n">clock</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">QoS</span><span class="w"> </span><span class="o">&amp;</span><span class="n">qos_service_event_pub</span><span class="p">,</span><span class="w"> </span><span class="n">rcl_service_introspection_state_t</span><span class="w"> </span><span class="n">introspection_state</span><span class="p">)</span>
+</code></pre></div>
+<p><strong>Jazzy and later only.</strong> Configure service introspection. Publishes REQUEST_SENT and RESPONSE_RECEIVED; the server reports its own two events through <code>agnocast::Service::configure_introspection</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clock</code></td>
+<td>The clock to use to generate introspection timestamps.</td>
+</tr>
+<tr>
+<td><code>qos_service_event_pub</code></td>
+<td>The QoS settings to use when creating the introspection publisher.</td>
+</tr>
+<tr>
+<td><code>introspection_state</code></td>
+<td>The state to set introspection to.</td>
 </tr>
 </tbody>
 </table>

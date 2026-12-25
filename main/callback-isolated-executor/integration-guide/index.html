@@ -934,8 +934,6 @@
         
           
         
-          
-        
       
       
         
@@ -966,20 +964,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1195,6 +1179,8 @@
         
           
         
+          
+        
       
       
         
@@ -1225,20 +1211,6 @@
     <li class="md-nav__item">
       <a href="../../api/free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1307,8 +1279,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../../api/genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1351,6 +1337,20 @@
     <li class="md-nav__item">
       <a href="../../api/service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1660,24 +1660,22 @@
 <span class="w">  </span><span class="s">EXECUTOR</span><span class="w"> </span><span class="s">CallbackIsolatedAgnocastExecutor</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>For multiple ROS domains, launch one container process per domain and set
-<code>ROS_DOMAIN_ID</code> on each container process:</p>
-<div class="highlight"><pre><span></span><code><span class="cm">&lt;!-- Domain 0 (default) --&gt;</span>
-<span class="nt">&lt;node_container</span><span class="w"> </span><span class="na">pkg=</span><span class="s">&quot;agnocast_components&quot;</span><span class="w"> </span><span class="na">exec=</span><span class="s">&quot;agnocast_component_container_cie&quot;</span>
-<span class="w">                </span><span class="na">name=</span><span class="s">&quot;my_container_domain_0&quot;</span><span class="w"> </span><span class="na">namespace=</span><span class="s">&quot;&quot;</span><span class="w"> </span><span class="na">output=</span><span class="s">&quot;screen&quot;</span><span class="nt">&gt;</span>
-<span class="w">    </span><span class="nt">&lt;composable_node</span><span class="w"> </span><span class="na">pkg=</span><span class="s">&quot;my_package&quot;</span><span class="w"> </span><span class="na">plugin=</span><span class="s">&quot;MyNode&quot;</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;my_node&quot;</span><span class="w"> </span><span class="na">namespace=</span><span class="s">&quot;&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
-<span class="nt">&lt;/node_container&gt;</span>
-
-<span class="cm">&lt;!-- Domain 1 --&gt;</span>
-<span class="nt">&lt;node_container</span><span class="w"> </span><span class="na">pkg=</span><span class="s">&quot;agnocast_components&quot;</span><span class="w"> </span><span class="na">exec=</span><span class="s">&quot;agnocast_component_container_cie&quot;</span>
-<span class="w">                </span><span class="na">name=</span><span class="s">&quot;my_container_domain_1&quot;</span><span class="w"> </span><span class="na">namespace=</span><span class="s">&quot;&quot;</span><span class="w"> </span><span class="na">output=</span><span class="s">&quot;screen&quot;</span><span class="nt">&gt;</span>
+<p>For multiple ROS domains, run one process per domain. <code>ros2 launch</code> loads the composable nodes of a launch file through a service call from its own process, so it must run in the same domain as the container. Use one <code>ros2 launch</code> per domain:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">ROS_DOMAIN_ID</span><span class="o">=</span><span class="m">0</span><span class="w"> </span>ros2<span class="w"> </span>launch<span class="w"> </span>my_package<span class="w"> </span>my_container.launch.xml
+<span class="nv">ROS_DOMAIN_ID</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>ros2<span class="w"> </span>launch<span class="w"> </span>my_package<span class="w"> </span>my_container.launch.xml
+</code></pre></div>
+<p>Standalone executables can share one launch file, with the domain set per node:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">&lt;node</span><span class="w"> </span><span class="na">pkg=</span><span class="s">&quot;my_package&quot;</span><span class="w"> </span><span class="na">exec=</span><span class="s">&quot;my_node&quot;</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;my_node_domain_1&quot;</span><span class="w"> </span><span class="na">output=</span><span class="s">&quot;screen&quot;</span><span class="nt">&gt;</span>
 <span class="w">    </span><span class="nt">&lt;env</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;ROS_DOMAIN_ID&quot;</span><span class="w"> </span><span class="na">value=</span><span class="s">&quot;1&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
-<span class="w">    </span><span class="nt">&lt;composable_node</span><span class="w"> </span><span class="na">pkg=</span><span class="s">&quot;my_package&quot;</span><span class="w"> </span><span class="na">plugin=</span><span class="s">&quot;MyNode&quot;</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;my_node&quot;</span><span class="w"> </span><span class="na">namespace=</span><span class="s">&quot;&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
-<span class="nt">&lt;/node_container&gt;</span>
+<span class="nt">&lt;/node&gt;</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Due to <a href="https://github.com/autowarefoundation/agnocast/issues/1263">autowarefoundation/agnocast#1263</a>, <code>CallbackIsolatedAgnocastExecutor</code> and <code>agnocast_component_container_cie</code> assume that all callback groups containing Agnocast callbacks are created before they are associated with the Executor by calling <code>add_node()</code> or <code>add_callback_group()</code>. If an Agnocast callback is added to a callback group after the callback group is associated with the Executor, the wrong executor type may be selected and the callback will not execute.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In 2.4.0, <code>agnocast_component_container_cie</code> does not run Agnocast timers in a callback group that has no Agnocast subscription, service or client. Put such a timer in a group that has one, or run the node as a standalone executable with a CallbackIsolated executor.</p>
 </div>
 <h2 id="step-2-set-up-the-thread-configurator">Step 2: Set Up the Thread Configurator<a class="headerlink" href="#step-2-set-up-the-thread-configurator" title="Permanent link">#</a></h2>
 <h3 id="grant-capabilities">Grant capabilities<a class="headerlink" href="#grant-capabilities" title="Permanent link">#</a></h3>
@@ -1768,9 +1766,9 @@ ros2<span class="w"> </span>launch<span class="w"> </span>your_package<span clas
 <div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>service<span class="w"> </span>call<span class="w"> </span>/thread_configurator_node/reapply_config<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>agnocast_cie_config_msgs/srv/ReapplyConfig<span class="w"> </span><span class="s2">&quot;{}&quot;</span>
 </code></pre></div>
-<p>The configurator re-reads the file at its <code>config_file</code> parameter and re-applies the scheduling parameters to every thread that has already announced itself. A typical tuning loop is therefore: edit the YAML, call the service, verify with <code>chrt</code> / <code>taskset</code>, and repeat.</p>
+<p>The configurator re-reads the file at its <code>config_file</code> parameter and re-applies the scheduling parameters to every thread that has announced itself and already had an entry in the configuration. A typical tuning loop is therefore: edit the YAML, call the service, verify with <code>chrt</code> / <code>taskset</code>, and repeat.</p>
 <ul>
-<li><strong>Added entries</strong> take effect as soon as the corresponding thread announces itself.</li>
+<li><strong>Added entries</strong> take effect the next time the corresponding thread announces itself. A thread announces itself only once, when it starts, so an entry added for a thread that is already running is reported as skipped until you restart the application. The same applies when you change an entry between an exact <code>id</code> and a <code>/*</code> wildcard. To tune at runtime, keep an entry for every thread you may want to change. The configurator subscribes only to its own domain and the domains in the YAML at startup, so an entry with any other <code>domain_id</code> is reported as skipped until the configurator is restarted.</li>
 <li><strong>Removed entries</strong> drop out of the configurator's in-memory state. Scheduling already applied to a running thread is not reverted.</li>
 <li><strong><code>hardware_info</code> and <code>rt_throttling</code> are not re-evaluated.</strong> Changing those sections requires restarting the configurator.</li>
 </ul>

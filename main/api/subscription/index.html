@@ -784,8 +784,6 @@
         
           
         
-          
-        
       
       
         
@@ -816,20 +814,6 @@
     <li class="md-nav__item">
       <a href="../../domain-bridge/configuration/" class="md-nav__link">
         Configuration
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../domain-bridge/constraints/" class="md-nav__link">
-        Constraints & Differences
       </a>
     </li>
   
@@ -1045,6 +1029,8 @@
         
           
         
+          
+        
       
       
         
@@ -1075,20 +1061,6 @@
     <li class="md-nav__item">
       <a href="../free-functions/" class="md-nav__link">
         Free Functions
-      </a>
-    </li>
-  
-
-            
-          
-            
-              
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../type-aliases/" class="md-nav__link">
-        Type Aliases
       </a>
     </li>
   
@@ -1167,6 +1139,26 @@
     agnocast::Subscription&lt;MessageT&gt;
   </a>
   
+    <nav class="md-nav" aria-label="agnocast::Subscription<MessageT>">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get_topic_name" class="md-nav__link">
+    get_topic_name()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_actual_qos" class="md-nav__link">
+    get_actual_qos()
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -1198,8 +1190,22 @@
   
   
     <li class="md-nav__item">
-      <a href="../pollingsubscriber/" class="md-nav__link">
-        PollingSubscriber
+      <a href="../genericpublisher/" class="md-nav__link">
+        GenericPublisher
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../genericsubscription/" class="md-nav__link">
+        GenericSubscription
       </a>
     </li>
   
@@ -1242,6 +1248,20 @@
     <li class="md-nav__item">
       <a href="../service/" class="md-nav__link">
         Service
+      </a>
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../asyncparametersclient/" class="md-nav__link">
+        AsyncParametersClient
       </a>
     </li>
   
@@ -1383,6 +1403,26 @@
     agnocast::Subscription&lt;MessageT&gt;
   </a>
   
+    <nav class="md-nav" aria-label="agnocast::Subscription<MessageT>">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get_topic_name" class="md-nav__link">
+    get_topic_name()
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get_actual_qos" class="md-nav__link">
+    get_actual_qos()
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -1407,7 +1447,53 @@
 <!-- Auto-generated — do not edit. Regenerate with: doxygen Doxyfile && python3 generate_api_reference.py -->
 
 <h3 id="agnocastsubscriptionmessaget"><code>agnocast::Subscription&lt;MessageT&gt;</code><a class="headerlink" href="#agnocastsubscriptionmessaget" title="Permanent link">#</a></h3>
-<p><em>Documentation not generated.</em></p>
+<p>Event-driven subscription that invokes a callback on each new message. The callback signature is <code>void(const agnocast::ipc_shared_ptr&lt;const MessageT&gt;&amp;)</code>.</p>
+<p><strong>Example:</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Event-driven subscription (Stage 1, with rclcpp::Node)</span>
+<span class="k">auto</span><span class="w"> </span><span class="n">sub</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">agnocast</span><span class="o">::</span><span class="n">create_subscription</span><span class="o">&lt;</span><span class="n">MyMsg</span><span class="o">&gt;</span><span class="p">(</span>
+<span class="w">  </span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;/topic&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<span class="w">  </span><span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="k">const</span><span class="w"> </span><span class="n">agnocast</span><span class="o">::</span><span class="n">ipc_shared_ptr</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">MyMsg</span><span class="o">&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">msg</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">RCLCPP_INFO</span><span class="p">(</span><span class="n">get_logger</span><span class="p">(),</span><span class="w"> </span><span class="s">&quot;Received: %d&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="o">-&gt;</span><span class="n">data</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+</code></pre></div>
+<hr />
+<h4 id="get_topic_name"><code>get_topic_name()</code><a class="headerlink" href="#get_topic_name" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">SubscriptionBase</span><span class="o">::</span><span class="n">get_topic_name</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Return the fully-resolved topic name.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Null-terminated topic name string.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="get_actual_qos"><code>get_actual_qos()</code><a class="headerlink" href="#get_actual_qos" title="Permanent link">#</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">rclcpp</span><span class="o">::</span><span class="n">QoS</span><span class="w"> </span><span class="n">SubscriptionBase</span><span class="o">::</span><span class="n">get_actual_qos</span><span class="p">()</span><span class="w"> </span><span class="k">const</span>
+</code></pre></div>
+<p>Return the QoS passed at construction with any qos_overriding_options applied. Unlike <code>rclcpp::SubscriptionBase::get_actual_qos()</code>, the value is not RMW-resolved: there is no DDS entity to query, so SystemDefault and the policies Agnocast ignores are reported as requested.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Returns</strong></td>
+<td>Effective QoS of this subscription.</td>
+</tr>
+</tbody>
+</table>
 
 
 
