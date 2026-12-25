@@ -2,8 +2,8 @@
 
 ## Prerequisites
 
-- **ROS 2** Humble or Jazzy installed (rclcpp)
-- **Ubuntu** 22.04 or 24.04
+- **ROS 2** Humble, Jazzy or Lyrical installed (rclcpp)
+- **Ubuntu** 22.04, 24.04 or 26.04
 - **Linux kernel** 5.x or 6.x series
 
 ## Installation
@@ -41,7 +41,7 @@ EOF
 sudo apt update
 ```
 
-The suite must match your Ubuntu release (`jammy` or `noble`), as the command above sets it: the heaphook package from `jammy` installs into `/opt/ros/humble`, and the one from `noble` into `/opt/ros/jazzy`.
+The suite must match your Ubuntu release (`jammy`, `noble` or `resolute`), as the command above sets it: the heaphook package from `jammy` installs into `/opt/ros/humble`, the one from `noble` into `/opt/ros/jazzy`, and the one from `resolute` into `/opt/ros/lyrical`.
 
 ### 2. Install the kernel module and heaphook
 
@@ -50,8 +50,8 @@ Install kernel headers (required for DKMS to build the kernel module) and the Ag
 ```bash
 sudo apt install linux-headers-$(uname -r)
 sudo apt install \
-  agnocast-kmod-v2.4.2 \
-  agnocast-heaphook-v2.4.2
+  agnocast-kmod-v3.0.0 \
+  agnocast-heaphook-v3.0.0
 ```
 
 !!! note
@@ -63,20 +63,20 @@ sudo apt install \
 !!! note "Versioning rules"
     Agnocast follows semantic versioning (`major.minor.patch`):
 
-    - **major** — Incremented when backward compatibility of the user-facing API is broken. The major version should not change within the same ROS 2 distribution (e.g., Humble or Jazzy).
+    - **major** — Incremented when backward compatibility of the user-facing API is broken.
     - **minor** — Incremented when the kmod syscall API changes. `agnocastlib` and `agnocast-kmod` with matching major and minor versions are guaranteed to work correctly together.
     - **patch** — Incremented for all other changes.
 
     The version number does not promise binary compatibility between `agnocastlib` and the applications built against it: much of `agnocastlib` lives in its headers, so even a patch release can change what an application compiles into. Rebuild every application that uses Agnocast after any upgrade, including a patch upgrade.
 
-    Packages use version-pinned names (e.g., `agnocast-kmod-v2.4.2`) to ensure all components are at exactly the same version.
+    Packages use version-pinned names (e.g., `agnocast-kmod-v3.0.0`) to ensure all components are at exactly the same version.
 
 ### 3. Build the ROS packages from source
 
 Since the ROS packages are not yet distributed from the ROS build farm, build them from source:
 
 ```bash
-git clone --branch 2.4.2 https://github.com/autowarefoundation/agnocast.git
+git clone --branch 3.0.0 https://github.com/autowarefoundation/agnocast.git
 cd agnocast
 rosdep install --from-paths src --ignore-src -y
 colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
@@ -84,7 +84,7 @@ source install/setup.bash
 ```
 
 !!! info
-    Once the ROS build farm release is available, the ROS packages will also be installable via apt (e.g., `ros-jazzy-agnocast=2.4.2*`), and this source build step will no longer be necessary.
+    Once the ROS build farm release is available, the ROS packages will also be installable via apt (e.g., `ros-jazzy-agnocast=3.0.0*`), and this source build step will no longer be necessary.
 
 ### 4. Load the kernel module
 
