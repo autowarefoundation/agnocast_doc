@@ -50,8 +50,8 @@ Install kernel headers (required for DKMS to build the kernel module) and the Ag
 ```bash
 sudo apt install linux-headers-$(uname -r)
 sudo apt install \
-  agnocast-kmod-v2.4.1 \
-  agnocast-heaphook-v2.4.1
+  agnocast-kmod-v2.4.2 \
+  agnocast-heaphook-v2.4.2
 ```
 
 !!! note
@@ -69,14 +69,14 @@ sudo apt install \
 
     The version number does not promise binary compatibility between `agnocastlib` and the applications built against it: much of `agnocastlib` lives in its headers, so even a patch release can change what an application compiles into. Rebuild every application that uses Agnocast after any upgrade, including a patch upgrade.
 
-    Packages use version-pinned names (e.g., `agnocast-kmod-v2.4.1`) to ensure all components are at exactly the same version.
+    Packages use version-pinned names (e.g., `agnocast-kmod-v2.4.2`) to ensure all components are at exactly the same version.
 
 ### 3. Build the ROS packages from source
 
 Since the ROS packages are not yet distributed from the ROS build farm, build them from source:
 
 ```bash
-git clone --branch 2.4.1 https://github.com/autowarefoundation/agnocast.git
+git clone --branch 2.4.2 https://github.com/autowarefoundation/agnocast.git
 cd agnocast
 rosdep install --from-paths src --ignore-src -y
 colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
@@ -84,7 +84,7 @@ source install/setup.bash
 ```
 
 !!! info
-    Once the ROS build farm release is available, the ROS packages will also be installable via apt (e.g., `ros-jazzy-agnocast=2.4.1*`), and this source build step will no longer be necessary.
+    Once the ROS build farm release is available, the ROS packages will also be installable via apt (e.g., `ros-jazzy-agnocast=2.4.2*`), and this source build step will no longer be necessary.
 
 ### 4. Load the kernel module
 
