@@ -5,7 +5,7 @@ Message circulation (echo-back) is automatically prevented by the Bridge's inter
 The Bridge can be introduced at **either Stage 1 or Stage 2**. It is independent of which node class you use.
 
 !!! note
-    Native Agnocast pub/sub is limited to a single IPC namespace on one ECU. Across IPC namespaces or ECUs on the same `ROS_DOMAIN_ID`, the Bridge carries topics and services over ROS 2 (DDS), with serialization, on request from the Agnocast discovery agent. See [Limitations](../index.md#limitations) for the conditions and the full list.
+    Native Agnocast pub/sub is limited to a single IPC namespace on one ECU. Across IPC namespaces or ECUs on the same `ROS_DOMAIN_ID`, the Bridge carries topics and services over ROS 2 (DDS), with serialization. See [Limitations](../index.md#limitations) for the conditions and the full list.
 
 ```mermaid
 graph LR
@@ -48,7 +48,7 @@ Agnocast supports the following bridge modes, controlled by the `AGNOCAST_BRIDGE
 | **Off** | `0` or `off` | Bridge disabled. Agnocast and ROS 2 nodes cannot communicate, and neither can Agnocast endpoints in different IPC namespaces or ECUs. |
 | **On** | `on` | Single bridge manager process per IPC namespace and `ROS_DOMAIN_ID`. **Default mode.** |
 
-Values are case-insensitive. If an unknown value is given, the Bridge falls back to `on` with a warning. `1` / `standard` and `2` / `performance` are accepted for backward compatibility but are deprecated aliases for `on`.
+Values are case-insensitive. If an unknown value is given, the Bridge falls back to `on` with a warning.
 
 ## Configuration
 
@@ -77,11 +77,11 @@ If all your nodes use Agnocast and you don't need RMW interoperability:
 <env name="AGNOCAST_BRIDGE_MODE" value="off" />
 ```
 
-Set it for **every** Agnocast process in the IPC namespace and `ROS_DOMAIN_ID`. Each process reads its own value, and a single process with the Bridge on starts the bridge manager for all of them. A process with `off` only stops registering its own endpoints: its topics can still be bridged when another process uses the same topic with the Bridge on, or when the discovery agent requests a bridge to another IPC namespace or ECU.
+Set it for **every** Agnocast process in the IPC namespace and `ROS_DOMAIN_ID`. Each process reads its own value, and a single process with the Bridge on starts the bridge manager. The bridge manager bridges the topics of every Agnocast process there, including those of processes with `off`. In a process with `off`, only the services and clients stay off the Bridge.
 
 ### Stable Bridge Node Name
 
-The bridge manager node is named `agnocast_bridge_node_<ipc_ns_inode>_<pid>` by default, which is unique on every launch. When tools reference the node name in static configuration files (e.g. CIE thread configuration), set the [`AGNOCAST_BRIDGE_NODE_NAME_SUFFIX`](../api/environment-variables.md#agnocast_bridge_node_name_suffix) environment variable to name the node `agnocast_bridge_node_<suffix>` instead. The deployment configuration is responsible for choosing a value that is unique within the ROS 2 domain, such as the container name:
+The bridge manager node is named `agnocast_bridge_node_<ipc_ns_inode>_<pid>` by default, which is unique on every launch. When tools reference the node name in static configuration files (e.g. CIE thread configuration), set the [`AGNOCAST_BRIDGE_NODE_NAME_SUFFIX`](../api/environment-variables.md#agnocast_bridge_node_name_suffix) environment variable to name the node `agnocast_bridge_node_<suffix>` instead. The deployment configuration is responsible for choosing a value that is unique within the ROS 2 domain, such as the container name. Two bridge managers with the same name in one domain do not bridge topics to each other:
 
 ```yaml
 # docker-compose.yaml
@@ -95,7 +95,7 @@ If the value would not form a valid ROS 2 node name, it is ignored with a warnin
 
 ## Bridge Architecture
 
-The Bridge uses a single bridge manager process per IPC namespace and `ROS_DOMAIN_ID`. A bridge for a topic is created **lazily** — only when both an Agnocast endpoint and an external ROS 2 endpoint exist for that topic, or when the discovery agent requests one for an Agnocast endpoint in another IPC namespace or ECU — and destroyed when either endpoint disappears.
+The Bridge uses a single bridge manager process per IPC namespace and `ROS_DOMAIN_ID`. It creates the bridges of a topic or service as soon as an Agnocast endpoint exists, without waiting for a ROS 2 endpoint, and removes them when the last Agnocast endpoint is gone. ROS 2 tools and nodes therefore see every Agnocast topic and service from the start. Messages of an Agnocast publisher go to ROS 2 only while a ROS 2 subscriber exists. To create bridges only when they are needed, see [Static Configuration](#static-configuration).
 
 ```mermaid
 graph TD
@@ -118,26 +118,29 @@ graph TD
     BM -->|shared memory| SB
 ```
 
+### File Descriptor Limit
+
+The bridge manager opens file descriptors for its bridges, for example an eventfd and an epoll file descriptor for every Agnocast → ROS 2 (A2R) topic bridge. It creates the bridges of every Agnocast topic from the start, so a system with hundreds of topics can exceed the default soft limit of open files (`RLIMIT_NOFILE`, 1024 under systemd).
+
+The bridge manager therefore raises its own soft limit to the hard limit at startup ([agnocast#1699](https://github.com/autowarefoundation/agnocast/pull/1699)). Only the bridge manager process is affected; your Agnocast processes keep their own limits. Under systemd the default hard limit is 524288, so no extra configuration is needed. If the hard limit is lower in your environment, raise the limit for the processes that start Agnocast, for example with `LimitNOFILE=` in the systemd unit.
+
+!!! warning
+    Since the bridge manager can hold file descriptors numbered 1024 and above, those descriptors must not be passed to `select()`. CycloneDDS uses `select()` on its sockets. With the default UDP transport, the sockets are opened when the bridge manager creates its node, before any bridge exists, so they are not affected. With the TCP transport, sockets are opened at runtime and may get such numbers, which can abort the bridge manager.
+
 ### Bridge Plugins (Optional)
 
-The Bridge works out of the box — message types are resolved at runtime. For higher throughput, you can optionally provide pre-compiled bridge plugins via the `agnocast_bridge_plugins` package. When a plugin is available for a given message type, the Bridge uses it; otherwise, it falls back to runtime resolution automatically.
+The Bridge works out of the box — types are resolved at runtime. For Agnocast services called from ROS 2, you can optionally provide pre-compiled bridge plugins via the `agnocast_bridge_plugins` package. When a plugin is available for a service type, the Bridge uses it; otherwise, it falls back to runtime resolution automatically. Topics, and ROS 2 services called from Agnocast, do not use plugins.
 
-**Step 1:** Generate bridge plugins for the message types you need:
+**Step 1:** Generate bridge plugins for the service types you need:
 
 ```bash
 ros2 agnocast generate-bridge-plugins \
-  --message-types std_msgs/msg/String sensor_msgs/msg/Image geometry_msgs/msg/Pose
-
-# Service types use --service-types
-ros2 agnocast generate-bridge-plugins \
   --service-types example_interfaces/srv/AddTwoInts
 
-# Or for all available message/service types
+# Or for all available service types
 ros2 agnocast generate-bridge-plugins --all
 ```
 
-Specify interface types with their fully-qualified names (e.g., `std_msgs/msg/String`).
-At least one of `--message-types`, `--service-types`, or `--all` is required.
 Use `--output-dir` to choose where the package is generated (default: `./agnocast_bridge_plugins`):
 
 ```bash
@@ -152,30 +155,77 @@ source install/setup.bash
 ```
 
 !!! note
-    If you add new custom message types later, regenerate and rebuild the plugins. To use a plugin library from another directory instead of the installed package, set [`AGNOCAST_BRIDGE_PLUGINS_PATH`](../api/environment-variables.md#agnocast_bridge_plugins_path).
+    If you add new custom service types later, regenerate and rebuild the plugins. To use a plugin library from another directory instead of the installed package, set [`AGNOCAST_BRIDGE_PLUGINS_PATH`](../api/environment-variables.md#agnocast_bridge_plugins_path).
 
 For Agnocast-wide limitations (memory layout requirements, zero copy only within one IPC namespace, domain isolation), see [Limitations](../index.md#limitations).
 
 ## QoS Behavior
 
-The Bridge's QoS behavior differs by direction:
+The Bridge's ROS 2 endpoints take the QoS of the Agnocast endpoints they stand for, so the QoS matching rules of ROS 2 apply between them and your ROS 2 nodes.
 
 **ROS 2 → Agnocast (R2A):**
-The Bridge's internal ROS 2 subscription inherits the QoS settings from the external Agnocast subscriber. The Bridge's internal Agnocast publisher uses fixed QoS:
-
-- Depth: 10
-- Durability: TransientLocal
+The Bridge creates one ROS 2 subscription for each QoS (depth, durability, reliability) among the topic's Agnocast subscribers.
 
 !!! warning
-    Because the internal ROS 2 subscription inherits the external Agnocast subscriber's QoS, avoid a QoS mismatch on the ROS 2 side: a **Volatile publisher with a Transient Local subscriber**, or a **Best Effort publisher with a Reliable subscriber**, prevents the connection. If several Agnocast subscribers use the topic, the Bridge inherits the QoS of only one of them, so give them the same QoS.
+    As in ROS 2, a **Volatile publisher with a Transient Local subscriber**, or a **Best Effort publisher with a Reliable subscriber**, does not connect.
 
 **Agnocast → ROS 2 (A2R):**
-The Bridge's internal ROS 2 publisher uses fixed QoS:
+The Bridge creates one ROS 2 publisher for each QoS (depth, durability) among the topic's Agnocast publishers. For Transient Local, it creates one for each Agnocast publisher, so that a late ROS 2 subscriber gets the history of each. The reliability is always Reliable.
 
-- Depth: 10
-- Reliability: Reliable
-- Durability: TransientLocal
+`get_subscription_count()` and `get_publisher_count()` count only the ROS 2 endpoints whose QoS matches.
+
+To give the ROS 2 side another QoS, see [Static Configuration](#static-configuration).
+
+### Known Limits
+
+- A Volatile ROS 2 subscriber that joins a topic with no other ROS 2 subscriber may miss up to about the first second of messages from Agnocast. A Transient Local subscriber gets the latest messages, up to the depth.
+- For Transient Local topics from ROS 2 to Agnocast, the Bridge keeps one history for all ROS 2 publishers together, not one for each.
+- When a publisher is destroyed while its process keeps running, its last messages may reach the Agnocast subscribers but not ROS 2.
+
+## Static Configuration
+
+By default, the Bridge creates the bridges of every topic and service at startup, with the QoS of the Agnocast endpoints. A YAML file changes this for each topic and service:
+
+```yaml
+# Topics and services that are not listed below
+unlisted_topics:
+  wait_for_ros2: true
+unlisted_services:
+  wait_for_ros2: true
+
+topics:
+  /sensing/lidar/points:
+    wait_for_ros2: false
+    a2r_qos:
+      reliability: best_effort
+      durability: volatile
+      depth: 5
+
+services:
+  /localization/initialize:
+    wait_for_ros2: false
+```
+
+| Key | Where | Description |
+|-----|-------|-------------|
+| `wait_for_ros2` | `unlisted_topics`, `unlisted_services`, each topic and service | `true` creates the bridge only once the other side exists: a ROS 2 endpoint, or an Agnocast endpoint in another IPC namespace. Default: `false`. |
+| `r2a_qos` | Each topic | QoS of the Bridge's ROS 2 subscription (ROS 2 → Agnocast). |
+| `a2r_qos` | Each topic | QoS of the Bridge's ROS 2 publisher (Agnocast → ROS 2). |
+
+The QoS keys are `reliability` (`reliable` / `best_effort`), `durability` (`volatile` / `transient_local`), `history` (`keep_last` / `keep_all`), `depth`, `deadline` and `lifespan` (nanoseconds). A key you leave out is copied from the Agnocast endpoints that exist when the bridge is created. Write `reliability`, `durability` and `depth` if the result must not depend on which endpoint starts first.
+
+The bridge manager reads the file once, when it starts:
+
+- **Default location.** `/etc/agnocast/bridge.yaml`, if it exists.
+- **[`AGNOCAST_BRIDGE_STATIC_CONFIG`](../api/environment-variables.md#agnocast_bridge_static_config).** The path of another file. An empty value means no file.
+
+Topic and service names must be full names that start with `/`. A wrong entry is skipped with an error log, and the rest of the file applies. If the file cannot be read at all, the Bridge runs without it.
+
+!!! warning "What `wait_for_ros2: true` affects"
+    - A topic that the ROS 2 `domain_bridge` node relays needs `wait_for_ros2: false`. Otherwise the two wait for each other (see [Domain Bridge](../domain-bridge/index.md)).
+    - A waiting topic or service is not visible to ROS 2 tools until its bridge exists. This includes the parameter services, so `ros2 param` does not find an `agnocast::Node`. List one of them, for example `/my_node/get_parameters`, with `wait_for_ros2: false` to use `ros2 param` on that node.
+    - Between IPC namespaces, waiting needs the [discovery agent](../api/environment-variables.md#agnocast_no_discovery_agent).
 
 ## Service Requests Before the ROS 2 Server Is Ready
 
-When an Agnocast client calls a ROS 2 service through the Bridge, the Bridge holds requests that arrive before the ROS 2 service is ready, and sends them once it is. It holds up to 10 requests per service. Beyond that, it drops the oldest one with an error log, and the future of that call never completes.
+When an Agnocast client calls a ROS 2 service through the Bridge, the Bridge holds requests that arrive before the ROS 2 service is ready, and sends them once it is. It holds up to 10 requests per service. Beyond that, it drops the oldest one with a warning, and the future of that call never completes.

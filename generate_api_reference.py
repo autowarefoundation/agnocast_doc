@@ -185,7 +185,6 @@ def clean_sig(definition, argsstring):
     defn = defn.replace("BasicPublisher::", "Publisher::")
     defn = defn.replace("BasicSubscription::", "Subscription::")
     defn = defn.replace("BasicTakeSubscription::", "TakeSubscription::")
-    defn = defn.replace("BasicPollingSubscriber::", "PollingSubscriber::")
     defn = defn.replace("BasicService::", "Service::")
     # For free functions, strip bare "agnocast::" before function name
     defn = re.sub(r"\bagnocast::(?=\w+$)", "", defn)
@@ -195,7 +194,7 @@ def clean_sig(definition, argsstring):
     # Add agnocast:: prefix to known agnocast types that Doxygen emits without namespace
     agnocast_types = [
         "PublisherOptions", "SubscriptionOptions", "Publisher", "Subscription",
-        "PollingSubscriber", "TakeSubscription", "ipc_shared_ptr",
+        "TakeSubscription", "ipc_shared_ptr",
         "Client", "Service", "TimerBase", "GenericTimer", "WallTimer", "Node",
     ]
     for t in agnocast_types:
@@ -997,8 +996,7 @@ def main():
         f.write("|-------|-------------|\n")
         f.write("| `0` or `off` | Bridge disabled. Agnocast and ROS 2 nodes cannot communicate. |\n")
         f.write("| `on` | **Bridge enabled (default).** One bridge manager per IPC namespace and `ROS_DOMAIN_ID`. |\n")
-        f.write("\nCase-insensitive. Falls back to `on` with a warning if an unknown value is given. "
-                "`1` / `standard` and `2` / `performance` are accepted for backward compatibility but are deprecated aliases for `on`.\n\n")
+        f.write("\nCase-insensitive. Falls back to `on` with a warning if an unknown value is given.\n\n")
         f.write("To disable the Bridge, set `off` for every Agnocast process in the IPC namespace and "
                 "`ROS_DOMAIN_ID` (see [Disabling the Bridge](../migration-guide/bridge.md#disabling-the-bridge)).\n\n")
         f.write("```bash\nexport AGNOCAST_BRIDGE_MODE=on\n```\n\n")
@@ -1030,6 +1028,14 @@ def main():
                 "  # -> /agnocast_bridge_node_main_planning\n```\n\n")
 
         f.write("---\n\n")
+        f.write("#### `AGNOCAST_BRIDGE_STATIC_CONFIG`\n\n")
+        f.write("Path of the Bridge's [static configuration](../migration-guide/bridge.md#static-configuration). "
+                "If it is not set, the Bridge reads `/etc/agnocast/bridge.yaml` if that file exists. "
+                "An empty value means no file.\n\n")
+        f.write("The bridge manager reads this variable from the environment of the Agnocast process that starts it, which is the first one in the IPC namespace and `ROS_DOMAIN_ID`. Set it for all Agnocast processes, not for a single node.\n\n")
+        f.write("```bash\nexport AGNOCAST_BRIDGE_STATIC_CONFIG=/path/to/bridge.yaml\n```\n\n")
+
+        f.write("---\n\n")
         f.write("#### `AGNOCAST_BRIDGE_PLUGINS_PATH`\n\n")
         f.write("Colon-separated list of directories searched for `libagnocast_bridge_plugins.so` "
                 "before the installed `agnocast_bridge_plugins` package. Only the first library found "
@@ -1039,20 +1045,11 @@ def main():
         f.write("```bash\nexport AGNOCAST_BRIDGE_PLUGINS_PATH=/opt/my_plugins:/home/user/plugins\n```\n\n")
 
         f.write("---\n\n")
-        f.write("#### `AGNOCAST_DOMAIN_BRIDGE_CONFIG`\n\n")
-        f.write("Path of the [`domain_bridge` config](../domain-bridge/configuration.md) that the "
-                "discovery agent reads to bring up the Agnocast→ROS 2 bridge for topics relayed across "
-                "domains, or several paths separated by `:`. Without it, the agent reads "
-                "`/etc/agnocast/domain_bridge.yaml` and `/etc/agnocast/domain_bridge.d/*.yaml`. Export it to all Agnocast processes, since the discovery agent inherits "
-                "the environment of the one that starts it.\n\n")
-        f.write("```bash\nexport AGNOCAST_DOMAIN_BRIDGE_CONFIG=/path/to/base.yaml:/path/to/lidar.yaml\n```\n\n")
-
-        f.write("---\n\n")
         f.write("#### `AGNOCAST_NO_DISCOVERY_AGENT`\n\n")
         f.write("Set to `1`, `true` or `yes` (case-insensitive) to stop Agnocast processes from starting "
-                "the discovery agent automatically. Any other value leaves it on. Without an agent, there "
-                "is no automatic bridging to Agnocast endpoints in other IPC namespaces or ECUs, unless "
-                "you start one yourself:\n\n")
+                "the discovery agent automatically. Any other value leaves it on. Without an agent, "
+                "the [`_agnocast` commands](../ros2-cli/index.md) do not see Agnocast endpoints in other IPC "
+                "namespaces or ECUs, and bridges with `wait_for_ros2: true` do not see them either. To start one yourself:\n\n")
         f.write("```bash\nros2 run ros2agnocast_discovery_agent agnocast_discovery_agent\n```\n\n")
 
     write_page("environment-variables.md", write_env_vars)
