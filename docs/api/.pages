@@ -1,7 +1,6 @@
 nav:
     - Overview: index.md
     - Free Functions: free-functions.md
-    - Type Aliases: type-aliases.md
     - Node: node.md
     - Publisher: publisher.md
     - Subscription: subscription.md

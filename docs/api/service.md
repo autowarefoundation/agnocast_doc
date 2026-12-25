@@ -83,3 +83,18 @@ void Service::configure_introspection(const rclcpp::Clock::SharedPtr &clock, con
 | `qos_service_event_pub` | The QoS settings to use when creating the introspection publisher. |
 | `introspection_state` | The state to set introspection to. |
 
+
+---
+
+#### `get_service_name()`
+
+```cpp
+const char* ServiceBase::get_service_name() const
+```
+
+Return the resolved service name.
+
+| | |
+|-----------|-------------|
+| **Returns** | Null-terminated service name string. |
+
