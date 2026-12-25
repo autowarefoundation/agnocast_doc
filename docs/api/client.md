@@ -109,23 +109,6 @@ Allocate a request message in shared memory.
 
 ---
 
-#### `configure_introspection()`
-
-```cpp
-void Client::configure_introspection(const rclcpp::Clock::SharedPtr &clock, const rclcpp::QoS &qos_service_event_pub, rcl_service_introspection_state_t introspection_state)
-```
-
-**Jazzy and later only.** Configure service introspection. Publishes REQUEST_SENT and RESPONSE_RECEIVED; the server reports its own two events through `agnocast::Service::configure_introspection`.
-
-| Parameter | Description |
-|-----------|-------------|
-| `clock` | The clock to use to generate introspection timestamps. |
-| `qos_service_event_pub` | The QoS settings to use when creating the introspection publisher. |
-| `introspection_state` | The state to set introspection to. |
-
-
----
-
 #### `async_send_request()`
 
 ```cpp
@@ -218,4 +201,21 @@ Block until the service is available or the timeout expires.
 | | |
 |-----------|-------------|
 | **Returns** | True if service became available, false on timeout. |
+
+
+---
+
+#### `configure_introspection()`
+
+```cpp
+void ClientBase::configure_introspection(const rclcpp::Clock::SharedPtr &clock, const rclcpp::QoS &qos_service_event_pub, rcl_service_introspection_state_t introspection_state)
+```
+
+**Jazzy and later only.** Configure service introspection. Publishes REQUEST_SENT and RESPONSE_RECEIVED; the server reports its own two events through `agnocast::Service::configure_introspection`.
+
+| Parameter | Description |
+|-----------|-------------|
+| `clock` | The clock to use to generate introspection timestamps. |
+| `qos_service_event_pub` | The QoS settings to use when creating the introspection publisher. |
+| `introspection_state` | The state to set introspection to. |
 
