@@ -7,14 +7,17 @@ Agnocast ships a `ros2agnocast` package that extends the standard `ros2` CLI wit
 
 ## Support Status of ros2 Commands for Agnocast
 
+!!! info "The tables assume the default Bridge settings"
+    The [Bridge](../migration-guide/bridge.md) shows every Agnocast topic and service on DDS from the start, so most standard commands work on them. With `AGNOCAST_BRIDGE_MODE=off`, the standard commands do not see them. With `wait_for_ros2: true` in the [static configuration](../migration-guide/bridge.md#static-configuration), they see a topic or service only once its bridge exists.
+
 This section enumerates the standard `ros2` CLI commands shipped with `ros2cli` (and related packages such as `ros2bag`, `ros2lifecycle`) and describes how they behave in an Agnocast environment.
 
 Columns used in the tables below:
 
 - **Works as-is** — whether the unmodified `ros2` command produces useful results for Agnocast endpoints.
   - ✓ Works without modification (either the command does not depend on Agnocast semantics, or the information it needs is available on DDS).
-  - ⚠ Works partially — typically, DDS-visible aspects (bridged topics, `rclcpp::Node`-based nodes that use Agnocast pub/sub, etc.) are reported correctly, but purely Agnocast-only endpoints are invisible.
-  - ✗ Does not see Agnocast-only endpoints because Agnocast bypasses the RMW/DDS layer.
+  - ⚠ Works partially — typically, DDS-visible aspects are reported correctly, but some Agnocast information is missing.
+  - ✗ Does not work for Agnocast.
   - N/A Not applicable (the command is Agnocast-specific and has no upstream `ros2` counterpart).
 - **Agnocast version** — whether `ros2agnocast` provides a dedicated Agnocast-aware verb (e.g. `ros2 topic list_agnocast`, `ros2 agnocast generate-bridge-plugins`). ✓ means a variant exists; ✗ means no variant exists today. The verb-level tables below mark each verb's **scope**:
   - **Cluster-wide** — shows Agnocast endpoints across all IPC namespaces and ECUs on the same `ROS_DOMAIN_ID` wherever an Agnocast discovery agent runs. Without a discovery agent, some commands do not work at all; others fall back to showing only the current IPC namespace.
@@ -31,7 +34,7 @@ Columns used in the tables below:
 | Command | Works as-is | Agnocast version | Planned | Notes |
 |---------|:-----------:|:----------------:|:-------:|-------|
 | `ros2 action` | ✗ | ✗ | TBD | Agnocast does not implement Actions (see [agnocast_node_interface_comparison.md](https://github.com/autowarefoundation/agnocast/blob/main/docs/agnocast_node_interface_comparison.md)). Pure Agnocast nodes are not visible. |
-| `ros2 bag` | ⚠ | ✓ (`record_agnocast`) | - | Standard `ros2 bag record` works only when a bridge is already active; Agnocast-only topics are not captured without one. The `_agnocast` variant extends `record` with full Agnocast awareness. See §9. |
+| `ros2 bag` | ✓ | ✓ (`record_agnocast`) | - | Standard `ros2 bag record` records Agnocast topics through the bridge. `record_agnocast` also makes waiting bridges start. See §9. |
 | `ros2 component` | ✓ | ✗ | - | Component Container loading works for `agnocast::Node`. See "Composable Node Considerations" in [agnocast_node_interface_comparison.md](https://github.com/autowarefoundation/agnocast/blob/main/docs/agnocast_node_interface_comparison.md). |
 | `ros2 daemon` | ✓ | ✗ | - | DDS discovery daemon; unrelated to Agnocast's shared memory path. |
 | `ros2 doctor` / `ros2 wtf` | ✓ | ✗ | TBD | Reports DDS/RMW health only. No Agnocast-specific diagnostics yet. |
@@ -39,54 +42,54 @@ Columns used in the tables below:
 | `ros2 launch` | ✓ | ✗ | - | Launches processes; Agnocast executables are launched the same way. |
 | `ros2 lifecycle` | ✗ | ✗ | TBD | `agnocast::Node` does not support lifecycle (see [agnocast_node_interface_comparison.md](https://github.com/autowarefoundation/agnocast/blob/main/docs/agnocast_node_interface_comparison.md) §4.3). |
 | `ros2 multicast` | ✓ | ✗ | - | Exercises DDS multicast; unrelated to Agnocast. |
-| `ros2 node` | ⚠ | ✓ (`list_agnocast`, `info_agnocast`) | - | `as-is` sees `rclcpp::Node`-based nodes (including those that use Agnocast pub/sub); a pure `agnocast::Node` appears at most as a shadow node. Use the `_agnocast` verbs to include `agnocast::Node`. See §2. |
-| `ros2 param` | ⚠ | ✗ | - | Works against `agnocast::Node` while the bridge is on (the default), except `list` on Humble. See §5. |
+| `ros2 node` | ⚠ | ✓ (`list_agnocast`, `info_agnocast`) | - | `as-is` shows an `agnocast::Node` without its endpoints. Use the `_agnocast` verbs to see them. See §2. |
+| `ros2 param` | ✓ | ✗ | - | Works against `agnocast::Node`. See §5. |
 | `ros2 pkg` | ✓ | ✗ | - | Package metadata operations (`create`, `list`, `prefix`, `executables`, `xml`) read from the colcon/ament install layout and `package.xml`. Transport-agnostic and works the same for Agnocast packages. |
 | `ros2 run` | ✓ | ✗ | - | Launches an executable; no Agnocast-specific behavior. |
 | `ros2 security` | N/A | ✗ | No | Manages SROS2 / DDS-Security artifacts (enclaves, keystores, permission/policy files) that authenticate and encrypt DDS traffic. **Has no effect on Agnocast pub/sub**: communication between Agnocast endpoints goes through shared memory, not DDS, so SROS2 policies neither authorize nor restrict it. The commands still run, but generated artifacts only protect the DDS side (including the Agnocast↔ROS 2 bridge). |
-| `ros2 service` | ⚠ | ✗ | TBD | Agnocast services use internal shared-memory topics prefixed with `/AGNOCAST_SRV_*` and reach DDS only through the Agnocast-ROS 2 Bridge. See §4. |
-| `ros2 topic` | ⚠ | ✓ (`list_agnocast`, `info_agnocast`, `echo_agnocast`, `hz_agnocast`, `delay_agnocast`) | - | Standard `ros2 topic` verbs have limited visibility into Agnocast: pure Agnocast-only topics are invisible, and bridged topics are seen only from the DDS side. The `_agnocast` variants extend each verb with full Agnocast awareness. See §3. |
+| `ros2 service` | ✓ | ✗ | TBD | Works against Agnocast services. See §4. |
+| `ros2 topic` | ⚠ | ✓ (`list_agnocast`, `info_agnocast`, `echo_agnocast`, `hz_agnocast`, `delay_agnocast`) | - | Works on Agnocast topics through the bridge, but `info` shows the bridge's endpoints instead of the Agnocast ones. The `_agnocast` variants show the Agnocast endpoints. See §3. |
 | `ros2 agnocast` | N/A | ✓ (new top-level command) | - | Provided by `ros2agnocast` for Agnocast-specific operations (`version`, `generate-bridge-plugins`, `discovery-daemon-status`, `bridge-daemon-status`). See §10. |
 
 ### 2. `ros2 node` verbs
 
 | Verb | Works as-is | Agnocast version | Scope of Agnocast verb | Planned | Notes |
 |------|:-----------:|:----------------:|:----------------------:|:-------:|-------|
-| `ros2 node list` | ⚠ | ✓ `list_agnocast` | Cluster-wide | - | `as-is` lists `rclcpp::Node`-based nodes; a pure `agnocast::Node` appears only as the endpoint-less shadow node that the bridge manager creates for its Agnocast services, and not at all with the bridge off. `list_agnocast` also lists `agnocast::Node` instances, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace. Supports `-a`, `-c`, and `-d`. Internal nodes — the [Agnocast-ROS 2 Bridge](../migration-guide/bridge.md) manager node (`agnocast_bridge_node_*`), the [CIE (Callback Isolated Executor)](../callback-isolated-executor/index.md) thread configurator (`/agnocast_cie_thread_configurator/*`), and the discovery agent (`agnocast_discovery_agent_*`) — are hidden by default and shown by both `-d` and `--all`/`-a`. `-c` counts the currently displayed set (internal nodes included only with `-d` or `-a`). |
-| `ros2 node info` | ⚠ | ✓ `info_agnocast` | Cluster-wide | - | `as-is` shows nothing for a pure `agnocast::Node` (at most its shadow node is in the graph), and does not label Agnocast publishers/subscribers on the nodes it can show. `info_agnocast` adds those Agnocast publishers/subscribers and bridge-status labels, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace. |
+| `ros2 node list` | ⚠ | ✓ `list_agnocast` | Cluster-wide | - | `as-is` also lists each `agnocast::Node`, as a shadow node that the bridge manager creates, but does not mark it. `list_agnocast` also lists `agnocast::Node` instances, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace. Supports `-a`, `-c`, and `-d`. Internal nodes — the [Agnocast-ROS 2 Bridge](../migration-guide/bridge.md) manager node (`agnocast_bridge_node_*`), the [CIE (Callback Isolated Executor)](../callback-isolated-executor/index.md) thread configurator (`/agnocast_cie_thread_configurator/*`), and the discovery agent (`agnocast_discovery_agent_*`) — are hidden by default and shown by both `-d` and `--all`/`-a`. `-c` counts the currently displayed set (internal nodes included only with `-d` or `-a`). |
+| `ros2 node info` | ⚠ | ✓ `info_agnocast` | Cluster-wide | - | `as-is` shows no endpoints for an `agnocast::Node`, and does not label Agnocast publishers/subscribers on the nodes it can show. `info_agnocast` adds those Agnocast publishers/subscribers and bridge-status labels, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace. |
 
 ### 3. `ros2 topic` verbs
 
 | Verb | Works as-is | Agnocast version | Scope of Agnocast verb | Planned | Notes |
 |------|:-----------:|:----------------:|:----------------------:|:-------:|-------|
-| `ros2 topic list` | ⚠ | ✓ `list_agnocast` | Cluster-wide | - | `as-is` lists only topics with DDS endpoints, so pure Agnocast-only topics are missing and bridged topics carry no Agnocast marking. `list_agnocast` adds Agnocast-only topics and tags Agnocast topics `(Agnocast enabled)` / `(Agnocast enabled, bridged)`, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace. Supports `-d` (includes internal topics under `/agnocast_cie_thread_configurator/`, currently `callback_group_info`) and `--spin-time SECONDS` (how long to wait for discovery). See [Topic List](#topic-list) below. |
-| `ros2 topic info` | ⚠ | ✓ `info_agnocast` | Cluster-wide | - | `as-is` cannot target a pure Agnocast-only topic (it is absent from `ros2 topic list`), and shows only DDS publishers/subscribers for bridged topics. `info_agnocast` adds Agnocast publisher/subscriber counts, QoS and message type, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace. Supports `-v` and `-d`. See [Topic Info](#topic-info) below. |
-| `ros2 topic echo` | ⚠ | ✓ `echo_agnocast` | Cluster-wide | - | `as-is` cannot target pure Agnocast-only topics and works only for bridged topics. `echo_agnocast` adds support for pure Agnocast-only topics, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise, these topics cannot be observed. See [Topic Echo](#topic-echo) below. |
-| `ros2 topic pub` | ⚠ | ✗ | — | TBD | Publishes via DDS, so messages reach Agnocast subscribers only via the bridge. The `--wait-matching-subscriptions` option does **not** work correctly for Agnocast subscribers — DDS discovery counts only the bridge-side DDS subscription (if any), not the Agnocast subscribers behind it. |
-| `ros2 topic hz` | ⚠ | ✓ `hz_agnocast` | Cluster-wide | - | `as-is` cannot target pure Agnocast-only topics and works only for bridged topics. `hz_agnocast` adds support for pure Agnocast-only topics, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise, these topics cannot be observed. See [Topic Hz](#topic-hz) below. |
-| `ros2 topic bw` | ✗ | ✗ | — | TBD | Requires subscribing to the topic. |
-| `ros2 topic delay` | ⚠ | ✓ `delay_agnocast` | Cluster-wide | - | `as-is` cannot target pure Agnocast-only topics and works only for bridged topics. `delay_agnocast` adds support for pure Agnocast-only topics, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise, these topics cannot be observed. See [Topic Delay](#topic-delay) below. |
-| `ros2 topic type` | ⚠ | ✗ | — | No | Resolves a topic's message type via the DDS graph, which works for bridged topics (their DDS endpoints carry the type). No Agnocast `type` verb is planned, but `ros2 topic info_agnocast <topic>` now reports the type of a pure Agnocast-only topic when a discovery agent is running, showing `<UNKNOWN>` only if none has reported one. |
-| `ros2 topic find` | ⚠ | ✗ | — | No | Lists topics of a given type via the DDS graph. Same constraint as `type`: bridged topics are findable; pure Agnocast-only topics are not, because no type→name index exists on the Agnocast side. |
+| `ros2 topic list` | ✓ | ✓ `list_agnocast` | Cluster-wide | - | `as-is` lists Agnocast topics without marking them. `list_agnocast` tags Agnocast topics `(Agnocast enabled)` / `(Agnocast enabled, bridged)`, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace. Supports `-d` (includes internal topics under `/agnocast_cie_thread_configurator/`, currently `callback_group_info`) and `--spin-time SECONDS` (how long to wait for discovery). See [Topic List](#topic-list) below. |
+| `ros2 topic info` | ⚠ | ✓ `info_agnocast` | Cluster-wide | - | `as-is` shows only the DDS endpoints: for an Agnocast topic, those of the bridge. `info_agnocast` adds Agnocast publisher/subscriber counts, QoS and message type, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace. Supports `-v` and `-d`. See [Topic Info](#topic-info) below. |
+| `ros2 topic echo` | ✓ | ✓ `echo_agnocast` | Cluster-wide | - | `echo_agnocast` also makes a waiting bridge start. See [Topic Echo](#topic-echo) below. |
+| `ros2 topic pub` | ⚠ | ✗ | — | TBD | Messages reach Agnocast subscribers through the bridge. The `--wait-matching-subscriptions` option does **not** work correctly for Agnocast subscribers — DDS discovery counts only the bridge's subscription, not the Agnocast subscribers behind it. |
+| `ros2 topic hz` | ✓ | ✓ `hz_agnocast` | Cluster-wide | - | `hz_agnocast` also makes a waiting bridge start. See [Topic Hz](#topic-hz) below. |
+| `ros2 topic bw` | ✓ | ✗ | — | - | Measures the messages that the bridge sends to DDS. |
+| `ros2 topic delay` | ✓ | ✓ `delay_agnocast` | Cluster-wide | - | `delay_agnocast` also makes a waiting bridge start. See [Topic Delay](#topic-delay) below. |
+| `ros2 topic type` | ✓ | ✗ | — | - | Works through the bridge. |
+| `ros2 topic find` | ✓ | ✗ | — | - | Same as above. |
 
 ### 4. `ros2 service` verbs
 
-Agnocast services reach DDS only through the [Agnocast-ROS 2 Bridge](../migration-guide/bridge.md), which is on by default. The bridge exposes an Agnocast service on DDS only while a ROS 2 client for it exists. With `AGNOCAST_BRIDGE_MODE=off`, Agnocast services are not visible on DDS.
+Agnocast services reach DDS only through the [Agnocast-ROS 2 Bridge](../migration-guide/bridge.md), which is on by default and exposes every Agnocast service as soon as the service exists. With `AGNOCAST_BRIDGE_MODE=off`, Agnocast services are not visible on DDS.
 
 | Verb | Works as-is | Agnocast version | Planned | Notes |
 |------|:-----------:|:----------------:|:-------:|-------|
-| `ros2 service list` / `type` / `find` / `info` | ⚠ | ✗ | TBD | An Agnocast service is visible only while its bridge exists. |
+| `ros2 service list` / `type` / `find` / `info` | ✓ | ✗ | - | |
 | `ros2 service call` | ✓ | ✗ | - | Works against an Agnocast service while the bridge is on (the default), the same way as `ros2 param`. |
 | `ros2 service echo` | ✗ | ✗ | TBD | |
 
 ### 5. `ros2 param` verbs
 
-`agnocast::Node` instantiates a `ParameterService` during construction. Its services are Agnocast services, which the [Agnocast-ROS 2 Bridge](../migration-guide/bridge.md) exposes to DDS on demand, so while the bridge is on (the default) the standard `ros2 param` verbs, except `list` on Humble, operate on `agnocast::Node` as on `rclcpp::Node`. With `AGNOCAST_BRIDGE_MODE=off` they cannot reach an `agnocast::Node`. No Agnocast-specific verb is needed.
+`agnocast::Node` instantiates a `ParameterService` during construction. Its services are Agnocast services, which the [Agnocast-ROS 2 Bridge](../migration-guide/bridge.md) exposes to DDS, so while the bridge is on (the default) the standard `ros2 param` verbs operate on `agnocast::Node` as on `rclcpp::Node`. With `AGNOCAST_BRIDGE_MODE=off` they cannot reach an `agnocast::Node`. No Agnocast-specific verb is needed.
 
 | Verb | Works as-is | Agnocast version | Planned | Notes |
 |------|:-----------:|:----------------:|:-------:|-------|
-| `ros2 param list` | ⚠ | ✗ | - | On Humble, leaves out the parameters of an `agnocast::Node`, because it only asks nodes whose parameter services are already visible on DDS. Use `ros2 param dump <node>` instead. |
-| `ros2 param get` | ✓ | ✗ | - | Works for both `rclcpp::Node` and `agnocast::Node`. |
+| `ros2 param list` | ✓ | ✗ | - | Works for both `rclcpp::Node` and `agnocast::Node`. |
+| `ros2 param get` | ✓ | ✗ | - | Same as above. |
 | `ros2 param set` | ✓ | ✗ | - | Same as above. |
 | `ros2 param describe` | ✓ | ✗ | - | Same as above. |
 | `ros2 param dump` | ✓ | ✗ | - | Same as above. |
@@ -129,11 +132,11 @@ Component containers can load `agnocast::Node` subclasses; the container itself 
 
 ### 9. `ros2 bag` verbs
 
-`ros2 bag record` captures DDS traffic only; Agnocast-only topics live in shared memory and are not captured unless the Agnocast↔ROS 2 bridge is active. `record_agnocast` watches for Agnocast topics and automatically creates the required bridges, making them visible to DDS and therefore recordable.
+`ros2 bag record` captures DDS traffic, which includes Agnocast topics while the bridge is on. `record_agnocast` also watches for Agnocast topics whose bridge waits for a ROS 2 endpoint, and makes the bridge start.
 
 | Verb | Works as-is | Agnocast version | Scope of Agnocast verb | Planned | Notes |
 |------|:-----------:|:----------------:|:----------------------:|:-------:|-------|
-| `ros2 bag record` | ⚠ | ✓ `record_agnocast` | Cluster-wide | - | `as-is` cannot target pure Agnocast-only topics and works only for bridged topics. `record_agnocast` adds support for pure Agnocast-only topics, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise, these topics cannot be recorded. See [Bag Record](#bag-record) below. |
+| `ros2 bag record` | ✓ | ✓ `record_agnocast` | Cluster-wide | - | `record_agnocast` also makes waiting bridges start, wherever a discovery agent runs. See [Bag Record](#bag-record) below. |
 | `ros2 bag play` | ✓ | ✗ | — | - | Works as-is. Note that messages originally published by Agnocast publishers are replayed as ROS 2 (DDS) publishers. |
 | `ros2 bag info` | ✓ | ✗ | — | - | Operates on a stored bag file, independent of transport. |
 | `ros2 bag list` | ✓ | ✗ | — | - | Same as above. |
@@ -149,9 +152,9 @@ Component containers can load `agnocast::Node` subclasses; the container itself 
 |------|:-----:|---------|
 | `ros2 agnocast --version` / `-v` | Local host only | Print version information for Agnocast components installed on the host where the command is run (userland libraries and the loaded kernel module). |
 | `ros2 agnocast version` | Local host only | Same as `--version` (verb form). |
-| `ros2 agnocast generate-bridge-plugins` | Build-time | Generate a ROS 2 bridge plugin package for user message types. Operates on local source/install trees, not on any running system. |
+| `ros2 agnocast generate-bridge-plugins` | Build-time | Generate a bridge plugin package for service types. Operates on local source/install trees, not on any running system. |
 | `ros2 agnocast discovery-daemon-status` | Local IPC namespace | Check that the Agnocast discovery agent for the **current** IPC namespace and `ROS_DOMAIN_ID` is running and healthy. Exits non-zero if it is not. Add `-v` for per-check detail. |
-| `ros2 agnocast bridge-daemon-status` | Local IPC namespace | Check that the Agnocast bridge daemon process for the **current** IPC namespace is running and healthy. Exits non-zero if it is not. It counts the bridge daemons of every `ROS_DOMAIN_ID` in the namespace, so it reports `NG. Multiple bridge daemons are running.` when more than one domain has one. It also reports NG when the bridge is off or no Agnocast process has started one. Add `-v` for per-check detail. |
+| `ros2 agnocast bridge-daemon-status` | Local IPC namespace | Check that the Agnocast bridge daemon process for the **current** IPC namespace and `ROS_DOMAIN_ID` is running and healthy. Exits non-zero if it is not. It also reports NG when the bridge is off or no Agnocast process has started one. Add `-v` for per-check detail. |
 
 ---
 
@@ -284,7 +287,7 @@ QoS profile:
 
 #### Debug Mode
 
-By default, `ros2 topic info_agnocast` hides internal bridge nodes and endpoints to provide a cleaner view. To include these internal details, use the `--debug` or `-d` flag.
+By default, `ros2 topic info_agnocast` hides internal bridge nodes and endpoints to provide a cleaner view. To include these internal details, use the `--debug` or `-d` flag. The bridge also gets an Agnocast subscription once a ROS 2 subscriber exists.
 
 ```bash
 $ ros2 topic info_agnocast /my_topic -d
@@ -292,7 +295,7 @@ Type: agnocast_sample_interfaces/msg/DynamicSizeArray
 ROS 2 Publisher count: 1
 Agnocast Publisher count: 2
 ROS 2 Subscription count: 1
-Agnocast Subscription count: 2
+Agnocast Subscription count: 1
 ```
 
 You can combine `-d` with `-v` for full verbose output including bridge node details:
@@ -311,8 +314,8 @@ Endpoint type: PUBLISHER
 GID: 01.10.b2.d2.ef.55.13.0d.74.cc.0c.e6.00.00.16.03.00.00.00.00.00.00.00.00
 QoS profile:
   Reliability: RELIABLE
-  History (Depth): KEEP_LAST (10)
-  Durability: TRANSIENT_LOCAL
+  History (Depth): KEEP_LAST (1)
+  Durability: VOLATILE
   Lifespan: Infinite
   Deadline: Infinite
   Liveliness: AUTOMATIC
@@ -323,8 +326,8 @@ Node namespace: /
 Topic type: agnocast_sample_interfaces/msg/DynamicSizeArray
 Endpoint type: PUBLISHER (Agnocast enabled)
 QoS profile:
-  History (Depth): KEEP_LAST (10)
-  Durability: TRANSIENT_LOCAL
+  History (Depth): KEEP_LAST (1)
+  Durability: VOLATILE
 
 Node name: talker_node
 Node namespace: /
@@ -335,7 +338,7 @@ QoS profile:
   Durability: VOLATILE
 
 ROS 2 Subscription count: 1
-Agnocast Subscription count: 2
+Agnocast Subscription count: 1
 
 Node name: agnocast_bridge_node_4026531839_86050
 Node namespace: /
@@ -358,23 +361,15 @@ Endpoint type: SUBSCRIPTION (Agnocast enabled)
 QoS profile:
   History (Depth): KEEP_LAST (1)
   Durability: VOLATILE
-
-Node name: agnocast_bridge_node_4026531839_86050
-Node namespace: /
-Topic type: agnocast_sample_interfaces/msg/DynamicSizeArray
-Endpoint type: SUBSCRIPTION (Agnocast enabled)
-QoS profile:
-  History (Depth): KEEP_LAST (1)
-  Durability: VOLATILE
 ```
 
 ### Topic Echo
 
 `echo_agnocast` is an Agnocast extension of `ros2 topic echo`. It also works for standard ROS 2 topics.
 
-`echo_agnocast` works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same `ROS_DOMAIN_ID`); without a discovery agent, the message type of an Agnocast-only topic cannot be resolved.
+`echo_agnocast` works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same `ROS_DOMAIN_ID`); without a discovery agent, it cannot resolve the message type of a topic whose bridge waits for ROS 2.
 
-The command receives Agnocast messages through the [Bridge](../migration-guide/bridge.md), so it fails for Agnocast-only topics with `AGNOCAST_BRIDGE_MODE=off`. Use `--bridge-timeout SEC` (default: 10) to change how long it waits for the bridge. `hz_agnocast` and `delay_agnocast` work the same way.
+The command receives Agnocast messages through the [Bridge](../migration-guide/bridge.md), so it fails for Agnocast topics with `AGNOCAST_BRIDGE_MODE=off`. Use `--bridge-timeout SEC` (default: 10) to change how long it waits for the bridge. `hz_agnocast` and `delay_agnocast` work the same way.
 
 When the discovery agent is running:
 
@@ -391,7 +386,7 @@ data:
 [...]
 ```
 
-Without a discovery agent, the command exits with an error unless you pass the type explicitly (`ros2 topic echo_agnocast /my_topic std_msgs/msg/String`):
+Without a discovery agent, the command exits with an error for such a topic unless you pass the type explicitly (`ros2 topic echo_agnocast /my_topic std_msgs/msg/String`):
 
 ```bash
 $ ros2 topic echo_agnocast /my_topic
@@ -415,7 +410,7 @@ data: '<sequence type: int64, length: 128000>'
 
 `hz_agnocast` is an Agnocast extension of `ros2 topic hz`. It also works for standard ROS 2 topics.
 
-`hz_agnocast` works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same `ROS_DOMAIN_ID`); without a discovery agent, Agnocast-only topics cannot be observed.
+`hz_agnocast` works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same `ROS_DOMAIN_ID`); without a discovery agent, it cannot observe a topic whose bridge waits for ROS 2.
 
 When the discovery agent is running:
 
@@ -432,7 +427,7 @@ average rate: 9.977
 [...]
 ```
 
-Without a discovery agent, the command exits with an error:
+Without a discovery agent, the command exits with an error for such a topic:
 
 ```bash
 $ ros2 topic hz_agnocast /my_topic
@@ -460,7 +455,7 @@ average rate: 1.000
 
 `delay_agnocast` is an Agnocast extension of `ros2 topic delay`. It also works for standard ROS 2 topics.
 
-`delay_agnocast` works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same `ROS_DOMAIN_ID`); without a discovery agent, Agnocast-only topics cannot be observed.
+`delay_agnocast` works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same `ROS_DOMAIN_ID`); without a discovery agent, it cannot observe a topic whose bridge waits for ROS 2.
 
 When the discovery agent is running:
 
@@ -477,7 +472,7 @@ average delay: 0.001
 [...]
 ```
 
-Without a discovery agent, the command exits with an error:
+Without a discovery agent, the command exits with an error for such a topic:
 
 ```bash
 $ ros2 topic delay_agnocast /pose_chatter
@@ -565,7 +560,7 @@ The suffixes mean the same as in [Topic List](#topic-list): `(Agnocast enabled, 
 
 `record_agnocast` is an Agnocast extension of `ros2 bag record`. It continuously watches for Agnocast topics and automatically creates the corresponding bridge when they appear, making them recordable. It also works for standard ROS 2 topics.
 
-`record_agnocast` works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same `ROS_DOMAIN_ID`); without a discovery agent, Agnocast-only topics cannot be recorded (they are silently missed).
+`record_agnocast` works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same `ROS_DOMAIN_ID`); without a discovery agent, it silently misses a topic whose bridge waits for ROS 2.
 
 When the discovery agent is running:
 
@@ -598,7 +593,7 @@ Service:           0
 Service information: 
 ```
 
-Without a discovery agent, the command starts but records nothing for Agnocast-only topics (silently unobservable):
+Without a discovery agent, the command starts but records nothing for such topics:
 
 ```bash
 $ ros2 bag record_agnocast -o rosbag_output -e /my_*
