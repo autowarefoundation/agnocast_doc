@@ -1673,10 +1673,6 @@
 <p class="admonition-title">Warning</p>
 <p>Due to <a href="https://github.com/autowarefoundation/agnocast/issues/1263">autowarefoundation/agnocast#1263</a>, <code>CallbackIsolatedAgnocastExecutor</code> and <code>agnocast_component_container_cie</code> assume that all callback groups containing Agnocast callbacks are created before they are associated with the Executor by calling <code>add_node()</code> or <code>add_callback_group()</code>. If an Agnocast callback is added to a callback group after the callback group is associated with the Executor, the wrong executor type may be selected and the callback will not execute.</p>
 </div>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>In 2.4.1, <code>agnocast_component_container_cie</code> does not run Agnocast timers in a callback group that has no Agnocast subscription, service or client. Put such a timer in a group that has one, or run the node as a standalone executable with a CallbackIsolated executor.</p>
-</div>
 <h2 id="step-2-set-up-the-thread-configurator">Step 2: Set Up the Thread Configurator<a class="headerlink" href="#step-2-set-up-the-thread-configurator" title="Permanent link">#</a></h2>
 <h3 id="grant-capabilities">Grant capabilities<a class="headerlink" href="#grant-capabilities" title="Permanent link">#</a></h3>
 <p>These capabilities let the binary change the scheduling of any thread and bypass file permission checks, so limit execution to its owner and your primary group first. Run <code>setcap</code> last, because <code>chgrp</code> clears file capabilities.</p>
