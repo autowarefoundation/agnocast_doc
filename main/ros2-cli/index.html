@@ -589,7 +589,7 @@
   
     <li class="md-nav__item">
       <a href="../migration-guide/polling-subscriber/" class="md-nav__link">
-        Polling Subscriber
+        Take Subscription
       </a>
     </li>
   
@@ -1574,13 +1574,17 @@
 <li>how to use the Agnocast-specific commands (<code>ros2 topic list_agnocast</code>, <code>ros2 node info_agnocast</code>, …).</li>
 </ul>
 <h2 id="support-status-of-ros2-commands-for-agnocast">Support Status of ros2 Commands for Agnocast<a class="headerlink" href="#support-status-of-ros2-commands-for-agnocast" title="Permanent link">#</a></h2>
+<div class="admonition info">
+<p class="admonition-title">The tables assume the default Bridge settings</p>
+<p>The <a href="../migration-guide/bridge/">Bridge</a> shows every Agnocast topic and service on DDS from the start, so most standard commands work on them. With <code>AGNOCAST_BRIDGE_MODE=off</code>, the standard commands do not see them. With <code>wait_for_ros2: true</code> in the <a href="../migration-guide/bridge/#static-configuration">static configuration</a>, they see a topic or service only once its bridge exists.</p>
+</div>
 <p>This section enumerates the standard <code>ros2</code> CLI commands shipped with <code>ros2cli</code> (and related packages such as <code>ros2bag</code>, <code>ros2lifecycle</code>) and describes how they behave in an Agnocast environment.</p>
 <p>Columns used in the tables below:</p>
 <ul>
 <li><strong>Works as-is</strong> — whether the unmodified <code>ros2</code> command produces useful results for Agnocast endpoints.<ul>
 <li>✓ Works without modification (either the command does not depend on Agnocast semantics, or the information it needs is available on DDS).</li>
-<li>⚠ Works partially — typically, DDS-visible aspects (bridged topics, <code>rclcpp::Node</code>-based nodes that use Agnocast pub/sub, etc.) are reported correctly, but purely Agnocast-only endpoints are invisible.</li>
-<li>✗ Does not see Agnocast-only endpoints because Agnocast bypasses the RMW/DDS layer.</li>
+<li>⚠ Works partially — typically, DDS-visible aspects are reported correctly, but some Agnocast information is missing.</li>
+<li>✗ Does not work for Agnocast.</li>
 <li>N/A Not applicable (the command is Agnocast-specific and has no upstream <code>ros2</code> counterpart).</li>
 </ul>
 </li>
@@ -1619,10 +1623,10 @@
 </tr>
 <tr>
 <td><code>ros2 bag</code></td>
-<td align="center">⚠</td>
+<td align="center">✓</td>
 <td align="center">✓ (<code>record_agnocast</code>)</td>
 <td align="center">-</td>
-<td>Standard <code>ros2 bag record</code> works only when a bridge is already active; Agnocast-only topics are not captured without one. The <code>_agnocast</code> variant extends <code>record</code> with full Agnocast awareness. See §9.</td>
+<td>Standard <code>ros2 bag record</code> records Agnocast topics through the bridge. <code>record_agnocast</code> also makes waiting bridges start. See §9.</td>
 </tr>
 <tr>
 <td><code>ros2 component</code></td>
@@ -1678,14 +1682,14 @@
 <td align="center">⚠</td>
 <td align="center">✓ (<code>list_agnocast</code>, <code>info_agnocast</code>)</td>
 <td align="center">-</td>
-<td><code>as-is</code> sees <code>rclcpp::Node</code>-based nodes (including those that use Agnocast pub/sub); a pure <code>agnocast::Node</code> appears at most as a shadow node. Use the <code>_agnocast</code> verbs to include <code>agnocast::Node</code>. See §2.</td>
+<td><code>as-is</code> shows an <code>agnocast::Node</code> without its endpoints. Use the <code>_agnocast</code> verbs to see them. See §2.</td>
 </tr>
 <tr>
 <td><code>ros2 param</code></td>
-<td align="center">⚠</td>
+<td align="center">✓</td>
 <td align="center">✗</td>
 <td align="center">-</td>
-<td>Works against <code>agnocast::Node</code> while the bridge is on (the default), except <code>list</code> on Humble. See §5.</td>
+<td>Works against <code>agnocast::Node</code>. See §5.</td>
 </tr>
 <tr>
 <td><code>ros2 pkg</code></td>
@@ -1710,17 +1714,17 @@
 </tr>
 <tr>
 <td><code>ros2 service</code></td>
-<td align="center">⚠</td>
+<td align="center">✓</td>
 <td align="center">✗</td>
 <td align="center">TBD</td>
-<td>Agnocast services use internal shared-memory topics prefixed with <code>/AGNOCAST_SRV_*</code> and reach DDS only through the Agnocast-ROS 2 Bridge. See §4.</td>
+<td>Works against Agnocast services. See §4.</td>
 </tr>
 <tr>
 <td><code>ros2 topic</code></td>
 <td align="center">⚠</td>
 <td align="center">✓ (<code>list_agnocast</code>, <code>info_agnocast</code>, <code>echo_agnocast</code>, <code>hz_agnocast</code>, <code>delay_agnocast</code>)</td>
 <td align="center">-</td>
-<td>Standard <code>ros2 topic</code> verbs have limited visibility into Agnocast: pure Agnocast-only topics are invisible, and bridged topics are seen only from the DDS side. The <code>_agnocast</code> variants extend each verb with full Agnocast awareness. See §3.</td>
+<td>Works on Agnocast topics through the bridge, but <code>info</code> shows the bridge's endpoints instead of the Agnocast ones. The <code>_agnocast</code> variants show the Agnocast endpoints. See §3.</td>
 </tr>
 <tr>
 <td><code>ros2 agnocast</code></td>
@@ -1750,7 +1754,7 @@
 <td align="center">✓ <code>list_agnocast</code></td>
 <td align="center">Cluster-wide</td>
 <td align="center">-</td>
-<td><code>as-is</code> lists <code>rclcpp::Node</code>-based nodes; a pure <code>agnocast::Node</code> appears only as the endpoint-less shadow node that the bridge manager creates for its Agnocast services, and not at all with the bridge off. <code>list_agnocast</code> also lists <code>agnocast::Node</code> instances, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace. Supports <code>-a</code>, <code>-c</code>, and <code>-d</code>. Internal nodes — the <a href="../migration-guide/bridge/">Agnocast-ROS 2 Bridge</a> manager node (<code>agnocast_bridge_node_*</code>), the <a href="../callback-isolated-executor/">CIE (Callback Isolated Executor)</a> thread configurator (<code>/agnocast_cie_thread_configurator/*</code>), and the discovery agent (<code>agnocast_discovery_agent_*</code>) — are hidden by default and shown by both <code>-d</code> and <code>--all</code>/<code>-a</code>. <code>-c</code> counts the currently displayed set (internal nodes included only with <code>-d</code> or <code>-a</code>).</td>
+<td><code>as-is</code> also lists each <code>agnocast::Node</code>, as a shadow node that the bridge manager creates, but does not mark it. <code>list_agnocast</code> also lists <code>agnocast::Node</code> instances, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace. Supports <code>-a</code>, <code>-c</code>, and <code>-d</code>. Internal nodes — the <a href="../migration-guide/bridge/">Agnocast-ROS 2 Bridge</a> manager node (<code>agnocast_bridge_node_*</code>), the <a href="../callback-isolated-executor/">CIE (Callback Isolated Executor)</a> thread configurator (<code>/agnocast_cie_thread_configurator/*</code>), and the discovery agent (<code>agnocast_discovery_agent_*</code>) — are hidden by default and shown by both <code>-d</code> and <code>--all</code>/<code>-a</code>. <code>-c</code> counts the currently displayed set (internal nodes included only with <code>-d</code> or <code>-a</code>).</td>
 </tr>
 <tr>
 <td><code>ros2 node info</code></td>
@@ -1758,7 +1762,7 @@
 <td align="center">✓ <code>info_agnocast</code></td>
 <td align="center">Cluster-wide</td>
 <td align="center">-</td>
-<td><code>as-is</code> shows nothing for a pure <code>agnocast::Node</code> (at most its shadow node is in the graph), and does not label Agnocast publishers/subscribers on the nodes it can show. <code>info_agnocast</code> adds those Agnocast publishers/subscribers and bridge-status labels, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace.</td>
+<td><code>as-is</code> shows no endpoints for an <code>agnocast::Node</code>, and does not label Agnocast publishers/subscribers on the nodes it can show. <code>info_agnocast</code> adds those Agnocast publishers/subscribers and bridge-status labels, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace.</td>
 </tr>
 </tbody>
 </table>
@@ -1777,11 +1781,11 @@
 <tbody>
 <tr>
 <td><code>ros2 topic list</code></td>
-<td align="center">⚠</td>
+<td align="center">✓</td>
 <td align="center">✓ <code>list_agnocast</code></td>
 <td align="center">Cluster-wide</td>
 <td align="center">-</td>
-<td><code>as-is</code> lists only topics with DDS endpoints, so pure Agnocast-only topics are missing and bridged topics carry no Agnocast marking. <code>list_agnocast</code> adds Agnocast-only topics and tags Agnocast topics <code>(Agnocast enabled)</code> / <code>(Agnocast enabled, bridged)</code>, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace. Supports <code>-d</code> (includes internal topics under <code>/agnocast_cie_thread_configurator/</code>, currently <code>callback_group_info</code>) and <code>--spin-time SECONDS</code> (how long to wait for discovery). See <a href="#topic-list">Topic List</a> below.</td>
+<td><code>as-is</code> lists Agnocast topics without marking them. <code>list_agnocast</code> tags Agnocast topics <code>(Agnocast enabled)</code> / <code>(Agnocast enabled, bridged)</code>, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace. Supports <code>-d</code> (includes internal topics under <code>/agnocast_cie_thread_configurator/</code>, currently <code>callback_group_info</code>) and <code>--spin-time SECONDS</code> (how long to wait for discovery). See <a href="#topic-list">Topic List</a> below.</td>
 </tr>
 <tr>
 <td><code>ros2 topic info</code></td>
@@ -1789,15 +1793,15 @@
 <td align="center">✓ <code>info_agnocast</code></td>
 <td align="center">Cluster-wide</td>
 <td align="center">-</td>
-<td><code>as-is</code> cannot target a pure Agnocast-only topic (it is absent from <code>ros2 topic list</code>), and shows only DDS publishers/subscribers for bridged topics. <code>info_agnocast</code> adds Agnocast publisher/subscriber counts, QoS and message type, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace. Supports <code>-v</code> and <code>-d</code>. See <a href="#topic-info">Topic Info</a> below.</td>
+<td><code>as-is</code> shows only the DDS endpoints: for an Agnocast topic, those of the bridge. <code>info_agnocast</code> adds Agnocast publisher/subscriber counts, QoS and message type, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise only the current IPC namespace. Supports <code>-v</code> and <code>-d</code>. See <a href="#topic-info">Topic Info</a> below.</td>
 </tr>
 <tr>
 <td><code>ros2 topic echo</code></td>
-<td align="center">⚠</td>
+<td align="center">✓</td>
 <td align="center">✓ <code>echo_agnocast</code></td>
 <td align="center">Cluster-wide</td>
 <td align="center">-</td>
-<td><code>as-is</code> cannot target pure Agnocast-only topics and works only for bridged topics. <code>echo_agnocast</code> adds support for pure Agnocast-only topics, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise, these topics cannot be observed. See <a href="#topic-echo">Topic Echo</a> below.</td>
+<td><code>echo_agnocast</code> also makes a waiting bridge start. See <a href="#topic-echo">Topic Echo</a> below.</td>
 </tr>
 <tr>
 <td><code>ros2 topic pub</code></td>
@@ -1805,52 +1809,52 @@
 <td align="center">✗</td>
 <td align="center">—</td>
 <td align="center">TBD</td>
-<td>Publishes via DDS, so messages reach Agnocast subscribers only via the bridge. The <code>--wait-matching-subscriptions</code> option does <strong>not</strong> work correctly for Agnocast subscribers — DDS discovery counts only the bridge-side DDS subscription (if any), not the Agnocast subscribers behind it.</td>
+<td>Messages reach Agnocast subscribers through the bridge. The <code>--wait-matching-subscriptions</code> option does <strong>not</strong> work correctly for Agnocast subscribers — DDS discovery counts only the bridge's subscription, not the Agnocast subscribers behind it.</td>
 </tr>
 <tr>
 <td><code>ros2 topic hz</code></td>
-<td align="center">⚠</td>
+<td align="center">✓</td>
 <td align="center">✓ <code>hz_agnocast</code></td>
 <td align="center">Cluster-wide</td>
 <td align="center">-</td>
-<td><code>as-is</code> cannot target pure Agnocast-only topics and works only for bridged topics. <code>hz_agnocast</code> adds support for pure Agnocast-only topics, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise, these topics cannot be observed. See <a href="#topic-hz">Topic Hz</a> below.</td>
+<td><code>hz_agnocast</code> also makes a waiting bridge start. See <a href="#topic-hz">Topic Hz</a> below.</td>
 </tr>
 <tr>
 <td><code>ros2 topic bw</code></td>
-<td align="center">✗</td>
+<td align="center">✓</td>
 <td align="center">✗</td>
 <td align="center">—</td>
-<td align="center">TBD</td>
-<td>Requires subscribing to the topic.</td>
+<td align="center">-</td>
+<td>Measures the messages that the bridge sends to DDS.</td>
 </tr>
 <tr>
 <td><code>ros2 topic delay</code></td>
-<td align="center">⚠</td>
+<td align="center">✓</td>
 <td align="center">✓ <code>delay_agnocast</code></td>
 <td align="center">Cluster-wide</td>
 <td align="center">-</td>
-<td><code>as-is</code> cannot target pure Agnocast-only topics and works only for bridged topics. <code>delay_agnocast</code> adds support for pure Agnocast-only topics, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise, these topics cannot be observed. See <a href="#topic-delay">Topic Delay</a> below.</td>
+<td><code>delay_agnocast</code> also makes a waiting bridge start. See <a href="#topic-delay">Topic Delay</a> below.</td>
 </tr>
 <tr>
 <td><code>ros2 topic type</code></td>
-<td align="center">⚠</td>
+<td align="center">✓</td>
 <td align="center">✗</td>
 <td align="center">—</td>
-<td align="center">No</td>
-<td>Resolves a topic's message type via the DDS graph, which works for bridged topics (their DDS endpoints carry the type). No Agnocast <code>type</code> verb is planned, but <code>ros2 topic info_agnocast &lt;topic&gt;</code> now reports the type of a pure Agnocast-only topic when a discovery agent is running, showing <code>&lt;UNKNOWN&gt;</code> only if none has reported one.</td>
+<td align="center">-</td>
+<td>Works through the bridge.</td>
 </tr>
 <tr>
 <td><code>ros2 topic find</code></td>
-<td align="center">⚠</td>
+<td align="center">✓</td>
 <td align="center">✗</td>
 <td align="center">—</td>
-<td align="center">No</td>
-<td>Lists topics of a given type via the DDS graph. Same constraint as <code>type</code>: bridged topics are findable; pure Agnocast-only topics are not, because no type→name index exists on the Agnocast side.</td>
+<td align="center">-</td>
+<td>Same as above.</td>
 </tr>
 </tbody>
 </table>
 <h3 id="4-ros2-service-verbs">4. <code>ros2 service</code> verbs<a class="headerlink" href="#4-ros2-service-verbs" title="Permanent link">#</a></h3>
-<p>Agnocast services reach DDS only through the <a href="../migration-guide/bridge/">Agnocast-ROS 2 Bridge</a>, which is on by default. The bridge exposes an Agnocast service on DDS only while a ROS 2 client for it exists. With <code>AGNOCAST_BRIDGE_MODE=off</code>, Agnocast services are not visible on DDS.</p>
+<p>Agnocast services reach DDS only through the <a href="../migration-guide/bridge/">Agnocast-ROS 2 Bridge</a>, which is on by default and exposes every Agnocast service as soon as the service exists. With <code>AGNOCAST_BRIDGE_MODE=off</code>, Agnocast services are not visible on DDS.</p>
 <table>
 <thead>
 <tr>
@@ -1864,10 +1868,10 @@
 <tbody>
 <tr>
 <td><code>ros2 service list</code> / <code>type</code> / <code>find</code> / <code>info</code></td>
-<td align="center">⚠</td>
+<td align="center">✓</td>
 <td align="center">✗</td>
-<td align="center">TBD</td>
-<td>An Agnocast service is visible only while its bridge exists.</td>
+<td align="center">-</td>
+<td></td>
 </tr>
 <tr>
 <td><code>ros2 service call</code></td>
@@ -1886,7 +1890,7 @@
 </tbody>
 </table>
 <h3 id="5-ros2-param-verbs">5. <code>ros2 param</code> verbs<a class="headerlink" href="#5-ros2-param-verbs" title="Permanent link">#</a></h3>
-<p><code>agnocast::Node</code> instantiates a <code>ParameterService</code> during construction. Its services are Agnocast services, which the <a href="../migration-guide/bridge/">Agnocast-ROS 2 Bridge</a> exposes to DDS on demand, so while the bridge is on (the default) the standard <code>ros2 param</code> verbs, except <code>list</code> on Humble, operate on <code>agnocast::Node</code> as on <code>rclcpp::Node</code>. With <code>AGNOCAST_BRIDGE_MODE=off</code> they cannot reach an <code>agnocast::Node</code>. No Agnocast-specific verb is needed.</p>
+<p><code>agnocast::Node</code> instantiates a <code>ParameterService</code> during construction. Its services are Agnocast services, which the <a href="../migration-guide/bridge/">Agnocast-ROS 2 Bridge</a> exposes to DDS, so while the bridge is on (the default) the standard <code>ros2 param</code> verbs operate on <code>agnocast::Node</code> as on <code>rclcpp::Node</code>. With <code>AGNOCAST_BRIDGE_MODE=off</code> they cannot reach an <code>agnocast::Node</code>. No Agnocast-specific verb is needed.</p>
 <table>
 <thead>
 <tr>
@@ -1900,17 +1904,17 @@
 <tbody>
 <tr>
 <td><code>ros2 param list</code></td>
-<td align="center">⚠</td>
+<td align="center">✓</td>
 <td align="center">✗</td>
 <td align="center">-</td>
-<td>On Humble, leaves out the parameters of an <code>agnocast::Node</code>, because it only asks nodes whose parameter services are already visible on DDS. Use <code>ros2 param dump &lt;node&gt;</code> instead.</td>
+<td>Works for both <code>rclcpp::Node</code> and <code>agnocast::Node</code>.</td>
 </tr>
 <tr>
 <td><code>ros2 param get</code></td>
 <td align="center">✓</td>
 <td align="center">✗</td>
 <td align="center">-</td>
-<td>Works for both <code>rclcpp::Node</code> and <code>agnocast::Node</code>.</td>
+<td>Same as above.</td>
 </tr>
 <tr>
 <td><code>ros2 param set</code></td>
@@ -2086,7 +2090,7 @@
 </tbody>
 </table>
 <h3 id="9-ros2-bag-verbs">9. <code>ros2 bag</code> verbs<a class="headerlink" href="#9-ros2-bag-verbs" title="Permanent link">#</a></h3>
-<p><code>ros2 bag record</code> captures DDS traffic only; Agnocast-only topics live in shared memory and are not captured unless the Agnocast↔ROS 2 bridge is active. <code>record_agnocast</code> watches for Agnocast topics and automatically creates the required bridges, making them visible to DDS and therefore recordable.</p>
+<p><code>ros2 bag record</code> captures DDS traffic, which includes Agnocast topics while the bridge is on. <code>record_agnocast</code> also watches for Agnocast topics whose bridge waits for a ROS 2 endpoint, and makes the bridge start.</p>
 <table>
 <thead>
 <tr>
@@ -2101,11 +2105,11 @@
 <tbody>
 <tr>
 <td><code>ros2 bag record</code></td>
-<td align="center">⚠</td>
+<td align="center">✓</td>
 <td align="center">✓ <code>record_agnocast</code></td>
 <td align="center">Cluster-wide</td>
 <td align="center">-</td>
-<td><code>as-is</code> cannot target pure Agnocast-only topics and works only for bridged topics. <code>record_agnocast</code> adds support for pure Agnocast-only topics, wherever a discovery agent runs (across IPC namespaces and ECUs); otherwise, these topics cannot be recorded. See <a href="#bag-record">Bag Record</a> below.</td>
+<td><code>record_agnocast</code> also makes waiting bridges start, wherever a discovery agent runs. See <a href="#bag-record">Bag Record</a> below.</td>
 </tr>
 <tr>
 <td><code>ros2 bag play</code></td>
@@ -2181,7 +2185,7 @@
 <tr>
 <td><code>ros2 agnocast generate-bridge-plugins</code></td>
 <td align="center">Build-time</td>
-<td>Generate a ROS 2 bridge plugin package for user message types. Operates on local source/install trees, not on any running system.</td>
+<td>Generate a bridge plugin package for service types. Operates on local source/install trees, not on any running system.</td>
 </tr>
 <tr>
 <td><code>ros2 agnocast discovery-daemon-status</code></td>
@@ -2191,7 +2195,7 @@
 <tr>
 <td><code>ros2 agnocast bridge-daemon-status</code></td>
 <td align="center">Local IPC namespace</td>
-<td>Check that the Agnocast bridge daemon process for the <strong>current</strong> IPC namespace is running and healthy. Exits non-zero if it is not. It counts the bridge daemons of every <code>ROS_DOMAIN_ID</code> in the namespace, so it reports <code>NG. Multiple bridge daemons are running.</code> when more than one domain has one. It also reports NG when the bridge is off or no Agnocast process has started one. Add <code>-v</code> for per-check detail.</td>
+<td>Check that the Agnocast bridge daemon process for the <strong>current</strong> IPC namespace and <code>ROS_DOMAIN_ID</code> is running and healthy. Exits non-zero if it is not. It also reports NG when the bridge is off or no Agnocast process has started one. Add <code>-v</code> for per-check detail.</td>
 </tr>
 </tbody>
 </table>
@@ -2346,13 +2350,13 @@ QoS<span class="w"> </span>profile:
 <span class="w">  </span>Durability:<span class="w"> </span>VOLATILE
 </code></pre></div>
 <h4 id="debug-mode_1">Debug Mode<a class="headerlink" href="#debug-mode_1" title="Permanent link">#</a></h4>
-<p>By default, <code>ros2 topic info_agnocast</code> hides internal bridge nodes and endpoints to provide a cleaner view. To include these internal details, use the <code>--debug</code> or <code>-d</code> flag.</p>
+<p>By default, <code>ros2 topic info_agnocast</code> hides internal bridge nodes and endpoints to provide a cleaner view. To include these internal details, use the <code>--debug</code> or <code>-d</code> flag. The bridge also gets an Agnocast subscription once a ROS 2 subscriber exists.</p>
 <div class="highlight"><pre><span></span><code>$<span class="w"> </span>ros2<span class="w"> </span>topic<span class="w"> </span>info_agnocast<span class="w"> </span>/my_topic<span class="w"> </span>-d
 Type:<span class="w"> </span>agnocast_sample_interfaces/msg/DynamicSizeArray
 ROS<span class="w"> </span><span class="m">2</span><span class="w"> </span>Publisher<span class="w"> </span>count:<span class="w"> </span><span class="m">1</span>
 Agnocast<span class="w"> </span>Publisher<span class="w"> </span>count:<span class="w"> </span><span class="m">2</span>
 ROS<span class="w"> </span><span class="m">2</span><span class="w"> </span>Subscription<span class="w"> </span>count:<span class="w"> </span><span class="m">1</span>
-Agnocast<span class="w"> </span>Subscription<span class="w"> </span>count:<span class="w"> </span><span class="m">2</span>
+Agnocast<span class="w"> </span>Subscription<span class="w"> </span>count:<span class="w"> </span><span class="m">1</span>
 </code></pre></div>
 <p>You can combine <code>-d</code> with <code>-v</code> for full verbose output including bridge node details:</p>
 <div class="highlight"><pre><span></span><code>$<span class="w"> </span>ros2<span class="w"> </span>topic<span class="w"> </span>info_agnocast<span class="w"> </span>/my_topic<span class="w"> </span>-v<span class="w"> </span>-d
@@ -2368,8 +2372,8 @@ Endpoint<span class="w"> </span>type:<span class="w"> </span>PUBLISHER
 GID:<span class="w"> </span><span class="m">01</span>.10.b2.d2.ef.55.13.0d.74.cc.0c.e6.00.00.16.03.00.00.00.00.00.00.00.00
 QoS<span class="w"> </span>profile:
 <span class="w">  </span>Reliability:<span class="w"> </span>RELIABLE
-<span class="w">  </span>History<span class="w"> </span><span class="o">(</span>Depth<span class="o">)</span>:<span class="w"> </span>KEEP_LAST<span class="w"> </span><span class="o">(</span><span class="m">10</span><span class="o">)</span>
-<span class="w">  </span>Durability:<span class="w"> </span>TRANSIENT_LOCAL
+<span class="w">  </span>History<span class="w"> </span><span class="o">(</span>Depth<span class="o">)</span>:<span class="w"> </span>KEEP_LAST<span class="w"> </span><span class="o">(</span><span class="m">1</span><span class="o">)</span>
+<span class="w">  </span>Durability:<span class="w"> </span>VOLATILE
 <span class="w">  </span>Lifespan:<span class="w"> </span>Infinite
 <span class="w">  </span>Deadline:<span class="w"> </span>Infinite
 <span class="w">  </span>Liveliness:<span class="w"> </span>AUTOMATIC
@@ -2380,8 +2384,8 @@ Node<span class="w"> </span>namespace:<span class="w"> </span>/
 Topic<span class="w"> </span>type:<span class="w"> </span>agnocast_sample_interfaces/msg/DynamicSizeArray
 Endpoint<span class="w"> </span>type:<span class="w"> </span>PUBLISHER<span class="w"> </span><span class="o">(</span>Agnocast<span class="w"> </span>enabled<span class="o">)</span>
 QoS<span class="w"> </span>profile:
-<span class="w">  </span>History<span class="w"> </span><span class="o">(</span>Depth<span class="o">)</span>:<span class="w"> </span>KEEP_LAST<span class="w"> </span><span class="o">(</span><span class="m">10</span><span class="o">)</span>
-<span class="w">  </span>Durability:<span class="w"> </span>TRANSIENT_LOCAL
+<span class="w">  </span>History<span class="w"> </span><span class="o">(</span>Depth<span class="o">)</span>:<span class="w"> </span>KEEP_LAST<span class="w"> </span><span class="o">(</span><span class="m">1</span><span class="o">)</span>
+<span class="w">  </span>Durability:<span class="w"> </span>VOLATILE
 
 Node<span class="w"> </span>name:<span class="w"> </span>talker_node
 Node<span class="w"> </span>namespace:<span class="w"> </span>/
@@ -2392,7 +2396,7 @@ QoS<span class="w"> </span>profile:
 <span class="w">  </span>Durability:<span class="w"> </span>VOLATILE
 
 ROS<span class="w"> </span><span class="m">2</span><span class="w"> </span>Subscription<span class="w"> </span>count:<span class="w"> </span><span class="m">1</span>
-Agnocast<span class="w"> </span>Subscription<span class="w"> </span>count:<span class="w"> </span><span class="m">2</span>
+Agnocast<span class="w"> </span>Subscription<span class="w"> </span>count:<span class="w"> </span><span class="m">1</span>
 
 Node<span class="w"> </span>name:<span class="w"> </span>agnocast_bridge_node_4026531839_86050
 Node<span class="w"> </span>namespace:<span class="w"> </span>/
@@ -2415,19 +2419,11 @@ Endpoint<span class="w"> </span>type:<span class="w"> </span>SUBSCRIPTION<span c
 QoS<span class="w"> </span>profile:
 <span class="w">  </span>History<span class="w"> </span><span class="o">(</span>Depth<span class="o">)</span>:<span class="w"> </span>KEEP_LAST<span class="w"> </span><span class="o">(</span><span class="m">1</span><span class="o">)</span>
 <span class="w">  </span>Durability:<span class="w"> </span>VOLATILE
-
-Node<span class="w"> </span>name:<span class="w"> </span>agnocast_bridge_node_4026531839_86050
-Node<span class="w"> </span>namespace:<span class="w"> </span>/
-Topic<span class="w"> </span>type:<span class="w"> </span>agnocast_sample_interfaces/msg/DynamicSizeArray
-Endpoint<span class="w"> </span>type:<span class="w"> </span>SUBSCRIPTION<span class="w"> </span><span class="o">(</span>Agnocast<span class="w"> </span>enabled<span class="o">)</span>
-QoS<span class="w"> </span>profile:
-<span class="w">  </span>History<span class="w"> </span><span class="o">(</span>Depth<span class="o">)</span>:<span class="w"> </span>KEEP_LAST<span class="w"> </span><span class="o">(</span><span class="m">1</span><span class="o">)</span>
-<span class="w">  </span>Durability:<span class="w"> </span>VOLATILE
 </code></pre></div>
 <h3 id="topic-echo">Topic Echo<a class="headerlink" href="#topic-echo" title="Permanent link">#</a></h3>
 <p><code>echo_agnocast</code> is an Agnocast extension of <code>ros2 topic echo</code>. It also works for standard ROS 2 topics.</p>
-<p><code>echo_agnocast</code> works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same <code>ROS_DOMAIN_ID</code>); without a discovery agent, the message type of an Agnocast-only topic cannot be resolved.</p>
-<p>The command receives Agnocast messages through the <a href="../migration-guide/bridge/">Bridge</a>, so it fails for Agnocast-only topics with <code>AGNOCAST_BRIDGE_MODE=off</code>. Use <code>--bridge-timeout SEC</code> (default: 10) to change how long it waits for the bridge. <code>hz_agnocast</code> and <code>delay_agnocast</code> work the same way.</p>
+<p><code>echo_agnocast</code> works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same <code>ROS_DOMAIN_ID</code>); without a discovery agent, it cannot resolve the message type of a topic whose bridge waits for ROS 2.</p>
+<p>The command receives Agnocast messages through the <a href="../migration-guide/bridge/">Bridge</a>, so it fails for Agnocast topics with <code>AGNOCAST_BRIDGE_MODE=off</code>. Use <code>--bridge-timeout SEC</code> (default: 10) to change how long it waits for the bridge. <code>hz_agnocast</code> and <code>delay_agnocast</code> work the same way.</p>
 <p>When the discovery agent is running:</p>
 <div class="highlight"><pre><span></span><code>$<span class="w"> </span>ros2<span class="w"> </span>topic<span class="w"> </span>echo_agnocast<span class="w"> </span>/my_topic
 <span class="o">[</span>*<span class="o">]</span><span class="w"> </span>Triggering<span class="w"> </span>A2R<span class="w"> </span>bridge<span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s1">&#39;/my_topic&#39;</span>.<span class="w"> </span>This<span class="w"> </span>may<span class="w"> </span>take<span class="w"> </span>a<span class="w"> </span>few<span class="w"> </span>seconds...
@@ -2440,7 +2436,7 @@ data:
 -<span class="w"> </span><span class="m">873</span>
 <span class="o">[</span>...<span class="o">]</span>
 </code></pre></div>
-<p>Without a discovery agent, the command exits with an error unless you pass the type explicitly (<code>ros2 topic echo_agnocast /my_topic std_msgs/msg/String</code>):</p>
+<p>Without a discovery agent, the command exits with an error for such a topic unless you pass the type explicitly (<code>ros2 topic echo_agnocast /my_topic std_msgs/msg/String</code>):</p>
 <div class="highlight"><pre><span></span><code>$<span class="w"> </span>ros2<span class="w"> </span>topic<span class="w"> </span>echo_agnocast<span class="w"> </span>/my_topic
 <span class="o">[</span>*<span class="o">]</span><span class="w"> </span>Triggering<span class="w"> </span>A2R<span class="w"> </span>bridge<span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s1">&#39;/my_topic&#39;</span>.<span class="w"> </span>This<span class="w"> </span>may<span class="w"> </span>take<span class="w"> </span>a<span class="w"> </span>few<span class="w"> </span>seconds...
 NOTE:<span class="w"> </span>no<span class="w"> </span>/_agnocast_discovery<span class="w"> </span>agent<span class="w"> </span>visible<span class="p">;</span><span class="w"> </span>showing<span class="w"> </span><span class="nb">local</span><span class="w"> </span>NS<span class="w"> </span>only<span class="w"> </span>via<span class="w"> </span>ioctl.<span class="w"> </span>Start<span class="w"> </span>one<span class="w"> </span>with<span class="w"> </span><span class="sb">`</span>ros2<span class="w"> </span>run<span class="w"> </span>ros2agnocast_discovery_agent<span class="w"> </span>agnocast_discovery_agent<span class="sb">`</span><span class="w"> </span>to<span class="w"> </span>see<span class="w"> </span>other<span class="w"> </span>NSes<span class="w"> </span>/<span class="w"> </span>ECUs.
@@ -2456,7 +2452,7 @@ data:<span class="w"> </span><span class="s1">&#39;&lt;sequence type: int64, len
 </code></pre></div>
 <h3 id="topic-hz">Topic Hz<a class="headerlink" href="#topic-hz" title="Permanent link">#</a></h3>
 <p><code>hz_agnocast</code> is an Agnocast extension of <code>ros2 topic hz</code>. It also works for standard ROS 2 topics.</p>
-<p><code>hz_agnocast</code> works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same <code>ROS_DOMAIN_ID</code>); without a discovery agent, Agnocast-only topics cannot be observed.</p>
+<p><code>hz_agnocast</code> works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same <code>ROS_DOMAIN_ID</code>); without a discovery agent, it cannot observe a topic whose bridge waits for ROS 2.</p>
 <p>When the discovery agent is running:</p>
 <div class="highlight"><pre><span></span><code>$<span class="w"> </span>ros2<span class="w"> </span>topic<span class="w"> </span>hz_agnocast<span class="w"> </span>/my_topic
 <span class="o">[</span>*<span class="o">]</span><span class="w"> </span>Triggering<span class="w"> </span>A2R<span class="w"> </span>bridge<span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s1">&#39;/my_topic&#39;</span>.<span class="w"> </span>This<span class="w"> </span>may<span class="w"> </span>take<span class="w"> </span>a<span class="w"> </span>few<span class="w"> </span>seconds...
@@ -2469,7 +2465,7 @@ average<span class="w"> </span>rate:<span class="w"> </span><span class="m">9</s
 <span class="w">        </span>min:<span class="w"> </span><span class="m">0</span>.052s<span class="w"> </span>max:<span class="w"> </span><span class="m">0</span>.103s<span class="w"> </span>std<span class="w"> </span>dev:<span class="w"> </span><span class="m">0</span>.00878s<span class="w"> </span>window:<span class="w"> </span><span class="m">32</span>
 <span class="o">[</span>...<span class="o">]</span>
 </code></pre></div>
-<p>Without a discovery agent, the command exits with an error:</p>
+<p>Without a discovery agent, the command exits with an error for such a topic:</p>
 <div class="highlight"><pre><span></span><code>$<span class="w"> </span>ros2<span class="w"> </span>topic<span class="w"> </span>hz_agnocast<span class="w"> </span>/my_topic
 <span class="o">[</span>*<span class="o">]</span><span class="w"> </span>Triggering<span class="w"> </span>A2R<span class="w"> </span>bridge<span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s1">&#39;/my_topic&#39;</span>.<span class="w"> </span>This<span class="w"> </span>may<span class="w"> </span>take<span class="w"> </span>a<span class="w"> </span>few<span class="w"> </span>seconds...
 NOTE:<span class="w"> </span>no<span class="w"> </span>/_agnocast_discovery<span class="w"> </span>agent<span class="w"> </span>visible<span class="p">;</span><span class="w"> </span>showing<span class="w"> </span><span class="nb">local</span><span class="w"> </span>NS<span class="w"> </span>only<span class="w"> </span>via<span class="w"> </span>ioctl.<span class="w"> </span>Start<span class="w"> </span>one<span class="w"> </span>with<span class="w"> </span><span class="sb">`</span>ros2<span class="w"> </span>run<span class="w"> </span>ros2agnocast_discovery_agent<span class="w"> </span>agnocast_discovery_agent<span class="sb">`</span><span class="w"> </span>to<span class="w"> </span>see<span class="w"> </span>other<span class="w"> </span>NSes<span class="w"> </span>/<span class="w"> </span>ECUs.
@@ -2489,7 +2485,7 @@ average<span class="w"> </span>rate:<span class="w"> </span><span class="m">1</s
 </code></pre></div>
 <h3 id="topic-delay">Topic Delay<a class="headerlink" href="#topic-delay" title="Permanent link">#</a></h3>
 <p><code>delay_agnocast</code> is an Agnocast extension of <code>ros2 topic delay</code>. It also works for standard ROS 2 topics.</p>
-<p><code>delay_agnocast</code> works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same <code>ROS_DOMAIN_ID</code>); without a discovery agent, Agnocast-only topics cannot be observed.</p>
+<p><code>delay_agnocast</code> works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same <code>ROS_DOMAIN_ID</code>); without a discovery agent, it cannot observe a topic whose bridge waits for ROS 2.</p>
 <p>When the discovery agent is running:</p>
 <div class="highlight"><pre><span></span><code>$<span class="w"> </span>ros2<span class="w"> </span>topic<span class="w"> </span>delay_agnocast<span class="w"> </span>/pose_chatter
 <span class="o">[</span>*<span class="o">]</span><span class="w"> </span>Triggering<span class="w"> </span>A2R<span class="w"> </span>bridge<span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s1">&#39;/pose_chatter&#39;</span>.<span class="w"> </span>This<span class="w"> </span>may<span class="w"> </span>take<span class="w"> </span>a<span class="w"> </span>few<span class="w"> </span>seconds...
@@ -2502,7 +2498,7 @@ average<span class="w"> </span>delay:<span class="w"> </span><span class="m">0</
 <span class="w">        </span>min:<span class="w"> </span><span class="m">0</span>.001s<span class="w"> </span>max:<span class="w"> </span><span class="m">0</span>.001s<span class="w"> </span>std<span class="w"> </span>dev:<span class="w"> </span><span class="m">0</span>.00012s<span class="w"> </span>window:<span class="w"> </span><span class="m">5</span>
 <span class="o">[</span>...<span class="o">]</span>
 </code></pre></div>
-<p>Without a discovery agent, the command exits with an error:</p>
+<p>Without a discovery agent, the command exits with an error for such a topic:</p>
 <div class="highlight"><pre><span></span><code>$<span class="w"> </span>ros2<span class="w"> </span>topic<span class="w"> </span>delay_agnocast<span class="w"> </span>/pose_chatter
 <span class="o">[</span>*<span class="o">]</span><span class="w"> </span>Triggering<span class="w"> </span>A2R<span class="w"> </span>bridge<span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s1">&#39;/pose_chatter&#39;</span>.<span class="w"> </span>This<span class="w"> </span>may<span class="w"> </span>take<span class="w"> </span>a<span class="w"> </span>few<span class="w"> </span>seconds...
 NOTE:<span class="w"> </span>no<span class="w"> </span>/_agnocast_discovery<span class="w"> </span>agent<span class="w"> </span>visible<span class="p">;</span><span class="w"> </span>showing<span class="w"> </span><span class="nb">local</span><span class="w"> </span>NS<span class="w"> </span>only<span class="w"> </span>via<span class="w"> </span>ioctl.<span class="w"> </span>Start<span class="w"> </span>one<span class="w"> </span>with<span class="w"> </span><span class="sb">`</span>ros2<span class="w"> </span>run<span class="w"> </span>ros2agnocast_discovery_agent<span class="w"> </span>agnocast_discovery_agent<span class="sb">`</span><span class="w"> </span>to<span class="w"> </span>see<span class="w"> </span>other<span class="w"> </span>NSes<span class="w"> </span>/<span class="w"> </span>ECUs.
@@ -2564,7 +2560,7 @@ average<span class="w"> </span>delay:<span class="w"> </span><span class="m">0</
 <p>The suffixes mean the same as in <a href="#topic-list">Topic List</a>: <code>(Agnocast enabled, bridged)</code> when every bridge the topic needs is running, <code>(Agnocast enabled)</code> when it needs none, and <code>(WARN: one or more necessary bridges are not running)</code> when a needed bridge is missing. This lets you check each topic's connectivity from the node's perspective. Agnocast services are always shown with the type <code>&lt;UNKNOWN&gt;</code>.</p>
 <h3 id="bag-record">Bag Record<a class="headerlink" href="#bag-record" title="Permanent link">#</a></h3>
 <p><code>record_agnocast</code> is an Agnocast extension of <code>ros2 bag record</code>. It continuously watches for Agnocast topics and automatically creates the corresponding bridge when they appear, making them recordable. It also works for standard ROS 2 topics.</p>
-<p><code>record_agnocast</code> works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same <code>ROS_DOMAIN_ID</code>); without a discovery agent, Agnocast-only topics cannot be recorded (they are silently missed).</p>
+<p><code>record_agnocast</code> works cluster-wide wherever a discovery agent runs (across IPC namespaces and ECUs on the same <code>ROS_DOMAIN_ID</code>); without a discovery agent, it silently misses a topic whose bridge waits for ROS 2.</p>
 <p>When the discovery agent is running:</p>
 <div class="highlight"><pre><span></span><code>$<span class="w"> </span>ros2<span class="w"> </span>bag<span class="w"> </span>record_agnocast<span class="w"> </span>-o<span class="w"> </span>rosbag_output<span class="w"> </span>-e<span class="w"> </span>/my_*
 <span class="o">[</span>INFO<span class="w"> </span><span class="m">1781059372</span>.244129306<span class="o">]</span><span class="w"> </span><span class="o">[</span>rosbag2_recorder<span class="o">]</span>:<span class="w"> </span>Press<span class="w"> </span>SPACE<span class="w"> </span><span class="k">for</span><span class="w"> </span>pausing/resuming<span class="w"> </span><span class="o">(</span>RecorderImpl<span class="o">()</span><span class="w"> </span>at<span class="w"> </span>./src/rosbag2_transport/recorder.cpp:223<span class="o">)</span>
@@ -2593,7 +2589,7 @@ Topic<span class="w"> </span>information:<span class="w"> </span>Topic:<span cla
 Service:<span class="w">           </span><span class="m">0</span>
 Service<span class="w"> </span>information:<span class="w"> </span>
 </code></pre></div>
-<p>Without a discovery agent, the command starts but records nothing for Agnocast-only topics (silently unobservable):</p>
+<p>Without a discovery agent, the command starts but records nothing for such topics:</p>
 <div class="highlight"><pre><span></span><code>$<span class="w"> </span>ros2<span class="w"> </span>bag<span class="w"> </span>record_agnocast<span class="w"> </span>-o<span class="w"> </span>rosbag_output<span class="w"> </span>-e<span class="w"> </span>/my_*
 <span class="o">[</span>INFO<span class="w"> </span><span class="m">1781059455</span>.269319259<span class="o">]</span><span class="w"> </span><span class="o">[</span>rosbag2_recorder<span class="o">]</span>:<span class="w"> </span>Press<span class="w"> </span>SPACE<span class="w"> </span><span class="k">for</span><span class="w"> </span>pausing/resuming<span class="w"> </span><span class="o">(</span>RecorderImpl<span class="o">()</span><span class="w"> </span>at<span class="w"> </span>./src/rosbag2_transport/recorder.cpp:223<span class="o">)</span>
 <span class="o">[</span>INFO<span class="w"> </span><span class="m">1781059455</span>.269340122<span class="o">]</span><span class="w"> </span><span class="o">[</span>rosbag2_recorder<span class="o">]</span>:<span class="w"> </span>Event<span class="w"> </span>publisher<span class="w"> </span>thread:<span class="w"> </span>Started<span class="w"> </span><span class="o">(</span>event_publisher_thread_main<span class="o">()</span><span class="w"> </span>at<span class="w"> </span>./src/rosbag2_transport/recorder_event_notifier_impl.hpp:169<span class="o">)</span>

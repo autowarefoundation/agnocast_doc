@@ -589,7 +589,7 @@
   
     <li class="md-nav__item">
       <a href="../../migration-guide/polling-subscriber/" class="md-nav__link">
-        Polling Subscriber
+        Take Subscription
       </a>
     </li>
   
@@ -1689,7 +1689,7 @@
 <p>A CallbackGroup that the code names with <code>agnocast::set_callback_group_name()</code> gets an <code>id</code> made of the node name and that name. This <code>id</code> stays the same when the callbacks of the CallbackGroup change. See <a href="../integration-guide/#give-a-callbackgroup-a-stable-id">Give a CallbackGroup a Stable ID</a>.</p>
 <div class="highlight"><pre><span></span><code>/&lt;node_name&gt;@Name(&lt;name&gt;)
 </code></pre></div>
-<p>The <code>id</code> of a CallbackGroup that the <a href="../../migration-guide/bridge/">Bridge</a> makes also has <code>@BridgeR2A</code> (ROS 2 to Agnocast) or <code>@BridgeA2R</code> (Agnocast to ROS 2) after its callbacks. For a topic, the QoS follows, for example <code>@Depth10@Volatile@Reliable</code>.</p>
+<p>The <code>id</code> of a CallbackGroup that the <a href="../../migration-guide/bridge/">Bridge</a> makes also has <code>@BridgeR2A</code> (ROS 2 to Agnocast) or <code>@BridgeA2R</code> (Agnocast to ROS 2) after its callbacks. For a topic, the QoS follows, for example <code>@Depth10@Volatile@Reliable</code>, or <code>@Static</code> if the <a href="../../migration-guide/bridge/#static-configuration">static configuration</a> sets the QoS.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>Use the prerun mode to discover the exact IDs for your application rather than constructing them manually.</p>

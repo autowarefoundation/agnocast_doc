@@ -699,7 +699,7 @@
   
     <li class="md-nav__item">
       <a href="migration-guide/polling-subscriber/" class="md-nav__link">
-        Polling Subscriber
+        Take Subscription
       </a>
     </li>
   
@@ -1602,11 +1602,11 @@
 <tbody>
 <tr>
 <td>ROS 2</td>
-<td>Humble / Jazzy (rclcpp only)</td>
+<td>Humble / Jazzy / Lyrical (rclcpp only)</td>
 </tr>
 <tr>
 <td>Linux</td>
-<td>Ubuntu 22.04 / 24.04</td>
+<td>Ubuntu 22.04 / 24.04 / 26.04</td>
 </tr>
 <tr>
 <td>Kernel</td>
@@ -1614,7 +1614,7 @@
 </tr>
 </tbody>
 </table>
-<p>Both Humble and Jazzy use Agnocast major version <strong>2</strong>. The major version is fixed within a ROS 2 distribution and will not change during its lifetime. See the <a href="environment-setup/">versioning rules</a> in Environment Setup for details.</p>
+<p>Agnocast <strong>3</strong> supports all of these distributions. See the <a href="environment-setup/">versioning rules</a> in Environment Setup for details.</p>
 <hr />
 <h2 id="limitations">Limitations<a class="headerlink" href="#limitations" title="Permanent link">#</a></h2>
 <p>Because Agnocast delivers messages by sharing the publisher's in-memory representation directly with subscribers, both ends must agree on that representation exactly. This assumption shapes most of the current limitations.</p>
@@ -1623,7 +1623,7 @@
 <p>In practice this holds automatically when all nodes are built against the same ROS 2 distribution, since the C++ ABI is stable across typical compiler versions. The realistic failure mode — most likely when publisher and subscriber are built in <strong>different containers</strong> — is mismatched <code>_GLIBCXX_USE_CXX11_ABI</code> settings, which change the layout of <code>std::string</code> and other standard types. Mismatched layouts will not produce a clean error; subscribers will simply read corrupted data.</p>
 <h3 id="zero-copy-only-within-a-single-ipc-namespace">Zero copy only within a single IPC namespace<a class="headerlink" href="#zero-copy-only-within-a-single-ipc-namespace" title="Permanent link">#</a></h3>
 <p>Agnocast pub/sub is zero copy only between processes that share the same Linux IPC namespace on the same machine. Processes that share an IPC namespace must also share a PID namespace.</p>
-<p>Across IPC namespaces or ECUs on the same <code>ROS_DOMAIN_ID</code>, topics and services go through the <a href="migration-guide/bridge/">Bridge</a> over ROS 2 (DDS), with serialization. The Agnocast discovery agent (one per IPC namespace and <code>ROS_DOMAIN_ID</code>, started automatically by Agnocast processes) requests the bridge on each side. This requires the Bridge on both sides (the default) and a discovery agent on both sides (see <a href="api/environment-variables/#agnocast_no_discovery_agent"><code>AGNOCAST_NO_DISCOVERY_AGENT</code></a>). For zero copy between containers, share an IPC namespace, and a PID namespace with it — see <a href="tips/containers/">Running in Containers</a>.</p>
+<p>Across IPC namespaces or ECUs on the same <code>ROS_DOMAIN_ID</code>, topics and services go through the <a href="migration-guide/bridge/">Bridge</a> over ROS 2 (DDS), with serialization. This requires the Bridge on both sides (the default). For zero copy between containers, share an IPC namespace, and a PID namespace with it — see <a href="tips/containers/">Running in Containers</a>.</p>
 <h3 id="cross-domain-communication-goes-through-dds">Cross-domain communication goes through DDS<a class="headerlink" href="#cross-domain-communication-goes-through-dds" title="Permanent link">#</a></h3>
 <p>Agnocast honors <code>ROS_DOMAIN_ID</code>: publishers and subscribers connect only within the same domain. To connect a topic across two domains, relay it with the external ROS 2 <code>domain_bridge</code> node — see <a href="domain-bridge/">Domain Bridge</a>. Messages are copied through DDS on that path; Agnocast's zero-copy cross-domain path is incomplete and unsupported.</p>
 <h3 id="one-message-type-per-topic">One message type per topic<a class="headerlink" href="#one-message-type-per-topic" title="Permanent link">#</a></h3>

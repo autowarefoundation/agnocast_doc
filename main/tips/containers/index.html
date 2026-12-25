@@ -589,7 +589,7 @@
   
     <li class="md-nav__item">
       <a href="../../migration-guide/polling-subscriber/" class="md-nav__link">
-        Polling Subscriber
+        Take Subscription
       </a>
     </li>
   
@@ -1574,7 +1574,7 @@
 <p>The Agnocast kernel module (<code>agnocast-kmod</code>) must be installed on the <strong>host</strong> system — it cannot run inside a container.</p>
 <p><strong>Ubuntu hosts</strong> — Install via apt as described in <a href="../../environment-setup/">Environment Setup</a>.</p>
 <p><strong>Non-Ubuntu hosts</strong> (or environments where <code>apt</code> is not available) — Build the kernel module from source:</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span><span class="m">2</span>.4.2<span class="w"> </span>https://github.com/autowarefoundation/agnocast.git
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span><span class="m">3</span>.0.0<span class="w"> </span>https://github.com/autowarefoundation/agnocast.git
 <span class="nb">cd</span><span class="w"> </span>agnocast/agnocast_kmod
 make
 sudo<span class="w"> </span>insmod<span class="w"> </span>agnocast.ko
@@ -1598,7 +1598,7 @@ sudo<span class="w"> </span>insmod<span class="w"> </span>agnocast.ko
 <p>Containers that share an IPC namespace must share a PID namespace too. Agnocast names a process's shared memory after its process ID, and a subscriber opens a publisher's shared memory by the publisher's process ID as the subscriber sees it. Across PID namespaces that ID differs, so the subscriber cannot open it. Two processes that have the same ID in different PID namespaces also collide on the same shared memory name, so the second one fails to start.</p>
 <p>By default, each Docker container gets its own PID namespace, so pass a <code>--pid</code> option along with <code>--ipc</code>, as in the examples below.</p>
 <h3 id="shared-network-namespace">Shared network namespace<a class="headerlink" href="#shared-network-namespace" title="Permanent link">#</a></h3>
-<p>Containers that share an IPC namespace must also share a network namespace if they use the <a href="../../migration-guide/bridge/">Bridge</a> (on by default). All processes in the IPC namespace register with a single bridge manager over a socket that is visible only within its own network namespace. A process in another network namespace waits about 10 seconds for each registration, and its topics and services are then not bridged. Zero-copy communication does not need a shared network namespace.</p>
+<p>Containers that share an IPC namespace must also share a network namespace if they use the <a href="../../migration-guide/bridge/">Bridge</a> (on by default). All processes in the IPC namespace register with a single bridge manager over a socket that is visible only within its own network namespace. A process in another network namespace waits about 10 seconds for each service and client it creates, and the bridge manager connects only to the ROS 2 network of its own network namespace. Zero-copy communication does not need a shared network namespace.</p>
 <h2 id="ipc-namespace-configuration">IPC Namespace Configuration<a class="headerlink" href="#ipc-namespace-configuration" title="Permanent link">#</a></h2>
 <h3 id="option-1-share-the-host-namespaces">Option 1: Share the host namespaces<a class="headerlink" href="#option-1-share-the-host-namespaces" title="Permanent link">#</a></h3>
 <p>The simplest approach — all containers use the host's IPC, PID and network namespaces:</p>
@@ -1652,7 +1652,7 @@ sudo<span class="w"> </span>insmod<span class="w"> </span>agnocast.ko
 <p>When you need to change the host's <code>agnocast-kmod</code> version independently of the heaphook bundled in the container (for example, after rolling the container image to a new version, or to reproduce a bug on an older kmod), use <a href="https://github.com/autowarefoundation/agnocast/blob/main/scripts/switch_kmod.bash"><code>switch_kmod.bash</code></a>:</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>./scripts/switch_kmod.bash<span class="w"> </span>&lt;VERSION&gt;
 <span class="c1"># e.g.</span>
-sudo<span class="w"> </span>./scripts/switch_kmod.bash<span class="w"> </span><span class="m">2</span>.4.2
+sudo<span class="w"> </span>./scripts/switch_kmod.bash<span class="w"> </span><span class="m">3</span>.0.0
 </code></pre></div>
 <p>The script unloads the current module, purges every installed <code>agnocast-kmod-v*</code> package, cleans any leftover DKMS state, installs the target from apt, and verifies the new load via <code>dmesg</code>.</p>
 <div class="admonition warning">

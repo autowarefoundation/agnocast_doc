@@ -587,7 +587,7 @@
   
     <li class="md-nav__item">
       <a href="../../migration-guide/polling-subscriber/" class="md-nav__link">
-        Polling Subscriber
+        Take Subscription
       </a>
     </li>
   
@@ -1350,15 +1350,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#agnocast_bridge_plugins_path" class="md-nav__link">
-    AGNOCAST_BRIDGE_PLUGINS_PATH
+  <a href="#agnocast_bridge_static_config" class="md-nav__link">
+    AGNOCAST_BRIDGE_STATIC_CONFIG
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#agnocast_domain_bridge_config" class="md-nav__link">
-    AGNOCAST_DOMAIN_BRIDGE_CONFIG
+  <a href="#agnocast_bridge_plugins_path" class="md-nav__link">
+    AGNOCAST_BRIDGE_PLUGINS_PATH
   </a>
   
 </li>
@@ -1433,15 +1433,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#agnocast_bridge_plugins_path" class="md-nav__link">
-    AGNOCAST_BRIDGE_PLUGINS_PATH
+  <a href="#agnocast_bridge_static_config" class="md-nav__link">
+    AGNOCAST_BRIDGE_STATIC_CONFIG
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#agnocast_domain_bridge_config" class="md-nav__link">
-    AGNOCAST_DOMAIN_BRIDGE_CONFIG
+  <a href="#agnocast_bridge_plugins_path" class="md-nav__link">
+    AGNOCAST_BRIDGE_PLUGINS_PATH
   </a>
   
 </li>
@@ -1524,7 +1524,7 @@
 </tr>
 </tbody>
 </table>
-<p>Case-insensitive. Falls back to <code>on</code> with a warning if an unknown value is given. <code>1</code> / <code>standard</code> and <code>2</code> / <code>performance</code> are accepted for backward compatibility but are deprecated aliases for <code>on</code>.</p>
+<p>Case-insensitive. Falls back to <code>on</code> with a warning if an unknown value is given.</p>
 <p>To disable the Bridge, set <code>off</code> for every Agnocast process in the IPC namespace and <code>ROS_DOMAIN_ID</code> (see <a href="../../migration-guide/bridge/#disabling-the-bridge">Disabling the Bridge</a>).</p>
 <div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">AGNOCAST_BRIDGE_MODE</span><span class="o">=</span>on
 </code></pre></div>
@@ -1559,19 +1559,20 @@
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">AGNOCAST_BRIDGE_NODE_NAME_SUFFIX=main_planning</span><span class="w">  </span><span class="c1"># -&gt; /agnocast_bridge_node_main_planning</span>
 </code></pre></div>
 <hr />
+<h4 id="agnocast_bridge_static_config"><code>AGNOCAST_BRIDGE_STATIC_CONFIG</code><a class="headerlink" href="#agnocast_bridge_static_config" title="Permanent link">#</a></h4>
+<p>Path of the Bridge's <a href="../../migration-guide/bridge/#static-configuration">static configuration</a>. If it is not set, the Bridge reads <code>/etc/agnocast/bridge.yaml</code> if that file exists. An empty value means no file.</p>
+<p>The bridge manager reads this variable from the environment of the Agnocast process that starts it, which is the first one in the IPC namespace and <code>ROS_DOMAIN_ID</code>. Set it for all Agnocast processes, not for a single node.</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">AGNOCAST_BRIDGE_STATIC_CONFIG</span><span class="o">=</span>/path/to/bridge.yaml
+</code></pre></div>
+<hr />
 <h4 id="agnocast_bridge_plugins_path"><code>AGNOCAST_BRIDGE_PLUGINS_PATH</code><a class="headerlink" href="#agnocast_bridge_plugins_path" title="Permanent link">#</a></h4>
 <p>Colon-separated list of directories searched for <code>libagnocast_bridge_plugins.so</code> before the installed <code>agnocast_bridge_plugins</code> package. Only the first library found is used: a type missing from it is resolved at runtime, not looked up in the next directory.</p>
 <p>The bridge manager reads this variable from the environment of the Agnocast process that starts it, which is the first one in the IPC namespace and <code>ROS_DOMAIN_ID</code>. Set it for all Agnocast processes, not for a single node.</p>
 <div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">AGNOCAST_BRIDGE_PLUGINS_PATH</span><span class="o">=</span>/opt/my_plugins:/home/user/plugins
 </code></pre></div>
 <hr />
-<h4 id="agnocast_domain_bridge_config"><code>AGNOCAST_DOMAIN_BRIDGE_CONFIG</code><a class="headerlink" href="#agnocast_domain_bridge_config" title="Permanent link">#</a></h4>
-<p>Path of the <a href="../../domain-bridge/configuration/"><code>domain_bridge</code> config</a> that the discovery agent reads to bring up the Agnocast→ROS 2 bridge for topics relayed across domains, or several paths separated by <code>:</code>. Without it, the agent reads <code>/etc/agnocast/domain_bridge.yaml</code> and <code>/etc/agnocast/domain_bridge.d/*.yaml</code>. Export it to all Agnocast processes, since the discovery agent inherits the environment of the one that starts it.</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">AGNOCAST_DOMAIN_BRIDGE_CONFIG</span><span class="o">=</span>/path/to/base.yaml:/path/to/lidar.yaml
-</code></pre></div>
-<hr />
 <h4 id="agnocast_no_discovery_agent"><code>AGNOCAST_NO_DISCOVERY_AGENT</code><a class="headerlink" href="#agnocast_no_discovery_agent" title="Permanent link">#</a></h4>
-<p>Set to <code>1</code>, <code>true</code> or <code>yes</code> (case-insensitive) to stop Agnocast processes from starting the discovery agent automatically. Any other value leaves it on. Without an agent, there is no automatic bridging to Agnocast endpoints in other IPC namespaces or ECUs, unless you start one yourself:</p>
+<p>Set to <code>1</code>, <code>true</code> or <code>yes</code> (case-insensitive) to stop Agnocast processes from starting the discovery agent automatically. Any other value leaves it on. Without an agent, the <a href="../../ros2-cli/"><code>_agnocast</code> commands</a> do not see Agnocast endpoints in other IPC namespaces or ECUs, and bridges with <code>wait_for_ros2: true</code> do not see them either. To start one yourself:</p>
 <div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>run<span class="w"> </span>ros2agnocast_discovery_agent<span class="w"> </span>agnocast_discovery_agent
 </code></pre></div>
 
