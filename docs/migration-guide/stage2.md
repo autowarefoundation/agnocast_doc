@@ -240,7 +240,7 @@ The component container itself is a ROS 2 node and creates an RMW participant. T
 
 ### agnocast::Node API Compatibility
 
-`agnocast::Node` provides an API largely compatible with `rclcpp::Node`, but some APIs are not yet supported. Before migrating to Stage 2, check the [agnocast::Node interface comparison](https://github.com/autowarefoundation/agnocast/blob/2.4.1/docs/agnocast_node_interface_comparison.md) to confirm the APIs your node uses are supported.
+`agnocast::Node` provides an API largely compatible with `rclcpp::Node`, but some APIs are not yet supported. Before migrating to Stage 2, check the [agnocast::Node interface comparison](https://github.com/autowarefoundation/agnocast/blob/2.4.2/docs/agnocast_node_interface_comparison.md) to confirm the APIs your node uses are supported.
 
 The following `rclcpp::Node` APIs are **not supported** by `agnocast::Node` (they either do not exist or throw an exception):
 

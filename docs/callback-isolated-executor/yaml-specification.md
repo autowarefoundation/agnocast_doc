@@ -64,6 +64,8 @@ A CallbackGroup that the code names with `agnocast::set_callback_group_name()` g
 /<node_name>@Name(<name>)
 ```
 
+The `id` of a CallbackGroup that the [Bridge](../migration-guide/bridge.md) makes also has `@BridgeR2A` (ROS 2 to Agnocast) or `@BridgeA2R` (Agnocast to ROS 2) after its callbacks. For a topic, the QoS follows, for example `@Depth10@Volatile@Reliable`.
+
 !!! tip
     Use the prerun mode to discover the exact IDs for your application rather than constructing them manually.
 
