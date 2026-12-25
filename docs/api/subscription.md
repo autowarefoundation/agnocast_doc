@@ -19,3 +19,33 @@ auto sub = agnocast::create_subscription<MyMsg>(
   });
 ```
 
+
+---
+
+#### `get_topic_name()`
+
+```cpp
+const char* SubscriptionBase::get_topic_name() const
+```
+
+Return the fully-resolved topic name.
+
+| | |
+|-----------|-------------|
+| **Returns** | Null-terminated topic name string. |
+
+
+---
+
+#### `get_actual_qos()`
+
+```cpp
+rclcpp::QoS SubscriptionBase::get_actual_qos() const
+```
+
+Return the QoS passed at construction with any qos_overriding_options applied. Unlike `rclcpp::SubscriptionBase::get_actual_qos()`, the value is not RMW-resolved: there is no DDS entity to query, so SystemDefault and the policies Agnocast ignores are reported as requested.
+
+| | |
+|-----------|-------------|
+| **Returns** | Effective QoS of this subscription. |
+

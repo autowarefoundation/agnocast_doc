@@ -21,6 +21,7 @@ INPUT                  = ../agnocast/src/agnocastlib/include/agnocast/agnocast.h
                          ../agnocast/src/agnocastlib/include/agnocast/agnocast_multi_threaded_executor.hpp \
                          ../agnocast/src/agnocastlib/include/agnocast/agnocast_callback_isolated_executor.hpp \
                          ../agnocast/src/agnocastlib/include/agnocast/node/agnocast_node.hpp \
+                         ../agnocast/src/agnocastlib/include/agnocast/node/agnocast_parameter_client.hpp \
                          ../agnocast/src/agnocastlib/include/agnocast/node/agnocast_only_executor.hpp \
                          ../agnocast/src/agnocastlib/include/agnocast/node/agnocast_only_single_threaded_executor.hpp \
                          ../agnocast/src/agnocastlib/include/agnocast/node/agnocast_only_multi_threaded_executor.hpp \
@@ -51,6 +52,7 @@ ENABLE_PREPROCESSING   = YES
 MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = YES
 PREDEFINED             = AGNOCAST_PUBLIC= \
+                         AGNOCAST_HAS_SERVICE_INTROSPECTION:=1 \
                          RCLCPP_PUBLIC= \
                          RCLCPP_SMART_PTR_DEFINITIONS(x)= \
                          RCLCPP_SMART_PTR_DEFINITIONS_NOT_COPYABLE(x)= \

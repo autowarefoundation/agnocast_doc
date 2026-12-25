@@ -144,7 +144,7 @@ Converting move assignment (e.g., ipc_shared_ptr<T> to ipc_shared_ptr<const T>).
 #### `operator*()`
 
 ```cpp
-T& agnocast::ipc_shared_ptr::operator*() const noexcept
+U& agnocast::ipc_shared_ptr::operator*() const noexcept
 ```
 
 Dereference the managed message. Calls `std::terminate()` if the pointer has been invalidated by publish().
@@ -159,7 +159,7 @@ Dereference the managed message. Calls `std::terminate()` if the pointer has bee
 #### `operator->()`
 
 ```cpp
-T* agnocast::ipc_shared_ptr::operator->() const noexcept
+U* agnocast::ipc_shared_ptr::operator->() const noexcept
 ```
 
 Access a member of the managed message. Calls `std::terminate()` if the pointer has been invalidated by publish().

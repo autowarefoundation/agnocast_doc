@@ -261,7 +261,7 @@ void message_filters::SubscriberBase<NodeType>::unsubscribe()
 Force immediate unsubscription of this subscriber from its topic.
 
 
-### `agnocast::message_filters::Subscriber<M>`
+### `agnocast::message_filters::Subscriber<M, NodeType = rclcpp::Node>`
 
 **Extends:** `agnocast::message_filters::SubscriberBase<rclcpp::Node>`, `agnocast::message_filters::SimpleFilter<M>`
 

@@ -30,12 +30,10 @@ graph LR
 
 **Replace the node class** with `agnocast::Node`.
 
-- Can only be introduced once **all** publishers and subscriptions in the node are Agnocast-ized
-- `agnocast::Node` bypasses the rcl layer entirely — no RMW participant is created
+- Can only be introduced once **all** publishers, subscriptions, services, and clients in the node are Agnocast-ized
+- `agnocast::Node` bypasses the rcl layer entirely — no RMW participant is created for the node
 - Publishers and subscriptions are created via member functions (`this->create_publisher(...)`) instead of free functions
-- Initialization uses `agnocast::init()` instead of `rclcpp::init()`
-- Context check uses `agnocast::ok()` instead of `rclcpp::ok()`
-- Shutdown uses `agnocast::shutdown()` instead of `rclcpp::shutdown()`
+- A standalone node uses `agnocast::init()`, `agnocast::ok()` and `agnocast::shutdown()` instead of the `rclcpp` functions (a [component container](stage2.md#switching-the-executor-composable-nodes) keeps using `rclcpp`)
 - Executors use `agnocast::AgnocastOnly*Executor` variants
 
 **What you gain:** Reduced launch time, lower CPU usage, and elimination of the RMW overhead.
