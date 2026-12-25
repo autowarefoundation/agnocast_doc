@@ -1,15 +1,16 @@
 nav:
     - Overview: index.md
     - Free Functions: free-functions.md
-    - Type Aliases: type-aliases.md
     - Node: node.md
     - Publisher: publisher.md
     - Subscription: subscription.md
     - TakeSubscription: takesubscription.md
-    - PollingSubscriber: pollingsubscriber.md
+    - GenericPublisher: genericpublisher.md
+    - GenericSubscription: genericsubscription.md
     - ipc_shared_ptr: ipc_shared_ptr.md
     - Client: client.md
     - Service: service.md
+    - AsyncParametersClient: asyncparametersclient.md
     - TimerBase: timerbase.md
     - GenericTimer: generictimer.md
     - WallTimer: walltimer.md

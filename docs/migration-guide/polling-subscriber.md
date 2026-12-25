@@ -87,10 +87,10 @@ Key changes:
     Autoware-specific API that Agnocast does not intend to maintain as public API. The class is
     planned to move to `autoware_agnocast_wrapper` and be removed from Agnocast, so its entry
     points — the polling overloads of `create_subscription()`, `take_data()`, and `takeData()` —
-    are marked `[[deprecated]]` and calling them emits a compiler warning. No removal version has
-    been decided yet.
+    are marked `[[deprecated]]` in 2.4.x and calling them emits a compiler warning. The agnocast
+    `main` branch no longer has the class, so it will be gone in the next major version.
 
-    For new code, use [`agnocast::TakeSubscription`](../api/takesubscription.md) directly: keep the
+    For new code, use [`agnocast::TakeSubscription`](../api/takesubscription.md) directly, created with `create_take_subscription()`: keep the
     last returned message on the caller side and call [`take(false)`](../api/takesubscription.md#take),
     which returns the oldest entry within the window not yet received by this subscriber. `take(true)`
     — the mode `take_data()` uses — exists only for `PollingSubscriber` and is expected to go with

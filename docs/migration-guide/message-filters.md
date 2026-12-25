@@ -168,7 +168,7 @@ policy.setMaxIntervalDuration(rclcpp::Duration(0, 100'000'000));  // 100ms max
 policy.setAgePenalty(0.5);
 policy.setInterMessageLowerBound(0, rclcpp::Duration(0, 30'000'000));  // 30ms for input 0
 
-agnocast::message_filters::Synchronizer<SyncPolicy> sync(policy, sub_a_, sub_b_);
+agnocast::message_filters::Synchronizer<SyncPolicy> sync(SyncPolicy(policy), sub_a_, sub_b_);
 ```
 
 | Method | Description | Default |

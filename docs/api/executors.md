@@ -37,6 +37,17 @@ void AgnocastExecutor::spin()
 Block the calling thread and process callbacks in a loop until `rclcpp::shutdown()` is called or the executor is cancelled.
 
 
+---
+
+#### `cancel()`
+
+```cpp
+void AgnocastExecutor::cancel()
+```
+
+Request the executor to stop spinning. Causes the current or next spin() call to return. On Humble, `rclcpp::Executor::cancel()` is not virtual, so a call through an `rclcpp::Executor` pointer only stops a spin() that is already running.
+
+
 ### `agnocast::SingleThreadedAgnocastExecutor`
 
 **Extends:** `agnocast::AgnocastExecutor`
@@ -141,7 +152,7 @@ Construct the executor.
 void CallbackIsolatedAgnocastExecutor::spin()
 ```
 
-Block the calling thread and process callbacks in a loop until `rclcpp::shutdown()` is called or the executor is cancelled.
+Block the calling thread and process callbacks in a loop until `rclcpp::shutdown()` is called or the executor is cancelled. A callback group whose child thread cannot be made (the thread limit is reached, for instance) is tried again every monitoring round until one can, rather than ending spin() for every group, for availability; the error is logged for each group at most every 10 s.
 
 
 ---
@@ -152,7 +163,7 @@ Block the calling thread and process callbacks in a loop until `rclcpp::shutdown
 void CallbackIsolatedAgnocastExecutor::cancel()
 ```
 
-Request the executor to stop spinning. Causes the current or next spin() call to return.
+Request the executor to stop spinning. Causes the current or next spin() call to return. On Humble, `rclcpp::Executor::cancel()` is not virtual, so a call through an `rclcpp::Executor` pointer only stops a spin() that is already running.
 
 
 ---
@@ -163,7 +174,7 @@ Request the executor to stop spinning. Causes the current or next spin() call to
 void CallbackIsolatedAgnocastExecutor::stop_callback_group(const rclcpp::CallbackGroup::SharedPtr &group_ptr)
 ```
 
-Stop the child executor running the given callback group, join its thread, and remove it. If group_ptr is nullptr or not found, this is a no-op.
+Stop the child executor running the given callback group, join its thread, and remove it. If spin() is already stopping that child on its way out, wait until spin() has joined it. If group_ptr is nullptr or not found, this is a no-op.
 
 
 ---
@@ -171,7 +182,7 @@ Stop the child executor running the given callback group, join its thread, and r
 #### `add_callback_group()`
 
 ```cpp
-void CallbackIsolatedAgnocastExecutor::add_callback_group(rclcpp::CallbackGroup::SharedPtr group_ptr, rclcpp::node_interfaces::NodeBaseInterface::SharedPtr node_ptr, bool notify)
+void CallbackIsolatedAgnocastExecutor::add_callback_group(CallbackGroupArg group_ptr, NodeBaseArg node_ptr, bool notify)
 ```
 
 Add a callback group to this executor.
@@ -233,7 +244,7 @@ Return callback groups automatically discovered from added nodes.
 #### `remove_callback_group()`
 
 ```cpp
-void CallbackIsolatedAgnocastExecutor::remove_callback_group(rclcpp::CallbackGroup::SharedPtr group_ptr, bool notify)
+void CallbackIsolatedAgnocastExecutor::remove_callback_group(CallbackGroupArg group_ptr, bool notify)
 ```
 
 Remove a callback group from this executor.
@@ -249,7 +260,7 @@ Remove a callback group from this executor.
 #### `add_node()`
 
 ```cpp
-void CallbackIsolatedAgnocastExecutor::add_node(rclcpp::node_interfaces::NodeBaseInterface::SharedPtr node_ptr, bool notify)
+void CallbackIsolatedAgnocastExecutor::add_node(NodeBaseArg node_ptr, bool notify)
 ```
 
 Add a node to this executor.
@@ -265,7 +276,7 @@ Add a node to this executor.
 #### `add_node() [overload 2]`
 
 ```cpp
-void CallbackIsolatedAgnocastExecutor::add_node(rclcpp::Node::SharedPtr node_ptr, bool notify)
+void CallbackIsolatedAgnocastExecutor::add_node(NodeArg node_ptr, bool notify)
 ```
 
 Add a node to this executor.
@@ -281,7 +292,7 @@ Add a node to this executor.
 #### `remove_node()`
 
 ```cpp
-void CallbackIsolatedAgnocastExecutor::remove_node(rclcpp::node_interfaces::NodeBaseInterface::SharedPtr node_ptr, bool notify)
+void CallbackIsolatedAgnocastExecutor::remove_node(NodeBaseArg node_ptr, bool notify)
 ```
 
 Remove a node from this executor.
@@ -297,7 +308,7 @@ Remove a node from this executor.
 #### `remove_node() [overload 2]`
 
 ```cpp
-void CallbackIsolatedAgnocastExecutor::remove_node(rclcpp::Node::SharedPtr node_ptr, bool notify)
+void CallbackIsolatedAgnocastExecutor::remove_node(NodeArg node_ptr, bool notify)
 ```
 
 Remove a node from this executor.
@@ -310,7 +321,7 @@ Remove a node from this executor.
 
 ### `agnocast::AgnocastOnlyExecutor`
 
-Base class for Stage 2 executors that handle only Agnocast callbacks (no RMW). Used with `agnocast::Node`. One-shot: once cancel() is called, spin() will not run again on the same instance – create a new executor instead. All current uses (clock executor, CIE child executors) are recreated. TODO: to support re-spin, replace the spinning_ / cancel_requested_ flags with one atomic state enum (Idle / Spinning / Cancelled) so spin() can re-arm to Idle on exit.
+Base class for Stage 2 executors that handle only Agnocast callbacks (no RMW). Used with `agnocast::Node`.
 
 
 ---
@@ -332,7 +343,7 @@ Construct the executor.
 void AgnocastOnlyExecutor::spin()
 ```
 
-Block the calling thread and process Agnocast callbacks in a loop until cancel() is called. One-shot: if cancel() was already called, spin() returns at once (see class comment).
+Block the calling thread and process Agnocast callbacks in a loop until cancel() is called.
 
 
 ---
@@ -343,7 +354,7 @@ Block the calling thread and process Agnocast callbacks in a loop until cancel()
 void AgnocastOnlyExecutor::cancel()
 ```
 
-Request the executor to stop spinning. Causes the current spin() call to return. One-shot: once called, the executor is permanently stopped – every subsequent spin() returns immediately. Create a new instance to spin again.
+Request the executor to stop spinning. Causes the current or next spin() call to return.
 
 
 ---
@@ -586,7 +597,7 @@ Construct the executor.
 void AgnocastOnlyCallbackIsolatedExecutor::spin()
 ```
 
-Block the calling thread and process Agnocast callbacks in a loop until cancel() is called.
+Block the calling thread and process Agnocast callbacks in a loop until cancel() is called. A callback group whose child thread cannot be made (the thread limit is reached, for instance) is tried again every monitoring round until one can, rather than ending spin() for every group, for availability; the error is logged for each group at most every 10 s.
 
 
 ---
@@ -597,7 +608,7 @@ Block the calling thread and process Agnocast callbacks in a loop until cancel()
 void AgnocastOnlyCallbackIsolatedExecutor::cancel()
 ```
 
-Request the executor to stop spinning. Causes the current or next spin() call to return.
+Request the executor to stop spinning. Causes the current or next spin() call to return. This executor is one-shot. After cancel(), every later spin() returns at once.
 
 
 ---

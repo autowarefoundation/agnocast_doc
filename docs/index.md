@@ -68,16 +68,15 @@ Agnocast does **not** serialize messages. The publisher and subscriber read and 
 
 In practice this holds automatically when all nodes are built against the same ROS 2 distribution, since the C++ ABI is stable across typical compiler versions. The realistic failure mode — most likely when publisher and subscriber are built in **different containers** — is mismatched `_GLIBCXX_USE_CXX11_ABI` settings, which change the layout of `std::string` and other standard types. Mismatched layouts will not produce a clean error; subscribers will simply read corrupted data.
 
-### Single ECU, single IPC namespace
+### Zero copy only within a single IPC namespace
 
-Agnocast pub/sub only works between processes that share the same Linux IPC namespace on the same machine.
+Agnocast pub/sub is zero copy only between processes that share the same Linux IPC namespace on the same machine. Processes that share an IPC namespace must also share a PID namespace.
 
-- **Cross-ECU communication:** When an Agnocast publisher and subscriber on the same topic live on different ECUs, the Bridge is **not** automatically started to connect them. Each side will only see local endpoints. Automatic discovery of remote Agnocast endpoints and on-demand Bridge creation is on the roadmap.
-- **Cross-IPC-namespace communication** is not supported. Containers must share an IPC namespace to communicate via Agnocast — see [Running in Containers](tips/containers.md). Native cross-namespace support is on the roadmap.
+Across IPC namespaces or ECUs on the same `ROS_DOMAIN_ID`, topics and services go through the [Bridge](migration-guide/bridge.md) over ROS 2 (DDS), with serialization. The Agnocast discovery agent (one per IPC namespace and `ROS_DOMAIN_ID`, started automatically by Agnocast processes) requests the bridge on each side. This requires the Bridge on both sides (the default) and a discovery agent on both sides (see [`AGNOCAST_NO_DISCOVERY_AGENT`](api/environment-variables.md#agnocast_no_discovery_agent)). For zero copy between containers, share an IPC namespace, and a PID namespace with it — see [Running in Containers](tips/containers.md).
 
-### Cross-domain communication is opt-in
+### Cross-domain communication goes through DDS
 
-Agnocast honors `ROS_DOMAIN_ID`: publishers and subscribers connect only within the same domain. To connect a topic across two domains on the same machine — with zero copy — register a rule with the [domain bridge](domain-bridge/index.md). There is no zero-copy path across ECUs or IPC namespaces; that still goes through the [Agnocast–ROS 2 Bridge](migration-guide/bridge.md).
+Agnocast honors `ROS_DOMAIN_ID`: publishers and subscribers connect only within the same domain. To connect a topic across two domains, relay it with the external ROS 2 `domain_bridge` node — see [Domain Bridge](domain-bridge/index.md). Messages are copied through DDS on that path; Agnocast's zero-copy cross-domain path is incomplete and unsupported.
 
 ### One message type per topic
 

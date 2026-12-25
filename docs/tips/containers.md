@@ -39,21 +39,31 @@ For zero-copy communication, all Agnocast containers must share the same IPC nam
 !!! warning
     Sharing an IPC namespace is necessary but not sufficient. Agnocast does not serialize messages, so publisher and subscriber must agree on the exact in-memory layout of every message type. Containers built with different compilers, different `rosidl` generator versions, or different system libraries can produce mismatched layouts that silently corrupt data. Build all communicating containers from the same workspace and toolchain. See [Limitations](../index.md#limitations) for details.
 
+### Shared PID namespace
+
+Containers that share an IPC namespace must share a PID namespace too. Agnocast names a process's shared memory after its process ID, and a subscriber opens a publisher's shared memory by the publisher's process ID as the subscriber sees it. Across PID namespaces that ID differs, so the subscriber cannot open it. Two processes that have the same ID in different PID namespaces also collide on the same shared memory name, so the second one fails to start.
+
+By default, each Docker container gets its own PID namespace, so pass a `--pid` option along with `--ipc`, as in the examples below.
+
+### Shared network namespace
+
+Containers that share an IPC namespace must also share a network namespace if they use the [Bridge](../migration-guide/bridge.md) (on by default). All processes in the IPC namespace register with a single bridge manager over a socket that is visible only within its own network namespace. A process in another network namespace waits about 10 seconds for each registration, and its topics and services are then not bridged. Zero-copy communication does not need a shared network namespace.
+
 ## IPC Namespace Configuration
 
-### Option 1: Share the host IPC namespace
+### Option 1: Share the host namespaces
 
-The simplest approach — all containers use the host's IPC namespace:
+The simplest approach — all containers use the host's IPC, PID and network namespaces:
 
 ```bash
-docker run --ipc=host --device /dev/agnocast ...
+docker run --ipc=host --pid=host --network=host --device /dev/agnocast ...
 ```
 
 This also allows zero-copy communication between containerized Agnocast processes and processes running directly on the host.
 
-### Option 2: Share an IPC namespace between containers
+### Option 2: Share namespaces between containers
 
-If you don't want to expose the host IPC namespace, create a shared IPC namespace among containers:
+If you don't want to expose the host namespaces, share the first container's namespaces among containers:
 
 **Start the first container with `--ipc=shareable`:**
 
@@ -61,13 +71,13 @@ If you don't want to expose the host IPC namespace, create a shared IPC namespac
 docker run --ipc=shareable --device /dev/agnocast --name agnocast_main ...
 ```
 
-**Start subsequent containers joining the first container's IPC namespace:**
+**Start subsequent containers joining the first container's IPC, PID and network namespaces:**
 
 ```bash
-docker run --ipc=container:agnocast_main --device /dev/agnocast ...
+docker run --ipc=container:agnocast_main --pid=container:agnocast_main --network=container:agnocast_main --device /dev/agnocast ...
 ```
 
-All containers sharing the same IPC namespace can communicate via Agnocast with zero copy.
+All containers sharing the same IPC and PID namespaces can communicate via Agnocast with zero copy.
 
 ## Docker Compose Example
 
@@ -76,17 +86,21 @@ services:
   node_a:
     image: my_ros2_image
     ipc: host
+    pid: host
+    network_mode: host
     devices:
       - /dev/agnocast
 
   node_b:
     image: my_ros2_image
     ipc: host
+    pid: host
+    network_mode: host
     devices:
       - /dev/agnocast
 ```
 
-Or with a shared IPC namespace between containers only:
+Or with the namespaces shared between containers only:
 
 ```yaml
 services:
@@ -99,6 +113,8 @@ services:
   node_b:
     image: my_ros2_image
     ipc: "service:node_a"
+    pid: "service:node_a"
+    network_mode: "service:node_a"
     devices:
       - /dev/agnocast
 ```

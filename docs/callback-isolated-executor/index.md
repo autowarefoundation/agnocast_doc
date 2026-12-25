@@ -27,7 +27,7 @@ For the design rationale and evaluation, see the RTAS 2025 paper: [*Middleware-T
 
 | | Original | Agnocast Version |
 |--|----------|------------------|
-| Package | `callback_isolated_executor` | `agnocast_components` or `agnocastlib` |
+| Package | `callback_isolated_executor` | `agnocastlib` (executor class), `agnocast_components` (container) |
 | Executor Class | `CallbackIsolatedExecutor` | `agnocast::CallbackIsolatedAgnocastExecutor` |
 | Container Executable | `component_container_callback_isolated` | `agnocast_component_container_cie` |
 | Thread Configurator | `cie_thread_configurator` | `agnocast_cie_thread_configurator` |
@@ -38,6 +38,8 @@ For the design rationale and evaluation, see the RTAS 2025 paper: [*Middleware-T
 |----------|------------------------|---------------------------|----------|
 | `CallbackIsolatedAgnocastExecutor` | Yes | Yes | Stage 1 or mixed Stage 1/2 |
 | `AgnocastOnlyCallbackIsolatedExecutor` | No | Yes | Stage 2 only |
+
+`AgnocastOnlyCallbackIsolatedExecutor` reports its threads through an Agnocast topic, and the thread configurator is a ROS 2 node, so the [Bridge](../migration-guide/bridge.md) must be enabled (the default). With `AGNOCAST_BRIDGE_MODE=off`, the configurator neither discovers nor configures these threads.
 
 ## Pages
 
