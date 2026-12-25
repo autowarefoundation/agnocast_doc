@@ -73,18 +73,22 @@ Standalone executables can share one launch file, with the domain set per node:
 !!! warning
     Due to [autowarefoundation/agnocast#1263](https://github.com/autowarefoundation/agnocast/issues/1263), `CallbackIsolatedAgnocastExecutor` and `agnocast_component_container_cie` assume that all callback groups containing Agnocast callbacks are created before they are associated with the Executor by calling `add_node()` or `add_callback_group()`. If an Agnocast callback is added to a callback group after the callback group is associated with the Executor, the wrong executor type may be selected and the callback will not execute.
 
-!!! warning
-    In 2.4.1, `agnocast_component_container_cie` does not run Agnocast timers in a callback group that has no Agnocast subscription, service or client. Put such a timer in a group that has one, or run the node as a standalone executable with a CallbackIsolated executor.
-
 ## Step 2: Set Up the Thread Configurator
 
 ### Grant capabilities
 
+These capabilities let the binary change the scheduling of any thread and bypass file permission checks, so limit execution to its owner and your primary group first. Run `setcap` last, because `chgrp` clears file capabilities.
+
 ```bash
-sudo setcap cap_sys_nice,cap_dac_override=eip $(readlink -f $(ros2 pkg prefix agnocast_cie_thread_configurator)/lib/agnocast_cie_thread_configurator/thread_configurator_node)
+bin=$(readlink -f $(ros2 pkg prefix agnocast_cie_thread_configurator)/lib/agnocast_cie_thread_configurator/thread_configurator_node)
+sudo chgrp "$(id -gn)" "$bin"
+sudo chmod 0750 "$bin"
+sudo setcap cap_sys_nice,cap_dac_override=eip "$bin"
 ```
 
 `CAP_SYS_NICE` covers the scheduling syscalls. `CAP_DAC_OVERRIDE` covers writes to the root-owned `/proc/irq/<N>/smp_affinity_list`, which only the [`irqs`](yaml-specification.md#irqs) section needs.
+
+If other accounts share your primary group (for example `users`), use a dedicated group that contains only the accounts that run the configurator.
 
 !!! note
     `setcap` does not work on symlinks. `readlink -f` resolves to the actual binary, which is needed when using `colcon build --symlink-install`.
@@ -93,13 +97,13 @@ sudo setcap cap_sys_nice,cap_dac_override=eip $(readlink -f $(ros2 pkg prefix ag
 
 After `setcap`, the dynamic linker ignores `LD_LIBRARY_PATH` for security. Register the paths explicitly:
 
-Create `/etc/ld.so.conf.d/agnocast-cie.conf` with all directories that contain libraries needed by the thread configurator. For example:
+Create `/etc/ld.so.conf.d/agnocast-cie.conf` with all directories that contain libraries needed by the thread configurator. The binary links `libagnocast_thread_configurator.so` from its own package, so include that package's `lib` directory. List the workspace directories first, so that they take precedence over `/opt/ros`. For example:
 
 ```bash
-echo "/opt/ros/$ROS_DISTRO/lib
-/opt/ros/$ROS_DISTRO/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)
+echo "$(ros2 pkg prefix agnocast_cie_thread_configurator)/lib
 $(ros2 pkg prefix agnocast_cie_config_msgs)/lib
-$(ros2 pkg prefix agnocast_cie_thread_configurator)/lib" | sudo tee /etc/ld.so.conf.d/agnocast-cie.conf
+/opt/ros/$ROS_DISTRO/lib
+/opt/ros/$ROS_DISTRO/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)" | sudo tee /etc/ld.so.conf.d/agnocast-cie.conf
 ```
 
 Apply:

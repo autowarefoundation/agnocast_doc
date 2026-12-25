@@ -54,7 +54,7 @@ The `id` is auto-generated and composed of the fully qualified node name followe
 <fully_qualified_node_name>@<Callback1>@<Callback2>...
 ```
 
-Callback identifiers include: `Subscription(<topic>)`, `Timer(<period_ns>)`, `Service(<name>)`, `Client(<name>)`.
+Callback identifiers include: `Subscription(<topic>)`, `Timer(<period_ns>)`, `Service(<name>)`, `Client(<name>)`. The IDs of the [Bridge](../migration-guide/bridge.md)'s own CallbackGroups end with `@BridgeR2A` (ROS 2 to Agnocast) or `@BridgeA2R` (Agnocast to ROS 2).
 
 !!! tip
     Use the prerun mode to discover the exact IDs for your application rather than constructing them manually.
@@ -63,8 +63,6 @@ An `id` of the form `<fully_qualified_node_name>/*` (for example `/my_node/*`) m
 
 !!! warning
     If a node has multiple CallbackGroups with timers of the same period, their auto-generated IDs will collide. To avoid this, slightly offset the timer periods (e.g., `100ms` and `100ms + 1ns`).
-
-    Timers created through `agnocast::Node` or `agnocast::create_timer()` do not appear in the ID. A CallbackGroup that contains only such timers has the bare node name as its ID (for example `/my_node`), so several of them in one node collide whatever their periods are.
 
 ### Scheduling Policies
 
