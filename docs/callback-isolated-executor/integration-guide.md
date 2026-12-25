@@ -73,9 +73,6 @@ Standalone executables can share one launch file, with the domain set per node:
 !!! warning
     Due to [autowarefoundation/agnocast#1263](https://github.com/autowarefoundation/agnocast/issues/1263), `CallbackIsolatedAgnocastExecutor` and `agnocast_component_container_cie` assume that all callback groups containing Agnocast callbacks are created before they are associated with the Executor by calling `add_node()` or `add_callback_group()`. If an Agnocast callback is added to a callback group after the callback group is associated with the Executor, the wrong executor type may be selected and the callback will not execute.
 
-!!! warning
-    In 2.4.1, `agnocast_component_container_cie` does not run Agnocast timers in a callback group that has no Agnocast subscription, service or client. Put such a timer in a group that has one, or run the node as a standalone executable with a CallbackIsolated executor.
-
 ## Step 2: Set Up the Thread Configurator
 
 ### Grant capabilities
