@@ -13,7 +13,7 @@ The Agnocast kernel module (`agnocast-kmod`) must be installed on the **host** s
 **Non-Ubuntu hosts** (or environments where `apt` is not available) — Build the kernel module from source:
 
 ```bash
-git clone --branch 2.4.2 https://github.com/autowarefoundation/agnocast.git
+git clone --branch 3.0.0 https://github.com/autowarefoundation/agnocast.git
 cd agnocast/agnocast_kmod
 make
 sudo insmod agnocast.ko
@@ -47,7 +47,7 @@ By default, each Docker container gets its own PID namespace, so pass a `--pid` 
 
 ### Shared network namespace
 
-Containers that share an IPC namespace must also share a network namespace if they use the [Bridge](../migration-guide/bridge.md) (on by default). All processes in the IPC namespace register with a single bridge manager over a socket that is visible only within its own network namespace. A process in another network namespace waits about 10 seconds for each registration, and its topics and services are then not bridged. Zero-copy communication does not need a shared network namespace.
+Containers that share an IPC namespace must also share a network namespace if they use the [Bridge](../migration-guide/bridge.md) (on by default). All processes in the IPC namespace register with a single bridge manager over a socket that is visible only within its own network namespace. A process in another network namespace waits about 10 seconds for each service and client it creates, and the bridge manager connects only to the ROS 2 network of its own network namespace. Zero-copy communication does not need a shared network namespace.
 
 ## IPC Namespace Configuration
 
@@ -126,7 +126,7 @@ When you need to change the host's `agnocast-kmod` version independently of the 
 ```bash
 sudo ./scripts/switch_kmod.bash <VERSION>
 # e.g.
-sudo ./scripts/switch_kmod.bash 2.4.2
+sudo ./scripts/switch_kmod.bash 3.0.0
 ```
 
 The script unloads the current module, purges every installed `agnocast-kmod-v*` package, cleans any leftover DKMS state, installs the target from apt, and verifies the new load via `dmesg`.

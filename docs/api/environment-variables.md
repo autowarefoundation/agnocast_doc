@@ -56,7 +56,7 @@ Enables or disables the Agnocast–ROS 2 Bridge for interoperability with standa
 | `0` or `off` | Bridge disabled. Agnocast and ROS 2 nodes cannot communicate. |
 | `on` | **Bridge enabled (default).** One bridge manager per IPC namespace and `ROS_DOMAIN_ID`. |
 
-Case-insensitive. Falls back to `on` with a warning if an unknown value is given. `1` / `standard` and `2` / `performance` are accepted for backward compatibility but are deprecated aliases for `on`.
+Case-insensitive. Falls back to `on` with a warning if an unknown value is given.
 
 To disable the Bridge, set `off` for every Agnocast process in the IPC namespace and `ROS_DOMAIN_ID` (see [Disabling the Bridge](../migration-guide/bridge.md#disabling-the-bridge)).
 
@@ -91,6 +91,18 @@ services:
 
 ---
 
+#### `AGNOCAST_BRIDGE_STATIC_CONFIG`
+
+Path of the Bridge's [static configuration](../migration-guide/bridge.md#static-configuration). If it is not set, the Bridge reads `/etc/agnocast/bridge.yaml` if that file exists. An empty value means no file.
+
+The bridge manager reads this variable from the environment of the Agnocast process that starts it, which is the first one in the IPC namespace and `ROS_DOMAIN_ID`. Set it for all Agnocast processes, not for a single node.
+
+```bash
+export AGNOCAST_BRIDGE_STATIC_CONFIG=/path/to/bridge.yaml
+```
+
+---
+
 #### `AGNOCAST_BRIDGE_PLUGINS_PATH`
 
 Colon-separated list of directories searched for `libagnocast_bridge_plugins.so` before the installed `agnocast_bridge_plugins` package. Only the first library found is used: a type missing from it is resolved at runtime, not looked up in the next directory.
@@ -103,19 +115,9 @@ export AGNOCAST_BRIDGE_PLUGINS_PATH=/opt/my_plugins:/home/user/plugins
 
 ---
 
-#### `AGNOCAST_DOMAIN_BRIDGE_CONFIG`
-
-Path of the [`domain_bridge` config](../domain-bridge/configuration.md) that the discovery agent reads to bring up the Agnocast→ROS 2 bridge for topics relayed across domains, or several paths separated by `:`. Without it, the agent reads `/etc/agnocast/domain_bridge.yaml` and `/etc/agnocast/domain_bridge.d/*.yaml`. Export it to all Agnocast processes, since the discovery agent inherits the environment of the one that starts it.
-
-```bash
-export AGNOCAST_DOMAIN_BRIDGE_CONFIG=/path/to/base.yaml:/path/to/lidar.yaml
-```
-
----
-
 #### `AGNOCAST_NO_DISCOVERY_AGENT`
 
-Set to `1`, `true` or `yes` (case-insensitive) to stop Agnocast processes from starting the discovery agent automatically. Any other value leaves it on. Without an agent, there is no automatic bridging to Agnocast endpoints in other IPC namespaces or ECUs, unless you start one yourself:
+Set to `1`, `true` or `yes` (case-insensitive) to stop Agnocast processes from starting the discovery agent automatically. Any other value leaves it on. Without an agent, the [`_agnocast` commands](../ros2-cli/index.md) do not see Agnocast endpoints in other IPC namespaces or ECUs, and bridges with `wait_for_ros2: true` do not see them either. To start one yourself:
 
 ```bash
 ros2 run ros2agnocast_discovery_agent agnocast_discovery_agent

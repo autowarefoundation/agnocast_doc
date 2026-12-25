@@ -50,11 +50,11 @@ See the [Migration Guide](migration-guide/index.md) for details and code example
 
 | Component | Supported Versions |
 |-----------|-------------------|
-| ROS 2 | Humble / Jazzy (rclcpp only) |
-| Linux | Ubuntu 22.04 / 24.04 |
+| ROS 2 | Humble / Jazzy / Lyrical (rclcpp only) |
+| Linux | Ubuntu 22.04 / 24.04 / 26.04 |
 | Kernel | 5.x / 6.x series |
 
-Both Humble and Jazzy use Agnocast major version **2**. The major version is fixed within a ROS 2 distribution and will not change during its lifetime. See the [versioning rules](environment-setup/index.md) in Environment Setup for details.
+Agnocast **3** supports all of these distributions. See the [versioning rules](environment-setup/index.md) in Environment Setup for details.
 
 ---
 
@@ -72,7 +72,7 @@ In practice this holds automatically when all nodes are built against the same R
 
 Agnocast pub/sub is zero copy only between processes that share the same Linux IPC namespace on the same machine. Processes that share an IPC namespace must also share a PID namespace.
 
-Across IPC namespaces or ECUs on the same `ROS_DOMAIN_ID`, topics and services go through the [Bridge](migration-guide/bridge.md) over ROS 2 (DDS), with serialization. The Agnocast discovery agent (one per IPC namespace and `ROS_DOMAIN_ID`, started automatically by Agnocast processes) requests the bridge on each side. This requires the Bridge on both sides (the default) and a discovery agent on both sides (see [`AGNOCAST_NO_DISCOVERY_AGENT`](api/environment-variables.md#agnocast_no_discovery_agent)). For zero copy between containers, share an IPC namespace, and a PID namespace with it — see [Running in Containers](tips/containers.md).
+Across IPC namespaces or ECUs on the same `ROS_DOMAIN_ID`, topics and services go through the [Bridge](migration-guide/bridge.md) over ROS 2 (DDS), with serialization. This requires the Bridge on both sides (the default). For zero copy between containers, share an IPC namespace, and a PID namespace with it — see [Running in Containers](tips/containers.md).
 
 ### Cross-domain communication goes through DDS
 
