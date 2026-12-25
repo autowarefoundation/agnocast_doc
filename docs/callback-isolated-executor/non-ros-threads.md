@@ -63,7 +63,7 @@ The crate lives in the Agnocast repository under `src/agnocast_cie_thread_config
 
 ```toml
 [dependencies]
-agnocast_cie_thread_configurator_client = { git = "https://github.com/autowarefoundation/agnocast.git", tag = "2.4.1" }
+agnocast_cie_thread_configurator_client = { git = "https://github.com/autowarefoundation/agnocast.git", tag = "2.4.2" }
 ```
 
 The crate is dependency-light (only `libc` and `log`) and links against neither Agnocast, ROS 2, nor DDS, so it can be statically linked — for example against `x86_64-unknown-linux-musl`. Reporting is best-effort: if the configurator daemon is not running, the client retries for up to 1 second, logs the failure through the `log` crate, and then the thread continues. `report_current_thread` blocks the calling thread during that time. The C++ function behaves the same way and logs to stderr.
@@ -74,7 +74,7 @@ The crate performs no gating of its own — it always reports when called, and w
 
 ```toml
 [dependencies]
-agnocast_cie_thread_configurator_client = { git = "https://github.com/autowarefoundation/agnocast.git", tag = "2.4.1", optional = true }
+agnocast_cie_thread_configurator_client = { git = "https://github.com/autowarefoundation/agnocast.git", tag = "2.4.2", optional = true }
 
 [features]
 default = []
