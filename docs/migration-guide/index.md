@@ -33,7 +33,8 @@ graph LR
 - Can only be introduced once **all** publishers, subscriptions, services, and clients in the node are Agnocast-ized
 - `agnocast::Node` bypasses the rcl layer entirely — no RMW participant is created for the node
 - Publishers and subscriptions are created via member functions (`this->create_publisher(...)`) instead of free functions
-- A standalone node uses `agnocast::init()`, `agnocast::ok()` and `agnocast::shutdown()` instead of the `rclcpp` functions (a [component container](stage2.md#switching-the-executor-composable-nodes) keeps using `rclcpp`)
+- `agnocast::init()`, `agnocast::ok()` and `agnocast::shutdown()` replace the `rclcpp` functions
+- The node runs as a standalone process: loading it into a component container is [not supported](stage2.md#component-containers-are-not-supported)
 - Executors use `agnocast::AgnocastOnly*Executor` variants
 
 **What you gain:** Reduced launch time, lower CPU usage, and elimination of the RMW overhead.
