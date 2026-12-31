@@ -82,6 +82,14 @@ Agnocast honors `ROS_DOMAIN_ID`: publishers and subscribers connect only within 
 
 A given Agnocast topic name must be used with a single message type across all publishers and subscribers. Publishing or subscribing to the same topic with different types is not supported.
 
+### Subscription depth is limited by the publisher's depth
+
+In ROS 2, a publisher and a subscription each keep their own history, so a subscription can hold more unread messages than the publisher's `depth`. In Agnocast, unread messages stay in the publisher's shared memory, and the publisher keeps only its own latest `depth` messages. A subscription with a larger `depth` therefore gets at most the publisher's `depth` unread messages from each publisher.
+
+For example, with a publisher `depth` of 10 and a subscription `depth` of 100, if 30 messages are published before the subscription reads any, it can get all 30 in ROS 2 but only the latest 10 in Agnocast.
+
+This is intentional: if the publisher kept messages for a deeper subscription, a slow subscriber could use up the publisher's shared memory and crash the publisher process. If a subscription needs a larger `depth`, set the publisher's `depth` to at least the same value.
+
 ### Other API-level limitations
 
 **`message_filters`** does not support every policy and filter available in upstream ROS 2 — see the [compatibility table](migration-guide/message-filters.md).
