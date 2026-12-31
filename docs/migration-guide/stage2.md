@@ -203,7 +203,7 @@ Available executors for Stage 2:
 | `agnocast::AgnocastOnlyCallbackIsolatedExecutor` |
 
 !!! note
-    Do not mix `rclcpp::Node` (Stage 1) and `agnocast::Node` (Stage 2) nodes in one process: a process calls either `rclcpp::init()` or `agnocast::init()`. Run them as separate processes, or keep all the nodes of the process at Stage 1.
+    To mix `rclcpp::Node` (Stage 1) and `agnocast::Node` (Stage 2) nodes in one process, call both `rclcpp::init()` and `agnocast::init()` before creating the nodes, and both `rclcpp::shutdown()` and `agnocast::shutdown()` at the end. Run them on `agnocast::CallbackIsolatedAgnocastExecutor`, which can handle both, and add an `agnocast::Node` with `executor.add_node(node->get_node_base_interface())`. On Jazzy and later, the other non-`AgnocastOnly` executors throw when an `agnocast::Node` is added. Such a process still has an RMW participant, so use this as a step toward Stage 2 rather than as a goal.
 
 ## Switching the Executor (Composable Nodes)
 
@@ -236,7 +236,7 @@ If your launch file loads the node into a component container, replace the `<com
 
 Loading an `agnocast::Node` into a component container is **intentionally not supported**. The container itself is a ROS 2 node and creates an RMW participant, so the main benefit of Stage 2 is lost there. If a node has to stay in a container, keep it at Stage 1.
 
-Nothing rejects such a node when it is loaded, and its publishers and subscriptions may appear to work. However, a container calls `rclcpp::init()` and not `agnocast::init()`, so:
+On Jazzy and later, the executors of `agnocast_component_container` and `agnocast_component_container_mt` throw when an `agnocast::Node` is added. In other cases the node may load, and its publishers and subscriptions may appear to work. However, a container calls `rclcpp::init()` and not `agnocast::init()`, so:
 
 - With `use_sim_time` set to `true`, or with an `agnocast::TransformListener` that spins its own thread (the default), **the whole container process exits**, including the other nodes in it.
 - `agnocast::ok()` always returns `false`, so `Client::wait_for_service()` returns `false` immediately instead of waiting.
