@@ -188,7 +188,7 @@ int main(int argc, char * argv[])
 
 Key changes:
 
-1. `rclcpp::init()` → `agnocast::init()`
+1. `rclcpp::init()` → `agnocast::init()`. This is required: call it before creating any `agnocast::Node`.
 2. Executor changes to `AgnocastOnly*` variant
 3. `rclcpp::shutdown()` → `agnocast::shutdown()`
 
@@ -203,7 +203,7 @@ Available executors for Stage 2:
 | `agnocast::AgnocastOnlyCallbackIsolatedExecutor` |
 
 !!! note
-    If a process contains a mix of `rclcpp::Node` (Stage 1) and `agnocast::Node` (Stage 2) nodes, use the non-`AgnocastOnly` executors (e.g., `agnocast::CallbackIsolatedAgnocastExecutor`), which can handle both. Call `rclcpp::init()` before creating the nodes, and add an `agnocast::Node` with `executor.add_node(node->get_node_base_interface())`. The limitations listed in [Component Containers Are Not Supported](#component-containers-are-not-supported) apply to the `agnocast::Node` there too.
+    Do not mix `rclcpp::Node` (Stage 1) and `agnocast::Node` (Stage 2) nodes in one process: a process calls either `rclcpp::init()` or `agnocast::init()`. Run them as separate processes, or keep all the nodes of the process at Stage 1.
 
 ## Switching the Executor (Composable Nodes)
 
