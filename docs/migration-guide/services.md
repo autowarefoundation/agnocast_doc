@@ -159,8 +159,6 @@ Additional change from Stage 1:
 
 1. Client creation uses member function instead of free function
 
-In a component container, `wait_for_service()` does not wait in Stage 2; see [Behavioral differences](stage2.md#agnocastnode-api-compatibility).
-
 ## Service Introspection (Jazzy and later)
 
 `agnocast::Service` and `agnocast::Client` have `configure_introspection()`, with the same arguments as in rclcpp. It is not available on Humble.

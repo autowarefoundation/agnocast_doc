@@ -35,7 +35,7 @@ Columns used in the tables below:
 |---------|:-----------:|:----------------:|:-------:|-------|
 | `ros2 action` | ✗ | ✗ | TBD | Agnocast does not implement Actions (see [agnocast_node_interface_comparison.md](https://github.com/autowarefoundation/agnocast/blob/main/docs/agnocast_node_interface_comparison.md)). Pure Agnocast nodes are not visible. |
 | `ros2 bag` | ✓ | ✓ (`record_agnocast`) | - | Standard `ros2 bag record` records Agnocast topics through the bridge. `record_agnocast` also makes waiting bridges start. See §9. |
-| `ros2 component` | ✓ | ✗ | - | Component Container loading works for `agnocast::Node`. See "Composable Node Considerations" in [agnocast_node_interface_comparison.md](https://github.com/autowarefoundation/agnocast/blob/main/docs/agnocast_node_interface_comparison.md). |
+| `ros2 component` | ✓ | ✗ | - | Loading `agnocast::Node` into a Component Container is not supported. See [Stage 2](../migration-guide/stage2.md#component-containers-are-not-supported). |
 | `ros2 daemon` | ✓ | ✗ | - | DDS discovery daemon; unrelated to Agnocast's shared memory path. |
 | `ros2 doctor` / `ros2 wtf` | ✓ | ✗ | TBD | Reports DDS/RMW health only. No Agnocast-specific diagnostics yet. |
 | `ros2 interface` | ✓ | ✗ | - | Inspects message/service/action **definitions** (`show`, `list`, `proto`, `package`, `packages`) via the ament index. It does not touch any running node or transport, so Agnocast-defined types in user packages are listed and shown like any other ROS 2 type. |
@@ -120,15 +120,15 @@ Agnocast services reach DDS only through the [Agnocast-ROS 2 Bridge](../migratio
 
 ### 8. `ros2 component` verbs
 
-Component containers can load `agnocast::Node` subclasses; the container itself is a DDS participant (see [agnocast_node_interface_comparison.md](https://github.com/autowarefoundation/agnocast/blob/main/docs/agnocast_node_interface_comparison.md) §5).
+These apply to `rclcpp::Node` components, including those that use Agnocast per topic (Stage 1). Loading `agnocast::Node` into a container is [not supported](../migration-guide/stage2.md#component-containers-are-not-supported).
 
 | Verb | Works as-is | Agnocast version | Planned | Notes |
 |------|:-----------:|:----------------:|:-------:|-------|
 | `ros2 component list` | ✓ | ✗ | - | Operates on DDS-visible containers. |
-| `ros2 component load` | ✓ | ✗ | - | Loading an Agnocast-enabled component into a container is supported. |
+| `ros2 component load` | ✓ | ✗ | - | Loading an `rclcpp::Node` component that uses Agnocast is supported. |
 | `ros2 component unload` | ✓ | ✗ | - | |
 | `ros2 component types` | ✓ | ✗ | - | Lists registered component plugin types via `ament_index` (`rclcpp_components` resources); transport-agnostic. |
-| `ros2 component standalone` | ✓ | ✗ | - | Launches a component in a self-contained container process. Works for `agnocast::Node`, with the same caveat as Composable Node loading — the container becomes a DDS participant (see [agnocast_node_interface_comparison.md](https://github.com/autowarefoundation/agnocast/blob/main/docs/agnocast_node_interface_comparison.md) §5). |
+| `ros2 component standalone` | ✓ | ✗ | - | Launches a component in a self-contained container process. Not supported for `agnocast::Node`, as with any container. |
 
 ### 9. `ros2 bag` verbs
 

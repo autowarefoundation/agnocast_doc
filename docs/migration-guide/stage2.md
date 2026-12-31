@@ -188,11 +188,11 @@ int main(int argc, char * argv[])
 
 Key changes:
 
-1. `rclcpp::init()` → `agnocast::init()`
+1. `rclcpp::init()` → `agnocast::init()`. This is required: call it before creating any `agnocast::Node`.
 2. Executor changes to `AgnocastOnly*` variant
 3. `rclcpp::shutdown()` → `agnocast::shutdown()`
 
-Also replace any `rclcpp::ok()` calls in node logic. In a process that calls `agnocast::init()`, use `agnocast::ok()`. A component container calls only `rclcpp::init()`, so `agnocast::ok()` always returns `false` there. In a node that can run either way, use `agnocast::ok() || rclcpp::ok()`.
+Also replace any `rclcpp::ok()` calls in node logic. In a process that calls `agnocast::init()`, use `agnocast::ok()`. In a process that calls only `rclcpp::init()`, `agnocast::ok()` always returns `false`. In a node that can run either way, use `agnocast::ok() || rclcpp::ok()`.
 
 Available executors for Stage 2:
 
@@ -203,11 +203,11 @@ Available executors for Stage 2:
 | `agnocast::AgnocastOnlyCallbackIsolatedExecutor` |
 
 !!! note
-    If a process contains a mix of `rclcpp::Node` (Stage 1) and `agnocast::Node` (Stage 2) nodes, use the non-`AgnocastOnly` executors (e.g., `agnocast::CallbackIsolatedAgnocastExecutor`), which can handle both. Call `rclcpp::init()` before creating the nodes, and add an `agnocast::Node` with `executor.add_node(node->get_node_base_interface())`.
+    To mix `rclcpp::Node` (Stage 1) and `agnocast::Node` (Stage 2) nodes in one process, call both `rclcpp::init()` and `agnocast::init()` before creating the nodes, and both `rclcpp::shutdown()` and `agnocast::shutdown()` at the end. Run them on `agnocast::CallbackIsolatedAgnocastExecutor`, which can handle both, and add an `agnocast::Node` with `executor.add_node(node->get_node_base_interface())`. On Jazzy and later, the other non-`AgnocastOnly` executors throw when an `agnocast::Node` is added. Such a process still has an RMW participant, so use this as a step toward Stage 2 rather than as a goal.
 
 ## Switching the Executor (Composable Nodes)
 
-Replace the `EXECUTOR` option with an `AgnocastOnly*` variant.
+Replace the `EXECUTOR` option with an `AgnocastOnly*` variant, and run the generated executable as a standalone process.
 
 **CMakeLists.txt (before — Stage 1):**
 
@@ -230,11 +230,19 @@ agnocast_components_register_node(
 )
 ```
 
-No launch file changes are needed from Stage 1 — `LD_PRELOAD` and the container executable remain the same.
+If your launch file loads the node into a component container, replace the `<composable_node>` with a `<node>` that runs this executable, and set `LD_PRELOAD` on it as in Stage 1.
 
-Unlike a node with `main`, a node loaded into a component container does not call `agnocast::init()` or `agnocast::shutdown()`: the container calls `rclcpp::init()` and `rclcpp::shutdown()`, and its executor runs the Agnocast callbacks.
+### Component Containers Are Not Supported
 
-The component container itself is a ROS 2 node and creates an RMW participant. To avoid the participant entirely, run the node as a standalone executable with an `AgnocastOnly*` executor.
+Loading an `agnocast::Node` into a component container is **intentionally not supported**. The container itself is a ROS 2 node and creates an RMW participant, so the main benefit of Stage 2 is lost there. If a node has to stay in a container, keep it at Stage 1.
+
+On Jazzy and later, the executors of `agnocast_component_container` and `agnocast_component_container_mt` throw when an `agnocast::Node` is added. In other cases the node may load, and its publishers and subscriptions may appear to work. However, a container calls `rclcpp::init()` and not `agnocast::init()`, so:
+
+- With `use_sim_time` set to `true`, or with an `agnocast::TransformListener` that spins its own thread (the default), **the whole container process exits**, including the other nodes in it.
+- `agnocast::ok()` always returns `false`, so `Client::wait_for_service()` returns `false` immediately instead of waiting.
+- Arguments given to the container, such as remappings, do not apply to the node.
+
+If you have a use case that needs `agnocast::Node` in a component container, please [open an issue](https://github.com/autowarefoundation/agnocast/issues). We can consider supporting it.
 
 ## Supplementary Information
 
@@ -256,10 +264,9 @@ Behavioral differences to be aware of:
 
 - `set_parameters()` / `set_parameters_atomically()` do not publish to `/parameter_events`.
 - `use_sim_time` uses a single clock, and dynamically switching it from `true` to `false` at runtime is not supported for `create_timer()` timers.
-- In a component container, `use_sim_time` does not work (`/clock` is not processed), and `Client::wait_for_service()` returns `false` immediately instead of waiting if the service is not ready.
-- A node with `main` takes its global arguments (remappings, parameter overrides) from `agnocast::init(argc, argv)`. A component-loaded node takes its remappings and parameters from the load request (the `<composable_node>` entry), as an `rclcpp::Node` component does.
+- A node takes its global arguments (remappings, parameter overrides) from `agnocast::init(argc, argv)`.
 - The command-line arguments `--enable-rosout-logs` and `-e` (enclave) are unsupported.
-- `get_context()` returns the `rclcpp::Context` passed via `NodeOptions` (the Component Container's context when the node is component-loaded). For a standalone node it returns the global default context, which is non-null but reports `is_valid() == false`.
+- `get_context()` returns the `rclcpp::Context` passed via `NodeOptions`. By default it returns the global default context, which is non-null but reports `is_valid() == false`.
 
 ### Summary of Changes from Stage 1 to Stage 2
 
@@ -271,4 +278,5 @@ Behavioral differences to be aware of:
 | Context check (standalone) | `rclcpp::ok()` | `agnocast::ok()` |
 | Shutdown (standalone) | `rclcpp::shutdown()` | `agnocast::shutdown()` |
 | Executor | `agnocast::*AgnocastExecutor` | `agnocast::AgnocastOnly*Executor` |
-| RMW participant | Created | Not created (standalone); created by the container when loaded as a component |
+| RMW participant | Created | Not created |
+| Component container | Supported | Not supported |
